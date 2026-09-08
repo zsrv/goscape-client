@@ -8,7 +8,6 @@ import (
 	"io"
 	"log"
 	"net"
-	"net/http"
 	"strconv"
 	"strings"
 	"sync"
@@ -98,26 +97,26 @@ var (
 type SignLink struct {
 }
 
-// StartPriv clears the request slots and enters the polling loop.
+// StartPriv enters the polling loop.
 //
-// Java: startpriv (sign/signlink.java:80-105) seeds threadliveid and then spins
-// `while (!active) Thread.sleep(50)` so no caller can submit a request before
-// run() finishes initializing. The `active` lifecycle flag, the threadliveid
-// stale-instance re-entrancy guard, and the !active early-return-null paths in
+// Java: startpriv (sign/signlink.java:80-105) seeds threadliveid, clears the
+// request fields, and then spins `while (!active) Thread.sleep(50)` so no
+// caller can submit a request before run() finishes initializing. The
+// `active` lifecycle flag, the threadliveid stale-instance re-entrancy guard,
+// the explicit field-clearing, and the !active early-return-null paths in
 // cacheload/cachesave/reporterror are INTENTIONALLY NOT PORTED: they exist to
 // coordinate restarts of the signed applet's privileged thread, which has no
 // analog in this single-shot standalone process (the loop never terminates and
-// is never restarted — see cmd/client/main.go). The mu/cond handoff already
-// orders submissions safely; a request issued before Run's loop spins up simply
-// waits on cond and is serviced late (benign) rather than returning null —
-// which here would be worse, reading as a spurious cache miss.
+// is never restarted — see cmd/client/main.go). The request fields are
+// zero-valued ("") at program start, so there is nothing to clear; clearing
+// them here would in fact be unsafe, since StartPriv runs in its own
+// goroutine (see cmd/client/main.go) and a caller racing a request in
+// concurrently with startup could have it wiped out by the reset. The
+// mu/cond handoff already orders submissions safely: a request issued before
+// Run's loop spins up simply waits on cond and is serviced once Run reaches
+// it (benign) rather than returning null — which here would be worse,
+// reading as a spurious cache miss.
 func StartPriv() {
-	mu.Lock()
-	DNSReq = ""
-	LoadReq = ""
-	SaveReq = ""
-	URLReq = ""
-	mu.Unlock()
 	Run()
 }
 
@@ -197,7 +196,7 @@ func Run() {
 			// Java: signlink.openurl dispatches to applet.getCodeBase() (signlink.java).
 			// Go is always standalone, so we construct the URL inline against the
 			// configured port offset.
-			resp, err := http.Get(urlBase() + "/" + urlReq)
+			resp, err := clientextras.HTTPClient.Get(urlBase() + "/" + urlReq)
 			var body []byte
 			if err == nil {
 				// Java: URL.openStream() throws on non-2xx; the catch block

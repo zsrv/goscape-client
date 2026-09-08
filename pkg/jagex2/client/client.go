@@ -6766,7 +6766,7 @@ func (c *Client) ShowContextMenu() {
 
 func (c *Client) OpenURL(arg0 string) (*bytes.Reader, error) {
 	// Go client is standalone; the Java applet branch (signlink.openurl) is intentionally absent.
-	resp, err := http.Get(c.GetCodeBase() + "/" + arg0)
+	resp, err := clientextras.HTTPClient.Get(c.GetCodeBase() + "/" + arg0)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open url: %w", err)
 	}
