@@ -1,7 +1,11 @@
 // Package clientextras contains variables from client that resulted in circular dependencies.
 package clientextras
 
-import "os"
+import (
+	"net"
+	"net/http"
+	"os"
+)
 
 var Field1307 [][]int = [][]int{{6798, 107, 10283, 16, 4797, 7744, 5799, 4634, 33697, 22433, 2983, 54193}, {8741, 12, 64030, 43162, 7735, 8404, 1701, 38430, 24094, 10153, 56621, 4783, 1341, 16578, 35003, 25239}, {25238, 8742, 12, 64030, 43162, 7735, 8404, 1701, 38430, 24094, 10153, 56621, 4783, 1341, 16578, 35003}, {4626, 11146, 6439, 12, 4758, 10270}, {4550, 4537, 5681, 5673, 5790, 6806, 8076, 4574}}
 
@@ -23,9 +27,10 @@ var Host = "127.0.0.1"
 type TransportKind int
 
 const (
-	TransportTCP TransportKind = iota // raw TCP socket (default; Java parity)
-	TransportWS                       // WebSocket (ws://)
-	TransportWSS                      // WebSocket over TLS (wss://)
+	TransportTCP    TransportKind = iota // raw TCP socket (default; Java parity)
+	TransportWS                          // WebSocket (ws://)
+	TransportWSS                         // WebSocket over TLS (wss://)
+	TransportInProc                      // in-memory conn supplied by DialInProc
 )
 
 var Transport TransportKind = TransportTCP
@@ -49,6 +54,22 @@ var WSPath string
 // is not mirrored — the Go default is configured directly.) The js/wasm build
 // ignores this and derives the origin from window.location instead.
 var OndemandBaseURL = "http://127.0.0.1:8080"
+
+// DialInProc supplies the game-server connection when Transport is
+// TransportInProc. It takes the port so it can distinguish the world
+// socket (WorldPort) from the JAGGRAB socket (43595) and reject the
+// latter — an embedder that serves no JAGGRAB endpoint must return an
+// error there, which makes the client fall back to HTTP exactly as a
+// refused TCP connection would. Nil with TransportInProc set is a
+// configuration error and OpenSocket reports it.
+var DialInProc func(port int) (net.Conn, error)
+
+// HTTPClient performs the cache/asset fetches that signlink.OpenURL and
+// client.GetCodeBase issue. It defaults to http.DefaultClient, which is
+// what the standalone build has always used; embedders running ondemand
+// on an in-memory transport replace it with a client whose Transport
+// dials that endpoint. The request URLs are unchanged either way.
+var HTTPClient *http.Client = http.DefaultClient
 
 // ExitFunc terminates the process and defaults to os.Exit. GameShell.Shutdown
 // and the standalone launch loop exit through it. Embedders that co-host other
