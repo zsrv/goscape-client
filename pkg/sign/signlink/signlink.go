@@ -307,6 +307,15 @@ func OpenSocket(port int) (net.Conn, error) {
 	switch clientextras.Transport {
 	case clientextras.TransportWS, clientextras.TransportWSS:
 		return openWebSocket(clientextras.Transport, clientextras.Host, port, dialTimeout)
+	case clientextras.TransportInProc:
+		// The embedder owns endpoint selection: it maps the port to one of
+		// its in-memory listeners, or errors for a port it does not serve
+		// (JAGGRAB's 43595), which the caller treats exactly like a refused
+		// TCP connection.
+		if clientextras.DialInProc == nil {
+			return nil, errors.New("signlink: TransportInProc selected but DialInProc is nil")
+		}
+		return clientextras.DialInProc(port)
 	default:
 		return dialTCP(clientextras.Host, port, dialTimeout)
 	}
