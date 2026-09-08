@@ -7,6 +7,8 @@ package launch
 
 import (
 	"fmt"
+	"net"
+	"net/http"
 	"strconv"
 	"sync"
 
@@ -22,15 +24,17 @@ import (
 // from flags (already validated); embedders build it directly. The zero value
 // is not meaningful — every field mirrors a previously-mandatory flag.
 type Options struct {
-	NodeID          int                        // -node-id; server node id
-	StoreID         int                        // -store-id; .file_store_<id> disk cache dir
-	LowMemory       bool                       // -mem low
-	Members         bool                       // -world-type members
-	Host            string                     // bare hostname for GetHost/GetCodeBase/TCP dial
-	Transport       clientextras.TransportKind // tcp/ws/wss
-	WorldPort       int                        // game-server port (every transport)
-	WSPath          string                     // ws/wss path; "" means "/"
-	OndemandBaseURL string                     // scheme://host:port for cache/asset HTTP fetches
+	NodeID          int                              // -node-id; server node id
+	StoreID         int                              // -store-id; .file_store_<id> disk cache dir
+	LowMemory       bool                             // -mem low
+	Members         bool                             // -world-type members
+	Host            string                           // bare hostname for GetHost/GetCodeBase/TCP dial
+	Transport       clientextras.TransportKind       // tcp/ws/wss
+	WorldPort       int                              // game-server port (every transport)
+	WSPath          string                           // ws/wss path; "" means "/"
+	OndemandBaseURL string                           // scheme://host:port for cache/asset HTTP fetches
+	DialInProc      func(port int) (net.Conn, error) // in-process game socket; required when Transport is TransportInProc
+	HTTPClient      *http.Client                     // cache/asset fetches; nil keeps clientextras' default
 }
 
 // configure applies Options to the package-global client/signlink/clientextras
@@ -62,6 +66,14 @@ func configure(opts Options) {
 	// -ondemand-server selects the cache/asset server base URL that
 	// signlink.OpenURL and client.GetCodeBase fetch against (native build).
 	clientextras.OndemandBaseURL = opts.OndemandBaseURL
+
+	// In-process transports: the embedder supplies the game socket and the
+	// cache/asset client. Both are left at their defaults when unset, so a
+	// TCP caller is unaffected.
+	clientextras.DialInProc = opts.DialInProc
+	if opts.HTTPClient != nil {
+		clientextras.HTTPClient = opts.HTTPClient
+	}
 }
 
 // Run configures the process-global client state, starts the background

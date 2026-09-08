@@ -1,6 +1,8 @@
 package launch
 
 import (
+	"net"
+	"net/http"
 	"testing"
 
 	"github.com/zsrv/goscape-client/pkg/jagex2/client"
@@ -80,5 +82,46 @@ func TestConfigureAppliesOptions(t *testing.T) {
 	configure(Options{Host: "127.0.0.1", OndemandBaseURL: "http://127.0.0.1:40080"})
 	if client.LowMemory {
 		t.Error("client.LowMemory = true after configure with LowMemory:false")
+	}
+}
+
+func TestConfigureAppliesInProcHooks(t *testing.T) {
+	prevTransport, prevDial, prevClient :=
+		clientextras.Transport, clientextras.DialInProc, clientextras.HTTPClient
+	t.Cleanup(func() {
+		clientextras.Transport = prevTransport
+		clientextras.DialInProc = prevDial
+		clientextras.HTTPClient = prevClient
+	})
+
+	dial := func(int) (net.Conn, error) { return nil, nil }
+	httpClient := &http.Client{}
+
+	configure(Options{
+		Transport:  clientextras.TransportInProc,
+		DialInProc: dial,
+		HTTPClient: httpClient,
+	})
+
+	if clientextras.Transport != clientextras.TransportInProc {
+		t.Fatal("Transport not applied")
+	}
+	if clientextras.DialInProc == nil {
+		t.Fatal("DialInProc not applied")
+	}
+	if clientextras.HTTPClient != httpClient {
+		t.Fatal("HTTPClient not applied")
+	}
+}
+
+// A caller that supplies neither hook must leave the defaults alone.
+func TestConfigureLeavesHTTPClientAloneWhenUnset(t *testing.T) {
+	prev := clientextras.HTTPClient
+	t.Cleanup(func() { clientextras.HTTPClient = prev })
+
+	configure(Options{Transport: clientextras.TransportTCP})
+
+	if clientextras.HTTPClient != prev {
+		t.Fatal("configure overwrote HTTPClient with nil")
 	}
 }
