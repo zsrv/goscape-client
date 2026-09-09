@@ -96,7 +96,7 @@ type SignLink struct {
 // request fields are zero-valued ("") at program start, so there is nothing
 // to clear; clearing them here would in fact be unsafe, since StartPriv runs
 // in its own goroutine (see launch.Run in pkg/jagex2/launch/launch.go) and a
-// caller racing a request in concurrently with startup could have it wiped
+// caller submitting a request concurrently with startup could have it wiped
 // out by the reset. The mu/cond handoff already orders submissions safely: a
 // request issued before Run's loop spins up simply waits on cond and is
 // serviced once Run reaches it (benign) rather than returning null — which
