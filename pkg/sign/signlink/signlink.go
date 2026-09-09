@@ -122,11 +122,11 @@ type SignLink struct {
 // cacheload/cachesave/reporterror are INTENTIONALLY NOT PORTED: they exist to
 // coordinate restarts of the signed applet's privileged thread, which has no
 // analog in this single-shot standalone process (the loop never terminates and
-// is never restarted — see cmd/client/main.go). The request fields are
+// is never restarted — see pkg/jagex2/launch/launch.go:107). The request fields are
 // zero-valued ("") at program start, so there is nothing to clear; clearing
 // them here would in fact be unsafe, since StartPriv runs in its own
-// goroutine (see cmd/client/main.go) and a caller racing a request in
-// concurrently with startup could have it wiped out by the reset. The
+// goroutine (see pkg/jagex2/launch/launch.go:107) and a caller submitting
+// a request concurrently with startup could have it wiped out by the reset. The
 // mu/cond handoff already orders submissions safely: a request issued before
 // Run's loop spins up simply waits on cond and is serviced once Run reaches
 // it (benign) rather than returning null — which here would be worse,
