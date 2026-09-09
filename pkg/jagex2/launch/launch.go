@@ -30,7 +30,7 @@ type Options struct {
 	LowMemory       bool                             // -mem low
 	Members         bool                             // -world-type members
 	Host            string                           // bare hostname for GetHost/GetCodeBase/TCP dial
-	Transport       clientextras.TransportKind       // tcp/ws/wss
+	Transport       clientextras.TransportKind       // tcp/ws/wss/in-process
 	WorldPort       int                              // game-server port (every transport)
 	WSPath          string                           // ws/wss path; "" means "/"
 	OndemandBaseURL string                           // scheme://host:port for cache/asset HTTP fetches
