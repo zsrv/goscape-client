@@ -12,8 +12,8 @@
 set -euo pipefail
 
 PIN=cc3781de
-CJ_REPO=${CJ_REPO:-/home/owner/Code/github.com/LostCityRS/Client-Java}
-SERVER=${SERVER:-/home/owner/Code/github.com/LostCityRS/Server225_2}
+CJ_REPO=${CJ_REPO:-../../LostCityRS/Client-Java}
+SERVER=${SERVER:-../../LostCityRS/Server225_2}
 JAGDIR=${JAGDIR:-$SERVER/engine/data/pack/client}
 OBJPACK=${OBJPACK:-$SERVER/content/pack/obj.pack}
 

@@ -120,10 +120,10 @@ public final class IconDump {
     // ---- main -----------------------------------------------------------
     public static void main(String[] args) throws Exception {
         String jagDir = argVal(args, "--jag-dir",
-                "/home/owner/Code/github.com/LostCityRS/Server225_2/engine/data/pack/client");
+                "../../LostCityRS/Server225_2/engine/data/pack/client");
         String outDir = argVal(args, "--out", "../../cmd/icondump/testdata");
         String objPack = argVal(args, "--objpack",
-                "/home/owner/Code/github.com/LostCityRS/Server225_2/content/pack/obj.pack");
+                "../../LostCityRS/Server225_2/content/pack/obj.pack");
 
         Path out = Path.of(outDir);
         Files.createDirectories(out);
