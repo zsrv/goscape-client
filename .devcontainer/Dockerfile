@@ -15,7 +15,7 @@
 # Matches the base previously pinned in devcontainer.json (official Go image,
 # Debian trixie). The golang image is buildpack-deps based, so gcc/pkg-config/
 # curl are already present; they are listed below anyway for explicitness.
-FROM docker.io/golang:1.27.0-trixie
+FROM docker.io/golang:1.27.4-trixie
 
 # CGO is mandatory for the native GLFW/go-gl backend on Linux (cgo bindings to
 # the windowing/GL libs).
