@@ -13,8 +13,8 @@
 set -euo pipefail
 
 PIN=2e629784
-CJ_REPO=${CJ_REPO:-/home/owner/Code/github.com/LostCityRS/Client-Java}
-REF=${REF:-/home/owner/Code/github.com/LostCityRS/Server254-ref}
+CJ_REPO=${CJ_REPO:-../../LostCityRS/Client-Java}
+REF=${REF:-../../LostCityRS/Server254-ref}
 CACHE=${CACHE:-$REF/unpack-ref/cache}
 OBJPACK=${OBJPACK:-$REF/content/pack/obj.pack}
 

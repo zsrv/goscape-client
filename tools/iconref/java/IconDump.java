@@ -170,9 +170,9 @@ public final class IconDump {
 
     // ---- main -----------------------------------------------------------
     public static void main(String[] args) throws Exception {
-        String cacheDir = argVal(args, "--cache", "/home/owner/Code/github.com/LostCityRS/Server254-ref/unpack-ref/cache");
+        String cacheDir = argVal(args, "--cache", "../../LostCityRS/Server254-ref/unpack-ref/cache");
         String outDir = argVal(args, "--out", "../../cmd/icondump/testdata");
-        String objPack = argVal(args, "--objpack", "/home/owner/Code/github.com/LostCityRS/Server254-ref/content/pack/obj.pack");
+        String objPack = argVal(args, "--objpack", "../../LostCityRS/Server254-ref/content/pack/obj.pack");
 
         Path out = Path.of(outDir);
         Files.createDirectories(out);
