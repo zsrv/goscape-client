@@ -42,9 +42,9 @@ function argVal(name: string, def: string): string {
     return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : def;
 }
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-const CACHE_DIR = path.resolve(argVal('--cache', '/home/owner/Code/github.com/LostCityRS/Server274-ref/unpack-ref/cache'));
+const CACHE_DIR = path.resolve(argVal('--cache', '../../LostCityRS/Server274-ref/unpack-ref/cache'));
 const OUT_DIR = path.resolve(HERE, argVal('--out', '../../cmd/icondump/testdata'));
-const OBJ_PACK = argVal('--objpack', '/home/owner/Code/github.com/LostCityRS/Server274-ref/content/pack/obj.pack');
+const OBJ_PACK = argVal('--objpack', '../../LostCityRS/Server274-ref/content/pack/obj.pack');
 
 function ensureDir(p: string): void {
     fs.mkdirSync(p, { recursive: true });
