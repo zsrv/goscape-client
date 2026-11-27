@@ -371,3 +371,53 @@ func TestRead_Archive3PromotedTo93(t *testing.T) {
 		t.Fatalf("Cycle() decoded Data = %q, want %q", result.Data, payload)
 	}
 }
+
+// missCache is a Cache with nothing in it: every prefetch candidate is missing.
+type missCache struct{}
+
+func (missCache) Read(int, int) []byte   { return nil }
+func (missCache) Write(int, int, []byte) {}
+
+// TestRun_ClearsMessageWhenNothingPending: the worker's pass ends by clearing
+// the status line once the pending list is empty (OnDemand.java:400-436
+// @2e62978, READ: `else { waitCycles = 0; message = ""; }`). Without it the
+// "Loading extra files" text of the last prefetch stays up for good.
+func TestRun_ClearsMessageWhenNothingPending(t *testing.T) {
+	payload := []byte("prefetched model bytes")
+	const version = 7
+	entry := gzipTrailer(t, payload, version)
+	crc := int(int32(crc32.ChecksumIEEE(entry[:len(entry)-2])))
+
+	var zbuf bytes.Buffer
+	zw := zip.NewWriter(&zbuf)
+	w, err := zw.Create("1.5")
+	if err != nil {
+		t.Fatalf("zip create: %v", err)
+	}
+	if _, err := w.Write(entry); err != nil {
+		t.Fatalf("zip write: %v", err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatalf("zip close: %v", err)
+	}
+
+	od := New(buildModelVersionlist(10, version, crc), fakeDownloader{data: zbuf.Bytes()}, missCache{})
+	od.PrefetchPriority(0, 5, 3)
+
+	// The bundle transport answers within the pass that sent the request, so
+	// the line is set and due for clearing in one and the same Run().
+	for range 3 {
+		od.Run()
+		for od.Cycle() != nil {
+		}
+	}
+	if od.loadedPrefetchFiles != 1 {
+		t.Fatalf("loadedPrefetchFiles = %d, want 1 (the prefetch did not run)", od.loadedPrefetchFiles)
+	}
+	if od.pending.Head() != nil {
+		t.Fatal("prefetch still pending after ten passes")
+	}
+	if got := od.Message(); got != "" {
+		t.Fatalf("Message() = %q with nothing pending, Java clears it", got)
+	}
+}

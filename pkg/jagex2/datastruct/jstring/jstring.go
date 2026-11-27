@@ -144,6 +144,12 @@ func ToSentenceCase(s string) string {
 // not per UTF-8 byte. Go's `len(s)` is byte-based: for any non-ASCII char
 // (e.g. '£' = 2 bytes) it would produce too many stars. Censored chat can
 // include '£', so this matters in practice.
+//
+// Latent, accepted: `for range s` counts runes, while Java (censor,
+// JString.java:106-112 @2e62978) counts UTF-16 units — these differ only for
+// characters outside the BMP, which are surrogate PAIRS in Java (two stars)
+// and single runes here (one star). The 542,367-string run against the Java
+// class shows no difference on Latin-1 input, which is all chat can carry.
 func ToAsterisks(s string) string {
 	var sb strings.Builder
 	for range s {

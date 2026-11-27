@@ -97,7 +97,8 @@ type OnDemand struct {
 	// Java: vb.i — per-archive file CRC tables (4 archives)
 	crcs [4][]int
 	// Java: vb.j — per-archive per-file download priority — written in Unpack, read by the prefetch logic
-	priorities [4][]byte
+	// Java: byte[][] priorities (OnDemand.java:27 @2e62978) — signed bytes.
+	priorities [4][]int8
 	// Java: vb.k
 	topPriority int
 
@@ -203,7 +204,7 @@ func (od *OnDemand) Unpack(versionlist Archive) {
 		buf := jio.NewPacket(data)
 
 		od.versions[i] = make([]int, count)
-		od.priorities[i] = make([]byte, count)
+		od.priorities[i] = make([]int8, count)
 
 		for j := range count {
 			od.versions[i][j] = buf.G2()
@@ -468,7 +469,7 @@ func (od *OnDemand) Cycle() *OnDemandRequest {
 //
 // A nil cache (the bundle-only default) makes this a no-op, matching Java's
 // app.fileStreams[0] == null guard.
-func (od *OnDemand) PrefetchPriority(archive, file int, priority byte) {
+func (od *OnDemand) PrefetchPriority(archive, file int, priority int8) {
 	if od.cache == nil || od.versions[archive][file] == 0 {
 		return
 	}
@@ -556,6 +557,15 @@ func (od *OnDemand) Run() {
 
 		od.handleExtras()
 		od.read()
+	}
+
+	// Java: the tail of the worker's pass walks the pending list and, when it
+	// is empty, clears the status line (OnDemand.java:400-436 @2e62978:
+	// `else { waitCycles = 0; message = ""; }`). The re-send / teardown half
+	// of that tail belongs to the socket transport and is not ported (WS1);
+	// without the clear "Loading extra files - 100%" would stay up forever.
+	if od.pending.Head() == nil {
+		od.message = ""
 	}
 }
 
