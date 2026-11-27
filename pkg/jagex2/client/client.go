@@ -5983,7 +5983,7 @@ func (c *Client) Load() {
 
 	c.JagChecksum[8] = 0
 	for c.JagChecksum[8] == 0 {
-		c.DrawProgress("Connecting to fileserver", 10)
+		c.DrawProgress("Connecting to web server", 20) // Java: Client.java:1537 @01f1608
 		reader, err := c.OpenURL("crc" + strconv.Itoa(int(rand.Float64()*9.9999999e7)))
 		if err != nil {
 			log.Printf("client: Client.Load OpenURL error: %v", err)
@@ -6008,7 +6008,12 @@ func (c *Client) Load() {
 		}
 	}
 
-	c.JagTitle = c.GetJagFile("title screen", c.JagChecksum[1], "title", 10)
+	// Java: Client.java:1567-1591 @01f1608 — this revision's order and bar
+	// positions: title 25, config 30, interface 35, media 40, textures 45,
+	// wordenc 50, sounds 55, and the version list LAST, at 60, just before
+	// the on-demand loader is created. (rev-225 had 10/15/20/30/.. and no
+	// version list.)
+	c.JagTitle = c.GetJagFile("title screen", c.JagChecksum[1], "title", 25)
 	c.FontPlain11 = pixfont.NewPixFont(c.JagTitle, "p11")
 	c.FontPlain12 = pixfont.NewPixFont(c.JagTitle, "p12")
 	c.FontBold12 = pixfont.NewPixFont(c.JagTitle, "b12")
@@ -6017,13 +6022,12 @@ func (c *Client) Load() {
 	c.LoadTitleBackground()
 	c.LoadTitleImages()
 
-	jagConfig := c.GetJagFile("config", c.JagChecksum[2], "config", 15)
-	jagInterface := c.GetJagFile("interface", c.JagChecksum[3], "interface", 20)
-	jagMedia := c.GetJagFile("2d graphics", c.JagChecksum[4], "media", 30)
-	jagVersionList := c.GetJagFile("update list", c.JagChecksum[5], "versionlist", 60)
-	jagTextures := c.GetJagFile("textures", c.JagChecksum[6], "textures", 60)
-	jagWordEnc := c.GetJagFile("chat system", c.JagChecksum[7], "wordenc", 65)
-	jagSounds := c.GetJagFile("sound effects", c.JagChecksum[8], "sounds", 70)
+	jagConfig := c.GetJagFile("config", c.JagChecksum[2], "config", 30)
+	jagInterface := c.GetJagFile("interface", c.JagChecksum[3], "interface", 35)
+	jagMedia := c.GetJagFile("2d graphics", c.JagChecksum[4], "media", 40)
+	jagTextures := c.GetJagFile("textures", c.JagChecksum[6], "textures", 45)
+	jagWordEnc := c.GetJagFile("chat system", c.JagChecksum[7], "wordenc", 50)
+	jagSounds := c.GetJagFile("sound effects", c.JagChecksum[8], "sounds", 55)
 
 	c.LevelTileFlags = make([][][]int8, 4)
 	for level := range c.LevelTileFlags {
@@ -6048,7 +6052,134 @@ func (c *Client) Load() {
 
 	c.ImageMinimap = pix32.NewPix321(512, 512)
 
-	c.DrawProgress("Unpacking media", 75)
+	jagVersionList := c.GetJagFile("update list", c.JagChecksum[5], "versionlist", 60)
+
+	// Java: Client.java:1593-1736 @01f1608 — the on-demand loader is created
+	// and its boot requests (song, animations, flagged models, spawn maps)
+	// are served HERE, between the archive downloads and "Unpacking media".
+	c.DrawProgress("Connecting to update server", 60)
+	// Java: rev-244 replaces the 225 bulk model/anim archives with an on-demand
+	// versionlist + per-id blobs. The OnDemand is created here and the model/anim
+	// index tables are sized from it; the actual blobs are faulted in at runtime
+	// by the request loops (WS1 Inc 3b).
+	c.OnDemand = ondemand.New(jagVersionList, onDemandDownloader{c}, nil)
+	animframe.Init(c.OnDemand.GetAnimCount())
+	model.Init(c.OnDemand.GetFileCount(0), c.OnDemand)
+
+	// Boot on-demand request loops: MIDI, animations, flagged models.
+	// Java: Client.load (Client.java:1599–1660).
+	// Client-TS: load (Client.ts:624–675). Thread.sleep() calls are omitted —
+	// Run() drives I/O directly (no worker thread) and is called inside
+	// UpdateOnDemand(), so a bare loop is correct and faithful.
+
+	if !LowMemory {
+		c.MidiSong = 0
+		c.MidiFading = false
+		c.OnDemand.Request(2, c.MidiSong)
+		for c.OnDemand.Remaining() > 0 {
+			c.UpdateOnDemand()
+		}
+	}
+
+	c.DrawProgress("Requesting animations", 65)
+	animCount := c.OnDemand.GetFileCount(1)
+	for i := range animCount {
+		c.OnDemand.Request(1, i)
+	}
+	for c.OnDemand.Remaining() > 0 {
+		progress := animCount - c.OnDemand.Remaining()
+		if progress > 0 {
+			c.DrawProgress("Loading animations - "+strconv.Itoa(progress*100/animCount)+"%", 65)
+		}
+		c.UpdateOnDemand()
+	}
+
+	c.DrawProgress("Requesting models", 70)
+	modelCount := c.OnDemand.GetFileCount(0)
+	for i := range modelCount {
+		if c.OnDemand.GetModelFlags(i)&0x1 != 0 {
+			c.OnDemand.Request(0, i)
+		}
+	}
+	modelPrefetch := c.OnDemand.Remaining()
+	for c.OnDemand.Remaining() > 0 {
+		progress := modelPrefetch - c.OnDemand.Remaining()
+		if progress > 0 {
+			c.DrawProgress("Loading models - "+strconv.Itoa(progress*100/modelPrefetch)+"%", 70)
+		}
+		c.UpdateOnDemand()
+	}
+
+	// Boot map prefetch block.
+	// Java: Client.load (Client.java:1662-1690), gated if (fileStreams[0] != null).
+	// Client-TS: load (Client.ts:677-704).
+	if c.OnDemand.HasCache() {
+		c.DrawProgress("Requesting maps", 75)
+		// tutorial-island + Lumbridge spawn regions
+		c.OnDemand.Request(3, c.OnDemand.GetMapFile(48, 47, 0))
+		c.OnDemand.Request(3, c.OnDemand.GetMapFile(48, 47, 1))
+		c.OnDemand.Request(3, c.OnDemand.GetMapFile(48, 48, 0))
+		c.OnDemand.Request(3, c.OnDemand.GetMapFile(48, 48, 1))
+		c.OnDemand.Request(3, c.OnDemand.GetMapFile(48, 49, 0))
+		c.OnDemand.Request(3, c.OnDemand.GetMapFile(48, 49, 1))
+		c.OnDemand.Request(3, c.OnDemand.GetMapFile(47, 47, 0))
+		c.OnDemand.Request(3, c.OnDemand.GetMapFile(47, 47, 1))
+		c.OnDemand.Request(3, c.OnDemand.GetMapFile(47, 48, 0))
+		c.OnDemand.Request(3, c.OnDemand.GetMapFile(47, 48, 1))
+		c.OnDemand.Request(3, c.OnDemand.GetMapFile(148, 48, 0))
+		c.OnDemand.Request(3, c.OnDemand.GetMapFile(148, 48, 1))
+		mapPrefetch := c.OnDemand.Remaining()
+		for c.OnDemand.Remaining() > 0 {
+			progress := mapPrefetch - c.OnDemand.Remaining()
+			if progress > 0 {
+				c.DrawProgress("Loading maps - "+strconv.Itoa(progress*100/mapPrefetch)+"%", 75)
+			}
+			c.UpdateOnDemand()
+		}
+	}
+
+	// Background model-priority prefetch.
+	// Java: Client.load (Client.java:1698–1736).
+	// Client-TS: load (Client.ts:706–745).
+	// PrefetchPriority is a no-op when cache==nil (bundle-only) — faithful.
+	modelCount2 := c.OnDemand.GetFileCount(0)
+	for i := range modelCount2 {
+		flags := c.OnDemand.GetModelFlags(i)
+		var priority int8 // Java: byte priority (Client.java:1702 @01f1608)
+		if flags&0x8 != 0 {
+			priority = 10
+		} else if flags&0x20 != 0 {
+			priority = 9
+		} else if flags&0x10 != 0 {
+			priority = 8
+		} else if flags&0x40 != 0 {
+			priority = 7
+		} else if flags&0x80 != 0 {
+			priority = 6
+		} else if flags&0x2 != 0 {
+			priority = 5
+		} else if flags&0x4 != 0 {
+			priority = 4
+		}
+		if flags&0x1 != 0 {
+			priority = 3
+		}
+		if priority != 0 {
+			c.OnDemand.PrefetchPriority(0, i, priority)
+		}
+	}
+	// Java: Client.load (Client.java:1728).
+	c.OnDemand.PrefetchMaps(MembersWorld)
+	if !LowMemory {
+		midiCount := c.OnDemand.GetFileCount(2)
+		for i := 1; i < midiCount; i++ {
+			if c.OnDemand.ShouldPrefetchMidi(i) {
+				c.OnDemand.PrefetchPriority(2, i, 1)
+			}
+		}
+	}
+
+	c.DrawProgress("Unpacking media", 80)
 
 	c.ImageInvback = pix8.NewPix8(jagMedia, "invback", 0)
 	c.ImageChatback = pix8.NewPix8(jagMedia, "chatback", 0)
@@ -6213,132 +6344,10 @@ func (c *Client) Load() {
 		}
 	}
 
-	c.DrawProgress("Unpacking textures", 80)
+	c.DrawProgress("Unpacking textures", 83)
 	pix3d.UnpackTextures(jagTextures)
 	pix3d.SetBrightness(0.8)
 	pix3d.InitPool(20)
-	c.DrawProgress("Unpacking models", 83)
-	// Java: rev-244 replaces the 225 bulk model/anim archives with an on-demand
-	// versionlist + per-id blobs. The OnDemand is created here and the model/anim
-	// index tables are sized from it; the actual blobs are faulted in at runtime
-	// by the request loops (WS1 Inc 3b).
-	c.OnDemand = ondemand.New(jagVersionList, onDemandDownloader{c}, nil)
-	animframe.Init(c.OnDemand.GetAnimCount())
-	model.Init(c.OnDemand.GetFileCount(0), c.OnDemand)
-
-	// Boot on-demand request loops: MIDI, animations, flagged models.
-	// Java: Client.load (Client.java:1599–1660).
-	// Client-TS: load (Client.ts:624–675). Thread.sleep() calls are omitted —
-	// Run() drives I/O directly (no worker thread) and is called inside
-	// UpdateOnDemand(), so a bare loop is correct and faithful.
-
-	if !LowMemory {
-		c.MidiSong = 0
-		c.MidiFading = false
-		c.OnDemand.Request(2, c.MidiSong)
-		for c.OnDemand.Remaining() > 0 {
-			c.UpdateOnDemand()
-		}
-	}
-
-	c.DrawProgress("Requesting animations", 65)
-	animCount := c.OnDemand.GetFileCount(1)
-	for i := range animCount {
-		c.OnDemand.Request(1, i)
-	}
-	for c.OnDemand.Remaining() > 0 {
-		progress := animCount - c.OnDemand.Remaining()
-		if progress > 0 {
-			c.DrawProgress("Loading animations - "+strconv.Itoa(progress*100/animCount)+"%", 65)
-		}
-		c.UpdateOnDemand()
-	}
-
-	c.DrawProgress("Requesting models", 70)
-	modelCount := c.OnDemand.GetFileCount(0)
-	for i := range modelCount {
-		if c.OnDemand.GetModelFlags(i)&0x1 != 0 {
-			c.OnDemand.Request(0, i)
-		}
-	}
-	modelPrefetch := c.OnDemand.Remaining()
-	for c.OnDemand.Remaining() > 0 {
-		progress := modelPrefetch - c.OnDemand.Remaining()
-		if progress > 0 {
-			c.DrawProgress("Loading models - "+strconv.Itoa(progress*100/modelPrefetch)+"%", 70)
-		}
-		c.UpdateOnDemand()
-	}
-
-	// Boot map prefetch block.
-	// Java: Client.load (Client.java:1662-1690), gated if (fileStreams[0] != null).
-	// Client-TS: load (Client.ts:677-704).
-	if c.OnDemand.HasCache() {
-		c.DrawProgress("Requesting maps", 75)
-		// tutorial-island + Lumbridge spawn regions
-		c.OnDemand.Request(3, c.OnDemand.GetMapFile(48, 47, 0))
-		c.OnDemand.Request(3, c.OnDemand.GetMapFile(48, 47, 1))
-		c.OnDemand.Request(3, c.OnDemand.GetMapFile(48, 48, 0))
-		c.OnDemand.Request(3, c.OnDemand.GetMapFile(48, 48, 1))
-		c.OnDemand.Request(3, c.OnDemand.GetMapFile(48, 49, 0))
-		c.OnDemand.Request(3, c.OnDemand.GetMapFile(48, 49, 1))
-		c.OnDemand.Request(3, c.OnDemand.GetMapFile(47, 47, 0))
-		c.OnDemand.Request(3, c.OnDemand.GetMapFile(47, 47, 1))
-		c.OnDemand.Request(3, c.OnDemand.GetMapFile(47, 48, 0))
-		c.OnDemand.Request(3, c.OnDemand.GetMapFile(47, 48, 1))
-		c.OnDemand.Request(3, c.OnDemand.GetMapFile(148, 48, 0))
-		c.OnDemand.Request(3, c.OnDemand.GetMapFile(148, 48, 1))
-		mapPrefetch := c.OnDemand.Remaining()
-		for c.OnDemand.Remaining() > 0 {
-			progress := mapPrefetch - c.OnDemand.Remaining()
-			if progress > 0 {
-				c.DrawProgress("Loading maps - "+strconv.Itoa(progress*100/mapPrefetch)+"%", 75)
-			}
-			c.UpdateOnDemand()
-		}
-	}
-
-	// Background model-priority prefetch.
-	// Java: Client.load (Client.java:1698–1736).
-	// Client-TS: load (Client.ts:706–745).
-	// PrefetchPriority is a no-op when cache==nil (bundle-only) — faithful.
-	modelCount2 := c.OnDemand.GetFileCount(0)
-	for i := range modelCount2 {
-		flags := c.OnDemand.GetModelFlags(i)
-		var priority int8 // Java: byte priority (Client.java:1702 @01f1608)
-		if flags&0x8 != 0 {
-			priority = 10
-		} else if flags&0x20 != 0 {
-			priority = 9
-		} else if flags&0x10 != 0 {
-			priority = 8
-		} else if flags&0x40 != 0 {
-			priority = 7
-		} else if flags&0x80 != 0 {
-			priority = 6
-		} else if flags&0x2 != 0 {
-			priority = 5
-		} else if flags&0x4 != 0 {
-			priority = 4
-		}
-		if flags&0x1 != 0 {
-			priority = 3
-		}
-		if priority != 0 {
-			c.OnDemand.PrefetchPriority(0, i, priority)
-		}
-	}
-	// Java: Client.load (Client.java:1728).
-	c.OnDemand.PrefetchMaps(MembersWorld)
-	if !LowMemory {
-		midiCount := c.OnDemand.GetFileCount(2)
-		for i := 1; i < midiCount; i++ {
-			if c.OnDemand.ShouldPrefetchMidi(i) {
-				c.OnDemand.PrefetchPriority(2, i, 1)
-			}
-		}
-	}
-
 	c.DrawProgress("Unpacking config", 86)
 	seqtype.Unpack(jagConfig)
 	loctype.Unpack(jagConfig)
@@ -6355,10 +6364,10 @@ func (c *Client) Load() {
 		var21 := io.NewPacket(var20)
 		wave.Unpack(var21)
 	}
-	c.DrawProgress("Unpacking interfaces", 92)
+	c.DrawProgress("Unpacking interfaces", 95)
 	var48 := []*pixfont.PixFont{c.FontPlain11, c.FontPlain12, c.FontBold12, c.FontQuill8}
 	component.Unpack(jagMedia, var48, jagInterface)
-	c.DrawProgress("Preparing game engine", 97)
+	c.DrawProgress("Preparing game engine", 100)
 	// Java: Client.java:1917-1933 — compass mask. 244 narrows the scan width
 	// to x < 34 (225 scanned 35 columns).
 	for i := range 33 {
