@@ -99,3 +99,32 @@ func TestRandReseedMatchesFreshSource(t *testing.T) {
 		}
 	}
 }
+
+// TestDrawMaskAlphaWrapsLikeJavaInt pins the alpha blend of
+// plotLetterTransInner (PixFont.java:392, 405 @01f1608): both the colour term
+// and the per-pixel sum are Java ints shifted right arithmetically, so a
+// result that reaches bit 31 is stored with its top byte set, and the final
+// sum wraps. The expected pixels were taken by RUNNING the unmodified method
+// (tools/javaref/followup/BlendWrap.java) on a one-pixel glyph.
+func TestDrawMaskAlphaWrapsLikeJavaInt(t *testing.T) {
+	p := &PixFont{}
+	for _, c := range []struct{ colour, dst, alpha, want int }{
+		{16711680, 16777215, 128, 16678783},
+		{16711680, 0, 256, -65536},
+		{8388608, 8388608, 128, 8388608},
+		{8323072, 8323327, 128, 8257663},
+		{16777215, 16777215, 255, -65794},
+		{1193046, 16702650, 1, -140359},
+		{65280, 255, 200, 50999},
+		{16777215, 0, 0, 0},
+		{16777215, -15584170, 64, 5006975},
+		{-8388608, 8453888, 77, 8368640},
+	} {
+		buf := []int{c.dst}
+		// DrawMaskAlpha(h, dstOff, w, dst, mask, alpha, srcOff, dstStep, srcStep, colour)
+		p.DrawMaskAlpha(1, 0, 1, buf, []int8{1}, c.alpha, 0, 0, 0, c.colour)
+		if buf[0] != c.want {
+			t.Errorf("colour %#x over %#x at alpha %d = %d, Java stores %d", c.colour, c.dst, c.alpha, buf[0], c.want)
+		}
+	}
+}
