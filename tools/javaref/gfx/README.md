@@ -24,7 +24,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | `Fuzz2D` | every `Pix2D` primitive; `Pix8` and `Pix32` constructors, transforms and blits; `PixFont` (constructor, widths, all six string routines); `Pix3D.unpackTextures` / `getTexels` / `getAverageTextureRGB` / the texel pool | `pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt` |
 | `FuzzCollision` | `CollisionMap` (every edit and reach test) | `pkg/jagex2/dash3d/testdata/javaref_collision.txt` |
 | `FuzzModel` | `Model` (both merges, the copy constructors, the transforms, `createLabelReferences` / `applyTransform` / `applyTransforms`, `calculateNormals` / `applyLighting`, the bounds, `draw` / `drawSimple` with mouse picking) | `pkg/jagex2/graphics/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
-| `FuzzWorld` | `World3D` (every add / remove / set / query method, `buildModels` with `mergeLocNormals` / `mergeGroundDecorationNormals` / `mergeNormals`, `setBridge`, `drawMinimapTile`, `updateActiveOccluders` and the occlusion tests, `draw` / `drawTile` / `drawTileUnderlay` / `drawTileOverlay` with mouse picking and ground clicks) and the scene types | `pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt` |
+| `FuzzWorld` | `World3D` (every add / remove / set / query method, `buildModels` with `mergeLocNormals` / `mergeGroundDecorationNormals` / `mergeNormals`, `setBridge`, `drawMinimapTile`, `updateActiveOccluders` and the occlusion tests, `draw` / `drawTile` / `drawTileUnderlay` / `drawTileOverlay` with mouse picking and ground clicks) and the scene types | `pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt`, `javaref_world_extreme.txt` |
 | `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness` | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
 
 ### `FuzzPix3D`
@@ -105,7 +105,11 @@ put them where the 225 method takes them.
 `FuzzWorld <cases> <out> <seed> [extreme]`; the seed also fills the colour
 table and the texel buffers, so the Go test has to be given the same one.
 Every case resets the static click state and draw queue, so cases are
-independent.
+independent. `extreme` puts the camera 1400 to 65535 units above the scene,
+mostly looking steeply down — the range a server-driven cutscene camera can
+reach (its height is an unsigned short) — where the eye-relative heights times
+a 16.16 sine no longer fit an `int`: `javaref_world_extreme.txt` is the 15
+cases named in `world_extreme_cases.txt` out of a 1000-case run.
 
 ### `Fuzz2D`
 
