@@ -16,6 +16,7 @@ type PathingEntity struct {
 	SeqTurnRightId           int
 	SeqRunID                 int
 	Chat                     string
+	ChatSet                  bool // Java: chat != null (PathingEntity.java:46, client.java:1305 @cc3781d) — an EMPTY overhead line is still a line: it takes an overlay slot and pushes overlapping lines up
 	ChatTimer                int
 	ChatColor                int
 	ChatStyle                int
