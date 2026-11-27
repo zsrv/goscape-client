@@ -39,7 +39,7 @@ func TestChatEmptyMessageIsNotNull(t *testing.T) {
 	newClient := func() *Client {
 		c := NewClient()
 		c.LocalPlayer = playerentity.NewClientPlayer()
-		c.LocalPlayer.Name = "Me"
+		c.LocalPlayer.Name, c.LocalPlayer.NameNull = "Me", false
 		c.FontPlain12 = &pixfont.PixFont{DrawWidth: make([]int, 256)}
 		return c
 	}

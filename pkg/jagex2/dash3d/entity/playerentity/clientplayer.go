@@ -26,7 +26,13 @@ func init() {
 type ClientPlayer struct {
 	entity.ClientEntity
 
+	// Name is Java's `String name` (ClientPlayer.java:14 @2e62978), which is
+	// null until setAppearance has run (:137). NameNull carries that; Name
+	// then holds the text "null", which is what Java's string concatenation
+	// makes of it ("null (level-0)" in addPlayerOptions, Client.java:9301).
+	// Tests against null and equals() calls read NameNull.
 	Name               string
+	NameNull           bool
 	Visible            bool
 	Gender             int
 	HeadIcons          int
@@ -61,6 +67,8 @@ func NewClientPlayer() *ClientPlayer {
 	return &ClientPlayer{
 		ClientEntity: *entity.NewClientEntity(),
 
+		Name:          "null",
+		NameNull:      true,
 		Appearances:   make([]int, 12),
 		Colors:        make([]int, 5),
 		ModelCacheKey: -1,
@@ -125,6 +133,7 @@ func (e *ClientPlayer) SetAppearance(arg1 *io.Packet) {
 		e.SeqRunID = -1
 	}
 	e.Name = jstring.FormatName(jstring.FromBase37(arg1.G8()))
+	e.NameNull = false
 	e.CombatLevel = arg1.G1()
 	e.Visible = true
 	e.AppearanceHashCode = 0
