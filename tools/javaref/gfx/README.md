@@ -88,11 +88,13 @@ occluders and the `minY` of each source afterwards.
 
 `FuzzWorld <cases> <out> <seed> [extreme]`; the seed also fills the colour
 table and the texel buffers, so the Go test has to be given the same one.
-`extreme` puts the camera 1400 to 40000 units above the scene, looking steeply
-down — the range a server-driven cutscene camera can reach, where the
-eye-relative heights times a 16.16 sine no longer fit an `int`
-(`javaref_world_extreme.txt`; most of its frames are blank because the scene
-leaves the view, 19 of 84 are not).
+`extreme` puts the camera 1400 to 65535 units above the scene, mostly looking
+steeply down — the range a server-driven cutscene camera can reach (its height
+is an unsigned short) — where, from 32768 units up, the eye-relative heights
+times a 16.16 sine no longer fit an `int`: `javaref_world_extreme.txt` is the
+17 cases named in `world_extreme_cases.txt` out of a 1000-case run (most of
+its frames are blank because the scene leaves the view, 17 of 51 are not).
+Every case builds its scene from nothing, so a subset replays on its own.
 
 ### `Fuzz2D`
 

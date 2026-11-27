@@ -320,10 +320,10 @@ public class FuzzWorld {
 					}
 					int cx = z.r(-200, N * 128 + 200), cz = z.r(-200, N * 128 + 200), cy0 = -z.r(150, 1400), yaw = z.r(0, 2047), pitch0 = z.r(128, 383), ml = z.r(0, 3);
 					// "extreme": a camera far above the scene, as a server-driven
-					// cutscene camera can be (its height is an unsigned short),
-					// looking steeply down so that tiles are still in view: the
-					// eye-relative heights times a 16.16 sine pass 2^31.
-					int cy = !extreme ? cy0 : -z.r(1400, 40000);
+					// cutscene camera can be (its height is an unsigned short,
+					// Client.java:8517), mostly looking steeply down: from 32768
+					// units up the eye-relative heights times a 16.16 sine pass 2^31.
+					int cy = !extreme ? cy0 : -z.r(1400, 65535);
 					int pitch = !extreme ? pitch0 : z.r(0, 2) == 0 ? z.r(128, 383) : z.r(340, 383);
 					boolean click = z.b(), mc = z.r(0, 3) != 0;
 					int mx = z.r(0, W - 1), my = z.r(0, H - 1);

@@ -717,11 +717,15 @@ func TestSourceMinY(t *testing.T) {
 
 // TestWorldScriptExtremeJavaRef replays testdata/javaref_world_extreme.txt:
 // the same harness run with its "extreme" argument, which puts the camera
-// 1400 to 40000 units above the scene and looks steeply down — where a
-// server-driven cutscene camera can be (its height is an unsigned short). At
-// those heights World's eye-relative products pass 2^31 and Java's int
-// arithmetic wraps; the audit of the normal camera range had only argued that
-// World cannot overflow. 30 scenes, 84 frames, 19 of them not blank.
+// 1400 to 65535 units above the scene, mostly looking steeply down — where a
+// server-driven cutscene camera can be: its height is an unsigned short
+// (Client.java:8517, 8605 @32f3062). From 32768 units up an eye-relative
+// height times a 16.16 sine no longer fits a Java int, and renderQuickGround /
+// renderGround project the ground from the wrapped products: tiles are drawn
+// (and clicked) in places where exact arithmetic puts nothing. The fixture is
+// 17 scenes out of a 1000-scene run (tools/javaref/gfx/world_extreme_cases.txt):
+// the first four and the thirteen in which a Go World without the 32-bit
+// wrapping draws a different frame.
 func TestWorldScriptExtremeJavaRef(t *testing.T) {
 	in := newRefInterp(t, 204)
 	total, bad := in.replay("testdata/javaref_world_extreme.txt", func(line, got string) {
@@ -730,7 +734,7 @@ func TestWorldScriptExtremeJavaRef(t *testing.T) {
 		}
 		t.Errorf("Go differs from Java\n  script: %s\n  Go:     %s", line, got)
 	})
-	if total["render"] != 84 || len(bad) != 0 {
-		t.Fatalf("replayed %d renders (want 84), %d kinds differ", total["render"], len(bad))
+	if total["render"] != 51 || len(bad) != 0 {
+		t.Fatalf("replayed %d renders (want 51), %d kinds differ", total["render"], len(bad))
 	}
 }

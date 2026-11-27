@@ -38,8 +38,13 @@ run FuzzWorldMath 60 "$root/pkg/jagex2/dash3d/world/testdata/javaref_worldmath.t
 # World: ten scenes of three frames each.
 run FuzzWorld 10 "$root/pkg/jagex2/dash3d/world/testdata/javaref_world.txt" 204
 
-# World, camera 1400-40000 units above the scene: thirty scenes.
-run FuzzWorld 30 "$root/pkg/jagex2/dash3d/world/testdata/javaref_world_extreme.txt" 204 extreme
+# World, camera 1400-65535 units above the scene: 17 of 1000 scenes — the first
+# four and the thirteen in which a Go World without 32-bit wrapping in the tile
+# projection draws another frame. world_extreme_cases.txt lists the case
+# numbers.
+run FuzzWorld 1000 "$work/out/world_extreme.txt" 204 extreme
+awk 'NR == FNR { pick[$1] = 1; next } ($1 in pick)' "$here/world_extreme_cases.txt" "$work/out/world_extreme.txt" \
+	>"$root/pkg/jagex2/dash3d/world/testdata/javaref_world_extreme.txt"
 
 # Pix2D / Pix8 / Pix32 / PixFont / texture set-up: 24 cases.
 run Fuzz2D 24 "$root/pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt"
