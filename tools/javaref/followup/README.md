@@ -1,0 +1,41 @@
+# javaref/followup — Java reference harnesses of the audit follow-ups
+
+Small Java programs that run the **unmodified** reference client classes
+(LostCityRS/Client-Java, revision 254, commit `2e62978`), or a method
+body lifted verbatim out of `Client.java` where the method cannot be called on
+its own, and print what they compute. The Go tests named in the table take
+their expected values from this output.
+
+Compile the reference sources once, then a harness against them:
+
+    javac -nowarn -d <classes> $(find <Client-Java>/src/main/java -name '*.java')
+    javac -nowarn -cp <classes> -d <classes> tools/javaref/followup/<Name>.java
+    java -cp <classes> <Name> [arguments]
+
+Harnesses that take `<cache dir>` read a rev-254 `main_file_cache.dat` /
+`.idx0-4`. Some allocate a config object without running its constructor
+(`sun.misc.Unsafe.allocateInstance`), since `Client` is an applet. Harnesses
+that write temporary files use `java.io.tmpdir`.
+
+| harness | reference code run | Go test / fixture |
+|---|---|---|
+| `TempModelFlag <cache dir> high\|low\|lowmog\|highmog` | `NpcType.getTempModel`, `ClientNpc` / `ClientPlayer.getTempModel`: `Model.empty.useAABBMouseCheck` across builds | `playerentity.TestPlayerSetsTempModelMouseCheck` |
+| `ReportError` | `signlink.reporterror` beside a counting HTTP server | `signlink.TestReportErrorSendsNothing` |
+| `EmptyOps <cache dir>` | `ObjType` / `LocType` / `NpcType` decoders: non-null empty `op` / `iop` entries in the cache | (count only: none) |
+| `JagHash` | `JagFile.read`'s name hash, lifted | `io.TestJagFileReadNameHash` |
+| `FloatTables` | the level-experience loop (`Client.java:1285-1291`); the brightness jitter (`Pix3D.java:252`) | `pix3d.TestJitterBrightness` (the level table is for the client-class test) |
+| `ColourTable` | `Pix3D.initColourTable`'s loop and `gammaCorrect`, lifted without the random jitter | `pix3d.TestColourTableJavaRef` |
+| `ProjRun <flights> [full]` | `ClientProj` constructor, `setTarget`, `move`; `Math.tan` of the 256 launch angles | `entity.TestClientProjJavaRef`, `entity/testdata/javaref_proj.txt` (`ProjRun 60`) |
+| `EntityRun <rounds>` | `ClientEntity.teleport` / `moveCode` / `addHitmark` / `abortRoute`, `ClientPlayer.setAppearance`, `MapSpotAnim` | `playerentity.TestEntityJavaRef`, `playerentity/testdata/javaref_entity.txt` (`EntityRun 25`) |
+| `StructRun <ops>` | `LinkList`, `DoublyLinkList`, `HashTable`, `LruCache` | `datastruct.TestStructJavaRef`, `hashtable.TestHashTableJavaRef`, `datastruct/testdata/javaref_struct.txt` (`StructRun 3000`) |
+
+The harnesses of the rev-274 audit that drive the client class itself
+(`OdCadence`, `NullStrings`, `MouseFlush`, `CamShake`) are not on this list:
+they belong to the client-class backport.
+
+`callargs.py <Client.java> <client.go>` is not a harness: it lists the call
+sites of sixteen `Pix2D` / `PixFont` / `Pix8` / `Pix32` drawing methods on both
+sides, puts each call's arguments in a common order (x, y, width, height,
+colour, text, ...; the two signatures order them differently) and compares the
+literal arguments as multisets. It reports a Java call with no Go call carrying
+the same literals in the same roles. Non-literal arguments are not compared.
