@@ -59,7 +59,7 @@ var (
 	// it, including NPCs larger than one tile, which never set it
 	// themselves (NpcType.java:290-292, ClientNpc.java:51-53). Go gives each
 	// entity its own model to animate into, so the flag is kept here and
-	// carried by ResetFromModel6 / syncTempPickable.
+	// carried by ResetFromModel6 / SetPickable / syncTempPickable.
 	tempPickable bool
 )
 
@@ -181,6 +181,16 @@ func (m *Model) syncTempPickable() {
 	if m.temp && m.Pickable {
 		tempPickable = true
 	}
+}
+
+// SetPickable is Java's `model.picking = true` for a model that may be the
+// shared Model.empty (NpcType.java:291, ClientNpc.java:52,
+// ClientPlayer.java:184,250 @01f1608): on a model built by ResetFromModel6 the
+// write is recorded at once, so the next entity built into "the temp model"
+// has the flag even if this one is never drawn. See tempPickable.
+func (m *Model) SetPickable() {
+	m.Pickable = true
+	m.syncTempPickable()
 }
 
 // GetModel makes *Model satisfy the entity.ModelSource interface (rev-244:

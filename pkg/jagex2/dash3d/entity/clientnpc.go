@@ -52,8 +52,10 @@ func (e *ClientNpc) GetModel() *model.Model {
 			var2 = model.NewModel3(var5, 2)
 		}
 	}
+	// Java: ClientNpc.java:51-53 @01f1608 — model is the shared Model.empty
+	// unless the spotanim merge replaced it.
 	if e.Type.Size == 1 {
-		var2.Pickable = true
+		var2.SetPickable()
 	}
 	return var2
 }
