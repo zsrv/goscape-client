@@ -223,6 +223,10 @@ func (in *refInterp) run(f []string) (res string) {
 	}
 	reg := &in.reg
 	switch f[0] {
+	case "reset": // start a sampled case from Java's initial static state
+		tempPicking = false
+		BaseX, BaseY, BaseZ = 0, 0, 0
+		return "ok"
 	case "lowdetail":
 		pix3d.LowDetail = b(1)
 		return "ok"
@@ -426,6 +430,31 @@ func TestModelScriptJavaRef(t *testing.T) {
 	}
 	if n != 995 || len(bad) != 0 {
 		t.Fatalf("replayed %d operations (want 995), %d kinds differ", n, len(bad))
+	}
+}
+
+// TestModelScriptExtremeJavaRef replays testdata/javaref_model_extreme.txt:
+// 48 cases with models thousands of units across, transform arguments up to
+// ±20000 and cameras inside the model, where Java's 32-bit ints overflow —
+// x*x + z*z in the bounds (the square root of a sum that wrapped negative is
+// NaN, cast to 0), coordinate*scale before the / 128, and the projection and
+// winding products in drawSimple / draw. 44 of the cases differed while
+// the port did that arithmetic in 64 bits.
+func TestModelScriptExtremeJavaRef(t *testing.T) {
+	in := newRefInterp(t, 0x2345678)
+	in.compact = true
+	total, bad := in.replay("testdata/javaref_model_extreme.txt", func(line, got string) {
+		if len(line) > 300 {
+			line = line[:100] + " ... " + line[len(line)-150:]
+		}
+		t.Errorf("Go differs from Java\n  script: %s\n  Go:     %s", line, got)
+	})
+	n := 0
+	for _, c := range total {
+		n += c
+	}
+	if n != 1302 || len(bad) != 0 {
+		t.Fatalf("replayed %d operations (want 1302), %d kinds differ", n, len(bad))
 	}
 }
 

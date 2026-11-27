@@ -63,8 +63,12 @@ coordinates within a few hundred units; `extreme` adds models thousands of
 units across and transform arguments up to ±20000, where Java's 32-bit
 arithmetic overflows.
 
-All cases of a run share Java's static `Model.empty`, so a script must be
-replayed from its first line.
+All cases of a `sane` run share Java's static `Model.empty`, so that script
+must be replayed from its first line. An `extreme` run starts every case with
+a `reset` operation (temp-model flag and the static animation origin back to
+their initial values), which makes its cases independent:
+`javaref_model_extreme.txt` is the 48 cases named in `model_extreme_cases.txt`
+out of a 12000-case run.
 
 The operation names and argument order of the script are those of the rev-274
 harness, so the fixtures of all revisions can be compared; at this revision
