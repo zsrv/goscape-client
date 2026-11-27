@@ -8,7 +8,6 @@ import (
 	"io"
 	"log"
 	"net"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -458,29 +457,25 @@ func ReadWaveVol() int {
 	return WaveVol
 }
 
+// ReportErrorFunc prints the error and sends nothing.
+//
+// Java: reporterror (SignLink.java:339-357 @01f1608) prints "Error: " + err
+// and then asks openurl for "reporterror244.cgi?error=<errorname> <msg>". The
+// signlink thread serves that with `new URL(mainapp.getCodeBase(), urlreq)`
+// (SignLink.java:187), and `mainapp` is a static that is null and never set
+// (SignLink.java:25), so the request dies on a NullPointerException before
+// any connection is made: openurl throws "could not open", reporterror's
+// empty catch swallows it, and no HTTP request ever leaves the standalone
+// client. (Client.openURL bypasses signlink.openurl for the same reason —
+// Client.java:1416-1421.) Run against the reference: "Error: …" on stdout,
+// zero requests.
+//
+// DEVIATION: Java's caller is held for one signlink poll (50 ms, the
+// Thread.sleep in openurl) while the doomed request is picked up; Go returns
+// at once. The `!active` early return is not ported (see StartPriv).
 func ReportErrorFunc(e string) {
 	if !ReportError {
 		return
 	}
-	fmt.Println("Error: " + e) // Java: System.out.println("Error: " + e) (sign/signlink.java:361)
-	// Java: SignLink.java:347-350 — four ordered replacements: ':' '@' '&' '#'.
-	var2 := strings.ReplaceAll(e, ":", "_")
-	var3 := strings.ReplaceAll(var2, "@", "_")
-	var4 := strings.ReplaceAll(var3, "&", "_")
-	var5 := strings.ReplaceAll(var4, "#", "_")
-	// Java: sign/signlink.java:366-368 explicitly does
-	//   DataInputStream var1 = openurl(...);
-	//   var1.readLine();
-	//   var1.close();
-	// Go's OpenURL reads the full response body (and closes the
-	// connection) before returning, so the readLine + close pair
-	// is subsumed by the call itself. Discarding the body is the
-	// equivalent of Java's readLine-then-close pattern; the HTTP
-	// transaction is observably identical.
-	// Java: "reporterror" + 244 + ".cgi?..." (SignLink.java:352).
-	_, err := OpenURL("reporterror" + strconv.Itoa(244) + ".cgi?error=" + ErrorName + " " + var5)
-	if err != nil {
-		log.Printf("signlink: failed to open url: %v", err)
-		return
-	}
+	fmt.Println("Error: " + e) // Java: System.out.println("Error: " + err) (SignLink.java:344 @01f1608)
 }
