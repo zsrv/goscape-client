@@ -334,12 +334,6 @@ func (w *World) SetWallDecoration(y, z, zOffset, typecode, angle2, angle1, xOffs
 	decor.Z = z*128 + 64 + zOffset
 	decor.Y = y
 	decor.Model = modelSrc
-	// Seed the cached MinY from a static model immediately (rev-244 reads
-	// ModelSource.minY for the decor visibility cull). Animated ClientLocAnim
-	// nodes keep the ctor default 1000 until first drawn.
-	if m, ok := modelSrc.(*model.Model); ok {
-		decor.MinY = m.MinY // Java: minY = model.minY (height above origin)
-	}
 	decor.Type = angle1
 	decor.Angle = angle2
 	for l := level; l >= 0; l-- {
@@ -422,12 +416,6 @@ func (w *World) AddLoc2(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7 int, arg8
 	var22.Z = arg6
 	var22.Y = arg7
 	var22.Model = arg8
-	// Seed the cached MinY from a static model immediately (rev-244 reads
-	// ModelSource.minY for the loc visibility cull). Animated ClientLocAnim
-	// nodes keep the ctor default 1000 until first drawn.
-	if m, ok := arg8.(*model.Model); ok {
-		var22.MinY = m.MinY // Java: minY = model.minY (height above origin)
-	}
 	var22.Yaw = arg10
 	var22.MinSceneTileX = arg1
 	var22.MinSceneTileZ = arg2
@@ -1195,6 +1183,28 @@ func (w *World) Draw(arg0, arg1, arg2, arg3, arg4, arg5 int) {
 	}
 }
 
+// sourceMinY is Java's `source.minY` for a scene node's ModelSource: the
+// model's own minY for a static Model, the field ModelSource.worldRender
+// maintains for everything else (see entity.SourceBase).
+func sourceMinY(src entity.ModelSource) int {
+	switch s := src.(type) {
+	case *model.Model:
+		return s.MinY
+	case entity.MinYSource:
+		return s.SourceMinY()
+	}
+	return 1000
+}
+
+// setSourceMinY is the `minY = model.minY` of ModelSource.worldRender
+// (ModelSource.java:19 @2e62978), run before the resolved model m is drawn.
+// Model.worldRender overrides that method, so a static Model is left alone.
+func setSourceMinY(src entity.ModelSource, m *model.Model) {
+	if s, ok := src.(entity.MinYSource); ok {
+		s.SetSourceMinY(m.MinY)
+	}
+}
+
 func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 	DrawTileQueue.AddTail(next.DrawQueueNode)
 
@@ -1289,6 +1299,7 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 											var10 := var9.Wall
 											if var10 != nil {
 												if m := var10.ModelA.GetTempModel(); m != nil {
+													setSourceMinY(var10.ModelA, m)
 													m.Draw1(0, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, var10.X-EyeX, var10.Y-EyeY, var10.Z-EyeZ, var10.BitSet)
 												}
 											}
@@ -1296,7 +1307,7 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 												var12 = var9.Locs[i]
 												if var12 != nil {
 													if m := var12.Model.GetTempModel(); m != nil {
-														var12.MinY = m.MinY // Java: minY = model.minY (height above origin)
+														setSourceMinY(var12.Model, m)
 														m.Draw1(var12.Yaw, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, var12.X-EyeX, var12.Y-EyeY, var12.Z-EyeZ, var12.BitSet)
 													}
 												}
@@ -1358,23 +1369,24 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 											}
 											if wall.TypeA&frontWallTypes != 0 && !w.WallVisible(originalLevel, tileX, tileZ, wall.TypeA) {
 												if m := wall.ModelA.GetTempModel(); m != nil {
+													setSourceMinY(wall.ModelA, m)
 													m.Draw1(0, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, wall.X-EyeX, wall.Y-EyeY, wall.Z-EyeZ, wall.BitSet)
 												}
 											}
 											if wall.TypeB&frontWallTypes != 0 && !w.WallVisible(originalLevel, tileX, tileZ, wall.TypeB) {
 												if m := wall.ModelB.GetTempModel(); m != nil {
+													setSourceMinY(wall.ModelB, m)
 													m.Draw1(0, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, wall.X-EyeX, wall.Y-EyeY, wall.Z-EyeZ, wall.BitSet)
 												}
 											}
 										}
 
-										// rev-244 visibility cull reads the source's cached minY
-										// (set when this decor was last drawn / seeded from a
-										// static model), not the resolved model's maxY (rev-225).
-										if decor != nil && !w.Visible(originalLevel, tileX, tileZ, decor.MinY) {
+										// Java: spriteOccluded(..., decor.model.minY)
+										// (World.java:1321 @2e62978) — the minY of the SOURCE.
+										if decor != nil && !w.Visible(originalLevel, tileX, tileZ, sourceMinY(decor.Model)) {
 											if decor.Type&frontWallTypes != 0 {
 												if m := decor.Model.GetTempModel(); m != nil {
-													decor.MinY = m.MinY // Java: minY = model.minY (height above origin)
+													setSourceMinY(decor.Model, m)
 													m.Draw1(decor.Angle, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, decor.X-EyeX, decor.Y-EyeY, decor.Z-EyeZ, decor.BitSet)
 												}
 											} else if decor.Type&0x300 != 0 {
@@ -1401,7 +1413,7 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 													drawX := x + WALL_DECORATION_INSET_X[angle]
 													drawZ := z + WALL_DECORATION_INSET_Z[angle]
 													if m := decor.Model.GetTempModel(); m != nil {
-														decor.MinY = m.MinY // Java: minY = model.minY (height above origin)
+														setSourceMinY(decor.Model, m)
 														m.Draw1(angle*512+256, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, drawX, y, drawZ, decor.BitSet)
 													}
 												}
@@ -1409,7 +1421,7 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 													drawX := x + WALL_DECORATION_OUTSET_X[angle]
 													drawZ := z + WALL_DECORATION_OUTSET_Z[angle]
 													if m := decor.Model.GetTempModel(); m != nil {
-														decor.MinY = m.MinY // Java: minY = model.minY (height above origin)
+														setSourceMinY(decor.Model, m)
 														m.Draw1((angle*512+1280)&0x7FF, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, drawX, y, drawZ, decor.BitSet)
 													}
 												}
@@ -1420,6 +1432,7 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 											groundDecor := tile.GroundDecor
 											if groundDecor != nil {
 												if m := groundDecor.Model.GetTempModel(); m != nil {
+													setSourceMinY(groundDecor.Model, m)
 													m.Draw1(0, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, groundDecor.X-EyeX, groundDecor.Y-EyeY, groundDecor.Z-EyeZ, groundDecor.BitSet)
 												}
 											}
@@ -1428,16 +1441,19 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 											if objs != nil && objs.Offset == 0 {
 												if objs.BottomObj != nil {
 													if m := objs.BottomObj.GetTempModel(); m != nil {
+														setSourceMinY(objs.BottomObj, m)
 														m.Draw1(0, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, objs.X-EyeX, objs.Y-EyeY, objs.Z-EyeZ, objs.BitSet)
 													}
 												}
 												if objs.MiddleObj != nil {
 													if m := objs.MiddleObj.GetTempModel(); m != nil {
+														setSourceMinY(objs.MiddleObj, m)
 														m.Draw1(0, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, objs.X-EyeX, objs.Y-EyeY, objs.Z-EyeZ, objs.BitSet)
 													}
 												}
 												if objs.TopObj != nil {
 													if m := objs.TopObj.GetTempModel(); m != nil {
+														setSourceMinY(objs.TopObj, m)
 														m.Draw1(0, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, objs.X-EyeX, objs.Y-EyeY, objs.Z-EyeZ, objs.BitSet)
 													}
 												}
@@ -1491,6 +1507,7 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 
 											if !w.WallVisible(originalLevel, tileX, tileZ, wall.TypeA) {
 												if m := wall.ModelA.GetTempModel(); m != nil {
+													setSourceMinY(wall.ModelA, m)
 													m.Draw1(0, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, wall.X-EyeX, wall.Y-EyeY, wall.Z-EyeZ, wall.BitSet)
 												}
 											}
@@ -1595,12 +1612,12 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 										farthest := LocBuffer[farthestIndex]
 										farthest.Cycle = Cycle
 
-										// rev-244 culls on the source's cached minY (seeded from a
-										// static model / updated when last drawn), then resolves
-										// and draws — vs rev-225's resolved model.maxY.
-										if !w.LocVisible(originalLevel, farthest.MinSceneTileX, farthest.MaxSceneTileX, farthest.MinSceneTileZ, farthest.MaxSceneTileZ, farthest.MinY) {
+										// Java: spriteOccluded2(..., sprite.model.minY)
+										// (World.java:1493 @2e62978) — the minY of the SOURCE,
+										// which for an entity is what its last draw left there.
+										if !w.LocVisible(originalLevel, farthest.MinSceneTileX, farthest.MaxSceneTileX, farthest.MinSceneTileZ, farthest.MaxSceneTileZ, sourceMinY(farthest.Model)) {
 											if m := farthest.Model.GetTempModel(); m != nil {
-												farthest.MinY = m.MinY // Java: minY = model.minY (height above origin)
+												setSourceMinY(farthest.Model, m)
 												m.Draw1(farthest.Yaw, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, farthest.X-EyeX, farthest.Y-EyeY, farthest.Z-EyeZ, farthest.BitSet)
 											}
 										}
@@ -1652,18 +1669,21 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 		if objs != nil && objs.Offset != 0 {
 			if objs.BottomObj != nil {
 				if m := objs.BottomObj.GetTempModel(); m != nil {
+					setSourceMinY(objs.BottomObj, m)
 					m.Draw1(0, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, objs.X-EyeX, objs.Y-EyeY-objs.Offset, objs.Z-EyeZ, objs.BitSet)
 				}
 			}
 
 			if objs.MiddleObj != nil {
 				if m := objs.MiddleObj.GetTempModel(); m != nil {
+					setSourceMinY(objs.MiddleObj, m)
 					m.Draw1(0, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, objs.X-EyeX, objs.Y-EyeY-objs.Offset, objs.Z-EyeZ, objs.BitSet)
 				}
 			}
 
 			if objs.TopObj != nil {
 				if m := objs.TopObj.GetTempModel(); m != nil {
+					setSourceMinY(objs.TopObj, m)
 					m.Draw1(0, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, objs.X-EyeX, objs.Y-EyeY-objs.Offset, objs.Z-EyeZ, objs.BitSet)
 				}
 			}
@@ -1671,10 +1691,10 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 
 		if tile.BackWallTypes != 0 {
 			decor := tile.Decor
-			if decor != nil && !w.Visible(originalLevel, tileX, tileZ, decor.MinY) {
+			if decor != nil && !w.Visible(originalLevel, tileX, tileZ, sourceMinY(decor.Model)) {
 				if decor.Type&tile.BackWallTypes != 0 {
 					if m := decor.Model.GetTempModel(); m != nil {
-						decor.MinY = m.MinY // Java: minY = model.minY (height above origin)
+						setSourceMinY(decor.Model, m)
 						m.Draw1(decor.Angle, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, decor.X-EyeX, decor.Y-EyeY, decor.Z-EyeZ, decor.BitSet)
 					}
 				} else if decor.Type&0x300 != 0 {
@@ -1701,7 +1721,7 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 						drawX := x + WALL_DECORATION_INSET_X[angle]
 						drawZ := z + WALL_DECORATION_INSET_Z[angle]
 						if m := decor.Model.GetTempModel(); m != nil {
-							decor.MinY = m.MinY // Java: minY = model.minY (height above origin)
+							setSourceMinY(decor.Model, m)
 							m.Draw1(angle*512+256, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, drawX, y, drawZ, decor.BitSet)
 						}
 					}
@@ -1709,7 +1729,7 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 						drawX := x + WALL_DECORATION_OUTSET_X[angle]
 						drawZ := z + WALL_DECORATION_OUTSET_Z[angle]
 						if m := decor.Model.GetTempModel(); m != nil {
-							decor.MinY = m.MinY // Java: minY = model.minY (height above origin)
+							setSourceMinY(decor.Model, m)
 							m.Draw1((angle*512+1280)&0x7FF, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, drawX, y, drawZ, decor.BitSet)
 						}
 					}
@@ -1720,12 +1740,14 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 			if wall != nil {
 				if wall.TypeB&tile.BackWallTypes != 0 && !w.WallVisible(originalLevel, tileX, tileZ, wall.TypeB) {
 					if m := wall.ModelB.GetTempModel(); m != nil {
+						setSourceMinY(wall.ModelB, m)
 						m.Draw1(0, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, wall.X-EyeX, wall.Y-EyeY, wall.Z-EyeZ, wall.BitSet)
 					}
 				}
 
 				if wall.TypeA&tile.BackWallTypes != 0 && !w.WallVisible(originalLevel, tileX, tileZ, wall.TypeA) {
 					if m := wall.ModelA.GetTempModel(); m != nil {
+						setSourceMinY(wall.ModelA, m)
 						m.Draw1(0, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, wall.X-EyeX, wall.Y-EyeY, wall.Z-EyeZ, wall.BitSet)
 					}
 				}

@@ -16,6 +16,8 @@ import (
 // returns the current-frame loc model. This replaces the rev-225 LocEntity-list
 // + Client.PushLocs per-frame model-swap mechanism.
 type ClientLocAnim struct {
+	SourceBase // Java: ClientLocAnim extends ModelSource
+
 	Index       int
 	Shape       int
 	Angle       int

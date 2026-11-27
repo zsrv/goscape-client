@@ -34,3 +34,6 @@ awk 'NR == FNR { pick[$1] = 1; next } ($1 in pick)' "$here/model_extreme_cases.t
 
 # World.insideTriangle / mulLightness: 60 lines per triangle-size tier.
 run FuzzWorldMath 60 "$root/pkg/jagex2/dash3d/world/testdata/javaref_worldmath.txt"
+
+# World: ten scenes of three frames each.
+run FuzzWorld 10 "$root/pkg/jagex2/dash3d/world/testdata/javaref_world.txt" 204

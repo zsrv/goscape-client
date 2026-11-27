@@ -20,8 +20,10 @@ public class FuzzModel {
 	}
 	static void p2(ByteArrayOutputStream o, int v) { o.write(v >> 8); o.write(v); }
 
-	static byte[] genModel(int mag) {
-		int np = z.r(3, 40), nf = z.r(1, 60), nt = z.r(0, 3);
+	static byte[] genModel(int mag) { return genModel(mag, 40, 60); }
+
+	static byte[] genModel(int mag, int maxPoints, int maxFaces) {
+		int np = z.r(3, maxPoints), nf = z.r(1, maxFaces), nt = z.r(0, 3);
 		boolean hasInfo = z.r(0, 2) != 0, hasPri = z.b(), hasAlpha = z.r(0, 3) == 0, hasFL = z.b(), hasVL = z.b();
 		ByteArrayOutputStream order = new ByteArrayOutputStream(), xs = new ByteArrayOutputStream(), ys = new ByteArrayOutputStream(), zs = new ByteArrayOutputStream(), vl = new ByteArrayOutputStream();
 		int step = mag < 64 ? mag : (z.b() ? 63 : mag);
