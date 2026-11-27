@@ -1504,9 +1504,8 @@ func (c *Client) GetTopLevel() int {
 	return var2
 }
 
-func (c *Client) GetTopLevelCutscene(arg0 int) int {
+func (c *Client) GetTopLevelCutscene() int {
 	var2 := c.GetHeightMapY(c.CurrentLevel, c.CameraX, c.CameraZ)
-	c.PacketSize += arg0
 	// Java: deob/client.java:2014 — `var2 - this.cameraY >= 800` (height
 	// of ground above the camera position). The prior Go port substituted
 	// CameraYaw (rotation 0..2047), making the threshold meaningless.
@@ -1561,7 +1560,7 @@ func (c *Client) DrawScene() {
 		}
 	}
 	if c.Cutscene {
-		var2 = c.GetTopLevelCutscene(0)
+		var2 = c.GetTopLevelCutscene()
 	} else {
 		var2 = c.GetTopLevel()
 	}
@@ -1748,7 +1747,7 @@ func (c *Client) HandleInterfaceInput(arg0, arg1, arg2 int, arg3 *component.Comp
 		if var12.Type == 0 {
 			c.HandleInterfaceInput(arg0, arg1, var21, var12, var20, var12.ScrollPosition)
 			if var12.Scroll > var12.Height {
-				c.HandleScrollInput(arg1, 0, arg0, var12.Scroll, var12.Height, true, var20+var12.Width, var21, var12)
+				c.HandleScrollInput(arg1, arg0, var12.Scroll, var12.Height, true, var20+var12.Width, var21, var12)
 			}
 		} else {
 			if var12.ButtonType == 1 && arg1 >= var20 && arg0 >= var21 && arg1 < var20+var12.Width && arg0 < var21+var12.Height {
@@ -1923,8 +1922,7 @@ func (c *Client) HandleInterfaceInput(arg0, arg1, arg2 int, arg3 *component.Comp
 	}
 }
 
-func (c *Client) HandleChatSettingsInput(arg0 int) {
-	c.PacketSize += arg0
+func (c *Client) HandleChatSettingsInput() {
 	if c.MouseClickButton != 1 {
 		return
 	}
@@ -1970,7 +1968,7 @@ func (c *Client) HandleChatSettingsInput(arg0 int) {
 	}
 }
 
-func (c *Client) HandleChatMouseInput(arg0, arg1 int) {
+func (c *Client) HandleChatMouseInput(arg0 int) {
 	var4 := 0
 	for i := range 100 {
 		if c.MessageTextSet[i] { // Java: messageText[i] != null (Client.java:3734, 3785, 6627, 11835 @01f1608)
@@ -2044,7 +2042,6 @@ func (c *Client) HandleChatMouseInput(arg0, arg1 int) {
 			}
 		}
 	}
-	c.PacketSize += arg1
 }
 
 func (c *Client) PushPlayers() {
@@ -4107,7 +4104,7 @@ func (c *Client) UpdateClientPlayer(arg0 *playerentity.ClientPlayer) {
 	if arg0.ForceMoveEndCycle > clientextras.LoopCycle {
 		c.UpdateForceMovement(&arg0.ClientEntity)
 	} else if arg0.ForceMoveStartCycle >= clientextras.LoopCycle {
-		c.StartForceMovement(&arg0.ClientEntity, 0)
+		c.StartForceMovement(&arg0.ClientEntity)
 	} else {
 		c.UpdateMovement(&arg0.ClientEntity)
 	}
@@ -4128,7 +4125,7 @@ func (c *Client) UpdateClientNpc(arg0 *entity.ClientNpc) {
 	if arg0.ForceMoveEndCycle > clientextras.LoopCycle {
 		c.UpdateForceMovement(&arg0.ClientEntity)
 	} else if arg0.ForceMoveStartCycle >= clientextras.LoopCycle {
-		c.StartForceMovement(&arg0.ClientEntity, 0)
+		c.StartForceMovement(&arg0.ClientEntity)
 	} else {
 		c.UpdateMovement(&arg0.ClientEntity)
 	}
@@ -4155,8 +4152,7 @@ func (c *Client) UpdateForceMovement(arg0 *entity.ClientEntity) {
 	}
 }
 
-func (c *Client) StartForceMovement(arg0 *entity.ClientEntity, arg1 int) {
-	c.PacketSize += arg1
+func (c *Client) StartForceMovement(arg0 *entity.ClientEntity) {
 	if arg0.ForceMoveStartCycle == clientextras.LoopCycle || arg0.PrimarySeqID == -1 || arg0.PrimarySeqDelay != 0 || arg0.PrimarySeqCycle+1 > seqtype.Instances[arg0.PrimarySeqID].GetFrameDuration(arg0.PrimarySeqFrame) {
 		var3 := arg0.ForceMoveStartCycle - arg0.ForceMoveEndCycle
 		var4 := clientextras.LoopCycle - arg0.ForceMoveEndCycle
@@ -4494,7 +4490,7 @@ func (c *Client) DrawGame() {
 	if c.ChatInterfaceID == -1 {
 		c.ChatInterface.ScrollPosition = c.ChatScrollHeight - c.ChatScrollOffset - 77
 		if c.MouseX > 448 && c.MouseX < 560 && c.MouseY > 332 {
-			c.HandleScrollInput(c.MouseX-17, 0, c.MouseY-357, c.ChatScrollHeight, 77, false, 463, 0, c.ChatInterface)
+			c.HandleScrollInput(c.MouseX-17, c.MouseY-357, c.ChatScrollHeight, 77, false, 463, 0, c.ChatInterface)
 		}
 		var3 := c.ChatScrollHeight - 77 - c.ChatInterface.ScrollPosition
 		var3 = max(var3, 0)
@@ -6367,7 +6363,7 @@ func (c *Client) HandleInput() {
 		if c.ChatInterfaceID != -1 {
 			c.HandleInterfaceInput(c.MouseY, c.MouseX, 357, component.Instances[c.ChatInterfaceID], 17, 0)
 		} else if c.MouseY < 434 { // Java: Client.java:3681 — message rows only
-			c.HandleChatMouseInput(c.MouseY-357, 0)
+			c.HandleChatMouseInput(c.MouseY - 357)
 		}
 	}
 	if c.ChatInterfaceID != -1 && c.LastHoveredInterfaceID != c.ChatHoveredInterfaceIndex {
@@ -6474,7 +6470,7 @@ func (c *Client) Draw3DEntityElements() {
 	}
 }
 
-func (c *Client) UpdateOrbitCamera(arg0 int) {
+func (c *Client) UpdateOrbitCamera() {
 	var2 := c.LocalPlayer.X + c.CameraAnticheatOffsetX
 	var3 := c.LocalPlayer.Z + c.CameraAnticheatOffsetZ
 	if c.OrbitCameraX-var2 < -500 || c.OrbitCameraX-var2 > 500 || c.OrbitCameraZ-var3 < -500 || c.OrbitCameraZ-var3 > 500 {
@@ -6502,7 +6498,6 @@ func (c *Client) UpdateOrbitCamera(arg0 int) {
 		c.OrbitCameraPitchVelocity /= 2
 	}
 	c.OrbitCameraYaw = (c.OrbitCameraYaw + c.OrbitCameraYawVelocity/2) & 0x7FF
-	c.PacketSize += arg0
 	c.OrbitCameraPitch += c.OrbitCameraPitchVelocity / 2
 	if c.OrbitCameraPitch < 128 {
 		c.OrbitCameraPitch = 128
@@ -6926,14 +6921,13 @@ func (c *Client) RunFlames() {
 	c.FlameThread = false
 }
 
-func (c *Client) HandleScrollInput(arg0, arg1, arg2, arg3, arg4 int, arg5 bool, arg6 int, arg7 int, arg8 *component.Component) {
+func (c *Client) HandleScrollInput(arg0, arg2, arg3, arg4 int, arg5 bool, arg6 int, arg7 int, arg8 *component.Component) {
 	if c.ScrollGrabbed {
 		c.ScrollInputPadding = 32
 	} else {
 		c.ScrollInputPadding = 0
 	}
 	c.ScrollGrabbed = false
-	c.PacketSize += arg1
 	if arg0 >= arg6 && arg0 < arg6+16 && arg2 >= arg7 && arg2 < arg7+16 {
 		arg8.ScrollPosition -= c.DragCycles * 4
 		if arg5 {
@@ -7827,12 +7821,12 @@ func (c *Client) UpdateGame() {
 	c.HandleMouseInput()
 	c.HandleMinimapInput()
 	c.HandleTabInput()
-	c.HandleChatSettingsInput(0)
+	c.HandleChatSettingsInput()
 	if c.MouseButton == 1 || c.MouseClickButton == 1 {
 		c.DragCycles++
 	}
 	if c.SceneState == 2 {
-		c.UpdateOrbitCamera(0)
+		c.UpdateOrbitCamera()
 	}
 	if c.SceneState == 2 && c.Cutscene {
 		c.ApplyCutscene()
