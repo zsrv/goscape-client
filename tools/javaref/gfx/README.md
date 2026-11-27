@@ -23,6 +23,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | `FuzzPix3D` | `Pix3D.gouraudTriangle` / `flatTriangle` / `textureTriangle` and the three span rasterisers, on a 96x64 frame | `pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt` |
 | `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `createLabelReferences` / `applyTransform` / `applyTransforms`, `calculateNormals` / `applyLighting`, the bounds, `draw` / `drawSimple` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
 | `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness` | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
+| `FuzzWorld` | `World3D` (every add / remove / query method, `buildModels` with its three normal merges, `setBridge`, `drawMinimapTile`, `updateActiveOccluders` and the occlusion tests, `draw` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt`, `javaref_world_extreme.txt` |
 | `FuzzGround` | `World3D.drawTileUnderlay` / `drawTileOverlay`, called directly the way `drawTile` calls them, on a 512x334 frame with the click test on | `pkg/jagex2/dash3d/world3d/testdata/javaref_ground.txt`, `javaref_ground_extreme.txt` |
 
 ### `FuzzPix3D`
@@ -94,6 +95,43 @@ in, so the Go replay needs no knowledge of the constructor's argument order.
 
 `FuzzGround <cases> <out> [seed] [extreme]`: `extreme` puts the eye 1400-65535
 units from the tile (a cutscene camera's height is an unsigned short), where
-the `int` products of the rotation wrap. This revision has no whole-scene
-`FuzzWorld` harness yet; `FuzzGround` covers the two routines that harness
-found to differ on rev-225 (`6aaf331`).
+the `int` products of the rotation wrap. `FuzzWorld` reaches the same two
+routines through `draw`; `FuzzGround` calls them with inputs of its own.
+
+### `FuzzWorld`
+
+Same script form as `FuzzModel`. A case builds a 20x20-tile, four-level scene
+in the unmodified `World3D`: heights from a formula (`world` line; every other
+scene is level), six models (`model`: three free-form, three whose vertices
+lie on a lattice that repeats from tile to tile, so that `mergeNormals` finds
+shared vertices and hides faces), six non-Model sources (`src`, a
+`ModelSource` subclass standing in for the client's entities and animated
+locs), the ground from a seed (`grounds`; the Go interpreter runs the same
+generator), then walls, wall decoration, ground decoration, locs of up to 3x3
+tiles, obj stacks, occluders in `World.build`'s three shapes, draw levels,
+`buildmodels`, bridges. Pieces of a kind are placed in runs of neighbouring
+tiles; one static piece in eight is a non-Model source. `wdump` hashes the
+whole scene graph. Three frames follow: `cleartemp`, a few edits (the five
+removals and `setDecorOffset`), temporary locs through both `addTemporary`
+forms (`temp`, `temp2`), `render`. Two frames in three the mouse is put on a
+face of a temporary loc in view. A `render` line reports the 512x334 frame
+hash, the picked typecodes, the clicked tile, `takingInput`, `tilesRemaining`,
+the number of active occluders, a hash of the flags the draw leaves on every
+tile, loc and occlusion-cache entry (`st=`), and the `minY` of each source
+afterwards.
+
+Script arguments have an order of their own (the comment on each call in the
+harness and on each `case` of the Go interpreter gives it), so a parameter
+transposed on either side shows. `buildmodels` is given a light direction
+with x and z different for the same reason (the client passes -50 -10 -50).
+
+`FuzzWorld <cases> <out> <seed> [extreme]`; the seed also fills the colour
+table and the texel buffers, so the Go test has to be given the same one.
+Scenes are independent of each other. `extreme` puts the camera 1400 to 65535
+units above the scene, mostly looking steeply down — the range a server-driven
+cutscene camera can reach (its height is an unsigned short). From 32768 units
+up the eye-relative heights times a 16.16 sine no longer fit an `int`, and
+`drawTileUnderlay` / `drawTileOverlay` project the ground from the wrapped
+products. `javaref_world_extreme.txt` is the 17 scenes named in
+`world_extreme_cases.txt` out of a 1000-scene run: the first four and the
+fourteen whose frame a Go `World3D` without that wrapping gets wrong.
