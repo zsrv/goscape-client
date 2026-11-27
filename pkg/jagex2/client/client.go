@@ -6835,6 +6835,21 @@ func (c *Client) UpdateOrbitCamera(arg0 int) {
 }
 
 // Java: addProjectiles (Client.java:5474-5529 @2e62978; was pushProjectiles).
+// javaD2I converts a double the way Java's (int) cast does (JLS 5.1.3): NaN
+// becomes 0 and values beyond the int range saturate. Go's own conversion
+// is implementation-defined in both cases (NaN is math.MinInt64 on amd64).
+func javaD2I(f float64) int {
+	switch {
+	case math.IsNaN(f):
+		return 0
+	case f >= math.MaxInt32:
+		return math.MaxInt32
+	case f <= math.MinInt32:
+		return math.MinInt32
+	}
+	return int(f)
+}
+
 func (c *Client) AddProjectiles() {
 	for var2 := c.Projectiles.Head(); var2 != nil; var2 = c.Projectiles.Next() {
 		v := var2.Value
@@ -6863,7 +6878,10 @@ func (c *Client) AddProjectiles() {
 				}
 			}
 			v.Update(c.SceneDelta)
-			c.Scene.AddTemporary1(int(v.Z), 60, v.Yaw, int(v.X), -1, false, v, int(v.Y), c.CurrentLevel)
+			// Java: (int) var2.y, (int) var2.x, (int) var2.z (Client.java:5498
+			// @2e62978). A projectile aimed at its own source point has NaN
+			// coordinates, which Java's cast turns into 0.
+			c.Scene.AddTemporary1(javaD2I(v.Z), 60, v.Yaw, javaD2I(v.X), -1, false, v, javaD2I(v.Y), c.CurrentLevel)
 		}
 	}
 	// Java: field1294 (Client.java:5501-5527 @2e62978) — 254 CYCLELOGIC1
