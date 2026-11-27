@@ -88,3 +88,15 @@ func TestReportErrorSendsNothing(t *testing.T) {
 		t.Errorf("ReportError=false printed %q", out)
 	}
 }
+
+// initialDNS is DNS before any test has run.
+var initialDNS = DNS
+
+// Java: `public static String dns = null` (signlink.java:27 @176a85f); the
+// welcome screen concatenates it (Client.java:10931), so until the first
+// dnslookup it reads "null".
+func TestDNSConcatenatesAsNullBeforeFirstLookup(t *testing.T) {
+	if got := "from: " + initialDNS; got != "from: null" {
+		t.Fatalf("initial DNS concatenates as %q, Java \"from: null\"", got)
+	}
+}
