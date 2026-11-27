@@ -8374,7 +8374,11 @@ func (c *Client) SortObjStacks(arg0, arg1 int) {
 
 // BuildScene ports buildScene (client.java:8519-8599 @cc3781d): the scene
 // assembly runs inside `try { ... } catch (Exception var13) { }`, and the
-// tail after it runs whether or not the assembly threw.
+// tail after it runs whether or not the assembly threw. Its only callers are
+// in read()'s PLAYER_INFO handler (client.java:10354, 10362), so without the
+// inner catch a failed build would reach read()'s own catch, which reports
+// "T2" and logs the player out; with it the handler carries on (minimap,
+// packetType = -1) as if the build had succeeded.
 func (c *Client) BuildScene() {
 	c.buildSceneTry()
 	c.buildSceneTail()

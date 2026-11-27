@@ -18,6 +18,11 @@ import (
 // 100000-byte buffer — and on sortObjStacks' addHead(null); the reference
 // then carries on with whatever was built.
 //
+// buildScene is only called from read() (client.java:10354, 10362), whose
+// catch reports "T2" and logs out: a build failure that escaped BuildScene —
+// as it did before the recover was added — ended the session in the Go port
+// (Read's recover), where the reference stays logged in.
+//
 // The client here has no scene, so the build fails on its eighth statement
 // (Java: this.scene.reset() on null). The tail must still run and
 // BuildScene must return normally.
