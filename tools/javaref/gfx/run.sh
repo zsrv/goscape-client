@@ -31,3 +31,6 @@ run FuzzModel 48 "$root/pkg/jagex2/dash3d/model/testdata/javaref_model.txt" 3698
 run FuzzModel 12000 "$work/out/model_extreme.txt" 36984440 extreme compact
 awk 'NR == FNR { pick[$1] = 1; next } ($1 in pick)' "$here/model_extreme_cases.txt" "$work/out/model_extreme.txt" \
 	>"$root/pkg/jagex2/dash3d/model/testdata/javaref_model_extreme.txt"
+
+# World3D.pointInsideTriangle / mulLightness: 60 lines per triangle-size tier.
+run FuzzWorldMath 60 "$root/pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt"

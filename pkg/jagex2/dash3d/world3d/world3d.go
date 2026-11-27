@@ -1932,9 +1932,14 @@ func (w *World3D) PointInsideTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 
 	if arg0 > arg5 && arg0 > arg6 && arg0 > arg7 {
 		return false
 	}
-	var9 := (arg1-arg2)*(arg6-arg5) - (arg0-arg5)*(arg3-arg2)
-	var10 := (arg1-arg4)*(arg5-arg7) - (arg0-arg7)*(arg2-arg4)
-	var11 := (arg1-arg3)*(arg7-arg6) - (arg0-arg6)*(arg4-arg3)
+	// Java: World3D.java:1798-1801 @176a85f — the three edge functions and the
+	// two products of them are 32-bit ints. The products overflow as soon as a
+	// tile triangle is a couple of hundred pixels across (edge values around
+	// 46000), and Java then reports the click inside or outside by whatever
+	// sign the wrapped product has.
+	var9 := int32((arg1-arg2)*(arg6-arg5) - (arg0-arg5)*(arg3-arg2))
+	var10 := int32((arg1-arg4)*(arg5-arg7) - (arg0-arg7)*(arg2-arg4))
+	var11 := int32((arg1-arg3)*(arg7-arg6) - (arg0-arg6)*(arg4-arg3))
 	return var9*var11 > 0 && var11*var10 > 0
 }
 
