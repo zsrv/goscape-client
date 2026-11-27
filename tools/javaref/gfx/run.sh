@@ -21,6 +21,16 @@ awk '{ k = $1 " " $3; drawn = ($(NF-1) != "h=1475097681")
        else if ($NF != "e=") { if (m[k]++ < 4) print } }' "$work/out/pix3d.txt" \
 	>"$root/pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt"
 
+# Model: 48 cases in the range of real content.
+run FuzzModel 48 "$root/pkg/jagex2/graphics/model/testdata/javaref_model.txt" 36984440 sane compact
+
+# Model, extreme range: 48 of 12000 independent cases — 44 that a Go Model
+# without 32-bit wrapping gets wrong (bounds, scaling, rotation, drawSimple
+# projection) and the first four. model_extreme_cases.txt lists the case numbers.
+run FuzzModel 12000 "$work/out/model_extreme.txt" 36984440 extreme compact
+awk 'NR == FNR { pick[$1] = 1; next } ($1 in pick)' "$here/model_extreme_cases.txt" "$work/out/model_extreme.txt" \
+	>"$root/pkg/jagex2/graphics/model/testdata/javaref_model_extreme.txt"
+
 # World3D.pointInsideTriangle / mulLightness: 60 lines per triangle-size tier.
 run FuzzWorldMath 60 "$root/pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt"
 
