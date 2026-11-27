@@ -2644,7 +2644,9 @@ func (c *Client) GetJagFile(displayName string, fileId int, crc int, name string
 	data := c.archiveCacheLoad(fileId)
 
 	if data != nil {
-		checksum := int(crc32.ChecksumIEEE(data)) // Java: checksum
+		// Java: int var9 = (int) crc32.getValue() (Client.java:4829 @32f3062)
+		// — signed, like the jagChecksum word it is compared with.
+		checksum := int(int32(crc32.ChecksumIEEE(data)))
 		if checksum != crc {
 			data = nil
 		}
@@ -2685,6 +2687,9 @@ func (c *Client) GetJagFile(displayName string, fileId int, crc int, name string
 		c.MessageBox("Requesting "+displayName, progress)
 		lastDownloaded := 0
 
+		// Java: openUrl(arg2 + arg3) (Client.java:4844 @32f3062) — arg3 is the
+		// signed int checksum, so an archive whose CRC has the top bit set is
+		// requested as e.g. "title-1014372549".
 		reader, err := c.OpenURL(name + strconv.Itoa(crc))
 		if err != nil {
 			log.Printf("client: GetJagFile error: %v", err)
@@ -2746,12 +2751,11 @@ func (c *Client) GetJagFile(displayName string, fileId int, crc int, name string
 		// the CRC re-validation (a corrupt copy may be stored; a later good
 		// download overwrites it).
 		c.archiveCacheSave(fileId, data)
-		checksum := int(crc32.ChecksumIEEE(data)) // Java: checksum
+		// Java: int var23 = (int) crc32.getValue() (Client.java:4881 @32f3062).
+		checksum := int(int32(crc32.ChecksumIEEE(data)))
 		if checksum != crc {
 			loops++
-			// Java renders the SIGNED int checksum; JagChecksum/crc use the Go
-			// unsigned-G4 convention, so only the displayed text converts.
-			loadingError("Checksum error: " + strconv.Itoa(int(int32(checksum))))
+			loadingError("Checksum error: " + strconv.Itoa(checksum))
 		}
 	}
 	return io.NewJagFile(data)
@@ -7304,9 +7308,7 @@ func (c *Client) GetJagChecksums() {
 				}
 				// The 10th word self-validates the nine checksums.
 				// Java: var8/var9 (Client.java:11226-11233 @32f3062) — int
-				// arithmetic, overflow wraps at 32 bits, hence int32 here
-				// (Go G4 yields the unsigned interpretation; truncating
-				// both sides to int32 matches Java's signed compare).
+				// arithmetic, overflow wraps at 32 bits, hence int32 here.
 				expected := crc.G4()
 				acc := int32(1234)
 				for i := range 9 {
