@@ -24,7 +24,13 @@ func init() {
 type PlayerEntity struct {
 	entity.PathingEntity
 
+	// Name is Java's `String name` (PlayerEntity.java:18 @cc3781d), which is
+	// null until read() has run. NameNull carries that; Name then holds the
+	// text "null", which is what Java's string concatenation makes of it
+	// ("null (level-0)" in addPlayerOptions, client.java:7252). Tests against
+	// null and equals() calls read NameNull.
 	Name               string
+	NameNull           bool
 	Visible            bool
 	Gender             int
 	HeadIcons          int
@@ -51,6 +57,8 @@ func NewPlayerEntity() *PlayerEntity {
 	return &PlayerEntity{
 		PathingEntity: *entity.NewPathingEntity(),
 
+		Name:        "null",
+		NameNull:    true,
 		Appearances: make([]int, 12),
 		Colors:      make([]int, 5),
 	}
@@ -105,6 +113,7 @@ func (e *PlayerEntity) Read(arg1 *io.Packet) {
 		e.SeqRunID = -1
 	}
 	e.Name = jstring.FormatName(jstring.FromBase37(arg1.G8()))
+	e.NameNull = false
 	e.CombatLevel = arg1.G1()
 	e.Visible = true
 	e.AppearanceHashCode = 0

@@ -38,7 +38,7 @@ func TestChatEmptyMessageIsNotNull(t *testing.T) {
 	newClient := func() *Client {
 		c := NewClient()
 		c.LocalPlayer = playerentity.NewPlayerEntity()
-		c.LocalPlayer.Name = "Me"
+		c.LocalPlayer.Name, c.LocalPlayer.NameNull = "Me", false
 		return c
 	}
 

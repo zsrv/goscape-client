@@ -226,6 +226,7 @@ type Client struct {
 	SpawnedLocations              *datastruct.LinkList[*entity.LocAddEntity]
 	MessageType                   []int
 	MessageSender                 []string
+	MessageSenderNull             []bool // Java: messageSender[i] == null — addMessage(2, chat, player.name) for a player without an appearance yet (client.java:2916, 10483 @cc3781d); MessageSender then holds "null"
 	MessageText                   []string
 	MessageTextSet                []bool // Java: messageText[i] != null — an empty line is not an absent one (client.java:9238 @cc3781d)
 	FlameActive                   bool
@@ -582,6 +583,7 @@ func NewClient() *Client {
 		SpawnedLocations:          datastruct.NewLinkList[*entity.LocAddEntity](),
 		MessageType:               make([]int, 100),
 		MessageSender:             make([]string, 100),
+		MessageSenderNull:         make([]bool, 100),
 		MessageText:               make([]string, 100),
 		MessageTextSet:            make([]bool, 100),
 		ReportAbuseInterfaceID:    -1,
@@ -734,7 +736,7 @@ func (c *Client) Draw2DEntityElements() {
 					c.ImageHeadIcons[2].PlotSprite(c.ProjectY-28, c.ProjectX-12)
 				}
 			}
-			if pe.Chat != "" && (i >= c.PlayerCount || c.PublicChatSetting == 0 || c.PublicChatSetting == 3 || c.PublicChatSetting == 1 && c.IsFriend(var3.(*playerentity.PlayerEntity).Name)) {
+			if pe.Chat != "" && (i >= c.PlayerCount || c.PublicChatSetting == 0 || c.PublicChatSetting == 3 || c.PublicChatSetting == 1 && c.IsFriendPlayer(var3.(*playerentity.PlayerEntity))) {
 				c.ProjectFromGround1(pe.Height, pe)
 				if c.ProjectX > -1 && c.ChatCount < c.MAX_CHATS {
 					c.ChatWidth[c.ChatCount] = c.FontBold12.StringWidth(pe.Chat) / 2
@@ -1995,8 +1997,17 @@ func (c *Client) HandleChatMouseInput(arg0, arg1 int) {
 			if var6 == 0 {
 				var4++
 			}
-			if (var6 == 1 || var6 == 2) && (var6 == 1 || c.PublicChatSetting == 0 || c.PublicChatSetting == 1 && c.IsFriend(c.MessageSender[i])) {
-				if arg0 > var7-14 && arg0 <= var7 && c.MessageSender[i] != c.LocalPlayer.Name {
+			// Java: messageSender[i] may be null for a type-2 line (see
+			// MessageSenderNull): isFriend(null) is false.
+			senderNull := c.MessageSenderNull[i]
+			if (var6 == 1 || var6 == 2) && (var6 == 1 || c.PublicChatSetting == 0 || c.PublicChatSetting == 1 && !senderNull && c.IsFriend(c.MessageSender[i])) {
+				// Java: `!messageSender[i].equals(localPlayer.name)`
+				// (client.java:2538 @cc3781d) — true while the local name is
+				// still null. DEVIATION: for a null sender Java's
+				// messageSender[i].equals throws a NullPointerException out of
+				// the game loop whenever the mouse is over that row; Go adds
+				// no options for it.
+				if arg0 > var7-14 && arg0 <= var7 && !senderNull && (c.LocalPlayer.NameNull || c.MessageSender[i] != c.LocalPlayer.Name) {
 					if c.Rights {
 						c.MenuOption[c.MenuSize] = "Report abuse @whi@" + c.MessageSender[i]
 						c.MenuAction[c.MenuSize] = 34
@@ -2385,7 +2396,7 @@ func (c *Client) HandleInputKey() {
 							c.LocalPlayer.ChatColor = var3
 							c.LocalPlayer.ChatStyle = var4
 							c.LocalPlayer.ChatTimer = 150
-							c.AddMessage(2, c.LocalPlayer.Chat, c.LocalPlayer.Name)
+							c.addMessageSender(2, c.LocalPlayer.Chat, c.LocalPlayer.Name, c.LocalPlayer.NameNull) // Java: addMessage(2, chat, localPlayer.name) (client.java:2916 @cc3781d)
 							if c.PublicChatSetting == 2 {
 								c.PublicChatSetting = 3
 								c.RedrawPrivacySettings = true
@@ -4576,7 +4587,7 @@ func (c *Client) UseMenuOption(arg1 int) {
 			var10 := false
 			for i := range c.PlayerCount {
 				var12 := c.Players[c.PlayerIDs[i]]
-				if var12 != nil && var12.Name != "" && strings.EqualFold(var12.Name, var9) {
+				if var12 != nil && !var12.NameNull && strings.EqualFold(var12.Name, var9) { // Java: var12.name != null (client.java:4935 @cc3781d)
 					c.TryMove(c.LocalPlayer.PathTileX[0], 1, false, var12.PathTileX[0], c.LocalPlayer.PathTileZ[0], 2, 1, var12.PathTileZ[0], 0, 0, 0)
 					if var5 == 903 {
 						c.Out.P1Isaac(206)
@@ -6868,7 +6879,10 @@ func (c *Client) AddFriend(arg0 int64) {
 			return
 		}
 	}
-	if var4 == c.LocalPlayer.Name {
+	// Java: `if (var4.equals(this.localPlayer.name))` (client.java:7101
+	// @cc3781d) — equals(null) is false, so a null local name never blocks
+	// the add.
+	if !c.LocalPlayer.NameNull && var4 == c.LocalPlayer.Name {
 		return
 	}
 	c.FriendName[c.FriendCount] = var4
@@ -7709,13 +7723,23 @@ func (c *Client) AddMessage(arg0 int, arg1 string, arg3 string) {
 	for i := 99; i > 0; i-- {
 		c.MessageType[i] = c.MessageType[i-1]
 		c.MessageSender[i] = c.MessageSender[i-1]
+		c.MessageSenderNull[i] = c.MessageSenderNull[i-1]
 		c.MessageText[i] = c.MessageText[i-1]
 		c.MessageTextSet[i] = c.MessageTextSet[i-1]
 	}
 	c.MessageType[0] = arg0
 	c.MessageSender[0] = arg3
+	c.MessageSenderNull[0] = false
 	c.MessageText[0] = arg1
 	c.MessageTextSet[0] = true // Java: messageText[0] = arg1 — non-null even when empty (client.java:7924 @cc3781d)
+}
+
+// addMessageSender is addMessage with Java's nullable sender argument: the
+// two callers that pass a player's name pass null while that player has no
+// appearance yet (client.java:2916, 10483 @cc3781d). name then holds "null".
+func (c *Client) addMessageSender(arg0 int, arg1 string, name string, nameNull bool) {
+	c.AddMessage(arg0, arg1, name)
+	c.MessageSenderNull[0] = nameNull
 }
 
 func (c *Client) ResetInterfaceAnimation(arg1 int) {
@@ -9142,10 +9166,18 @@ func (c *Client) DrawChatback() {
 					}
 					var3++
 				}
-				if var5 == 2 && (c.PublicChatSetting == 0 || c.PublicChatSetting == 1 && c.IsFriend(c.MessageSender[i])) {
+				if var5 == 2 && (c.PublicChatSetting == 0 || c.PublicChatSetting == 1 && !c.MessageSenderNull[i] && c.IsFriend(c.MessageSender[i])) {
 					if var6 > 0 && var6 < 110 {
+						// Java: drawString(messageSender[i] + ":") draws
+						// "null:" for a null sender and stringWidth(null) is
+						// 0, so the text starts over it (client.java:9256-9257,
+						// PixFont.java:110-113 @cc3781d).
 						var2.DrawString(4, var6, 0, c.MessageSender[i]+":")
-						var2.DrawString(var2.StringWidth(c.MessageSender[i])+12, var6, 0xFF, c.MessageText[i])
+						senderWidth := 0
+						if !c.MessageSenderNull[i] {
+							senderWidth = var2.StringWidth(c.MessageSender[i])
+						}
+						var2.DrawString(senderWidth+12, var6, 0xFF, c.MessageText[i])
 					}
 					var3++
 				}
@@ -10405,19 +10437,27 @@ func (c *Client) DrawSidebar() {
 	c.AreaSidebar.Draw(562, 231)
 }
 
+// IsFriend is Java's isFriend for a non-null name (client.java:10406-10420
+// @cc3781d). Its `if (arg1 == null) return false` belongs to the callers
+// that can hold a null name (IsFriendPlayer, MessageSenderNull): an EMPTY
+// name is compared like any other.
 func (c *Client) IsFriend(arg1 string) bool {
-	if arg1 == "" {
-		return false
-	}
 	for i := range c.FriendCount {
 		if strings.EqualFold(arg1, c.FriendName[i]) {
 			return true
 		}
 	}
-	if strings.EqualFold(arg1, c.LocalPlayer.Name) { //nolint:staticcheck // S1008: explicit if/return mirrors the Java method structure
+	// Java: arg1.equalsIgnoreCase(localPlayer.name) — false for a null name.
+	if !c.LocalPlayer.NameNull && strings.EqualFold(arg1, c.LocalPlayer.Name) { //nolint:staticcheck // S1008: explicit if/return mirrors the Java method structure
 		return true
 	}
 	return false
+}
+
+// IsFriendPlayer is isFriend(player.name): false while the player's name is
+// still null (client.java:10407-10409, 1305 @cc3781d).
+func (c *Client) IsFriendPlayer(p *playerentity.PlayerEntity) bool {
+	return !p.NameNull && c.IsFriend(p.Name)
 }
 
 // MISSING: init() only used by java applets
@@ -10461,7 +10501,7 @@ func (c *Client) GetPlayerExtended2(arg1 int, arg2 int, arg3 *io.Packet, arg4 *p
 		arg4.ChatColor = 0
 		arg4.ChatStyle = 0
 		arg4.ChatTimer = 150
-		c.AddMessage(2, arg4.Chat, arg4.Name)
+		c.addMessageSender(2, arg4.Chat, arg4.Name, arg4.NameNull) // Java: addMessage(2, arg4.chat, arg4.name) — name may still be null (client.java:10483 @cc3781d)
 	}
 	if arg2&0x10 == 16 {
 		arg4.Damage = arg3.G1()
@@ -10479,7 +10519,7 @@ func (c *Client) GetPlayerExtended2(arg1 int, arg2 int, arg3 *io.Packet, arg4 *p
 		var15 = arg3.G1()
 		var16 := arg3.G1()
 		var9 := arg3.Pos
-		if arg4.Name != "" {
+		if !arg4.NameNull { // Java: arg4.name != null (client.java:10501 @cc3781d)
 			var10 := jstring.ToBase37(arg4.Name)
 			var12 := false
 			if var15 <= 1 {
