@@ -400,23 +400,29 @@ func SetGamma(arg0 int, arg1 float64) int {
 }
 
 func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
+	// Java ints are 32-bit: `(xB - xA) << 16` wraps once an edge spans 32768 px
+	// or more, and the x / colour accumulators stepped by these slopes wrap with
+	// it (Pix3D.java:346-360 @2e62978). The slopes are therefore divided as
+	// int32, and each accumulator is narrowed to int32 where it is handed to
+	// gouraudRaster (`int(int32(x))>>16`); the +, -, * in between are the same
+	// modulo 2^32 either way.
 	var9 := 0
 	var10 := 0
 	if arg1 != arg0 {
-		var9 = ((arg4 - arg3) << 16) / (arg1 - arg0)
-		var10 = ((arg7 - arg6) << 15) / (arg1 - arg0)
+		var9 = int(int32((arg4-arg3)<<16) / int32(arg1-arg0))
+		var10 = int(int32((arg7-arg6)<<15) / int32(arg1-arg0))
 	}
 	var11 := 0
 	var12 := 0
 	if arg2 != arg1 {
-		var11 = ((arg5 - arg4) << 16) / (arg2 - arg1)
-		var12 = ((arg8 - arg7) << 15) / (arg2 - arg1)
+		var11 = int(int32((arg5-arg4)<<16) / int32(arg2-arg1))
+		var12 = int(int32((arg8-arg7)<<15) / int32(arg2-arg1))
 	}
 	var13 := 0
 	var14 := 0
 	if arg2 != arg0 {
-		var13 = ((arg3 - arg5) << 16) / (arg0 - arg2)
-		var14 = ((arg6 - arg8) << 15) / (arg0 - arg2)
+		var13 = int(int32((arg3-arg5)<<16) / int32(arg0-arg2))
+		var14 = int(int32((arg6-arg8)<<15) / int32(arg0-arg2))
 	}
 	if arg0 <= arg1 && arg0 <= arg2 {
 		if arg0 < pix2d.ClipMaxY {
@@ -453,7 +459,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								if arg2 < 0 {
 									return
 								}
-								GouraudRaster(pix2d.Data, arg0, arg5>>16, arg4>>16, arg8>>7, arg7>>7)
+								GouraudRaster(pix2d.Data, arg0, int(int32(arg5))>>16, int(int32(arg4))>>16, int(int32(arg8))>>7, int(int32(arg7))>>7)
 								arg5 += var13
 								arg4 += var11
 								arg8 += var14
@@ -461,7 +467,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								arg0 += pix2d.Width2D
 							}
 						}
-						GouraudRaster(pix2d.Data, arg0, arg5>>16, arg3>>16, arg8>>7, arg6>>7)
+						GouraudRaster(pix2d.Data, arg0, int(int32(arg5))>>16, int(int32(arg3))>>16, int(int32(arg8))>>7, int(int32(arg6))>>7)
 						arg5 += var13
 						arg3 += var9
 						arg8 += var14
@@ -480,7 +486,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								if arg2 < 0 {
 									return
 								}
-								GouraudRaster(pix2d.Data, arg0, arg4>>16, arg5>>16, arg7>>7, arg8>>7)
+								GouraudRaster(pix2d.Data, arg0, int(int32(arg4))>>16, int(int32(arg5))>>16, int(int32(arg7))>>7, int(int32(arg8))>>7)
 								arg5 += var13
 								arg4 += var11
 								arg8 += var14
@@ -488,7 +494,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								arg0 += pix2d.Width2D
 							}
 						}
-						GouraudRaster(pix2d.Data, arg0, arg3>>16, arg5>>16, arg6>>7, arg8>>7)
+						GouraudRaster(pix2d.Data, arg0, int(int32(arg3))>>16, int(int32(arg5))>>16, int(int32(arg6))>>7, int(int32(arg8))>>7)
 						arg5 += var13
 						arg3 += var9
 						arg8 += var14
@@ -527,7 +533,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								if arg1 < 0 {
 									return
 								}
-								GouraudRaster(pix2d.Data, arg0, arg5>>16, arg3>>16, arg8>>7, arg6>>7)
+								GouraudRaster(pix2d.Data, arg0, int(int32(arg5))>>16, int(int32(arg3))>>16, int(int32(arg8))>>7, int(int32(arg6))>>7)
 								arg5 += var11
 								arg3 += var9
 								arg8 += var12
@@ -535,7 +541,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								arg0 += pix2d.Width2D
 							}
 						}
-						GouraudRaster(pix2d.Data, arg0, arg4>>16, arg3>>16, arg7>>7, arg6>>7)
+						GouraudRaster(pix2d.Data, arg0, int(int32(arg4))>>16, int(int32(arg3))>>16, int(int32(arg7))>>7, int(int32(arg6))>>7)
 						arg4 += var13
 						arg3 += var9
 						arg7 += var14
@@ -554,7 +560,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								if arg1 < 0 {
 									return
 								}
-								GouraudRaster(pix2d.Data, arg0, arg3>>16, arg5>>16, arg6>>7, arg8>>7)
+								GouraudRaster(pix2d.Data, arg0, int(int32(arg3))>>16, int(int32(arg5))>>16, int(int32(arg6))>>7, int(int32(arg8))>>7)
 								arg5 += var11
 								arg3 += var9
 								arg8 += var12
@@ -562,7 +568,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								arg0 += pix2d.Width2D
 							}
 						}
-						GouraudRaster(pix2d.Data, arg0, arg3>>16, arg4>>16, arg6>>7, arg7>>7)
+						GouraudRaster(pix2d.Data, arg0, int(int32(arg3))>>16, int(int32(arg4))>>16, int(int32(arg6))>>7, int(int32(arg7))>>7)
 						arg4 += var13
 						arg3 += var9
 						arg7 += var14
@@ -607,7 +613,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								if arg0 < 0 {
 									return
 								}
-								GouraudRaster(pix2d.Data, arg1, arg3>>16, arg5>>16, arg6>>7, arg8>>7)
+								GouraudRaster(pix2d.Data, arg1, int(int32(arg3))>>16, int(int32(arg5))>>16, int(int32(arg6))>>7, int(int32(arg8))>>7)
 								arg3 += var9
 								arg5 += var13
 								arg6 += var10
@@ -615,7 +621,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								arg1 += pix2d.Width2D
 							}
 						}
-						GouraudRaster(pix2d.Data, arg1, arg3>>16, arg4>>16, arg6>>7, arg7>>7)
+						GouraudRaster(pix2d.Data, arg1, int(int32(arg3))>>16, int(int32(arg4))>>16, int(int32(arg6))>>7, int(int32(arg7))>>7)
 						arg3 += var9
 						arg4 += var11
 						arg6 += var10
@@ -634,7 +640,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								if arg0 < 0 {
 									return
 								}
-								GouraudRaster(pix2d.Data, arg1, arg5>>16, arg3>>16, arg8>>7, arg6>>7)
+								GouraudRaster(pix2d.Data, arg1, int(int32(arg5))>>16, int(int32(arg3))>>16, int(int32(arg8))>>7, int(int32(arg6))>>7)
 								arg3 += var9
 								arg5 += var13
 								arg6 += var10
@@ -642,7 +648,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								arg1 += pix2d.Width2D
 							}
 						}
-						GouraudRaster(pix2d.Data, arg1, arg4>>16, arg3>>16, arg7>>7, arg6>>7)
+						GouraudRaster(pix2d.Data, arg1, int(int32(arg4))>>16, int(int32(arg3))>>16, int(int32(arg7))>>7, int(int32(arg6))>>7)
 						arg3 += var9
 						arg4 += var11
 						arg6 += var10
@@ -681,7 +687,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								if arg2 < 0 {
 									return
 								}
-								GouraudRaster(pix2d.Data, arg1, arg3>>16, arg4>>16, arg6>>7, arg7>>7)
+								GouraudRaster(pix2d.Data, arg1, int(int32(arg3))>>16, int(int32(arg4))>>16, int(int32(arg6))>>7, int(int32(arg7))>>7)
 								arg3 += var13
 								arg4 += var11
 								arg6 += var14
@@ -689,7 +695,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								arg1 += pix2d.Width2D
 							}
 						}
-						GouraudRaster(pix2d.Data, arg1, arg5>>16, arg4>>16, arg8>>7, arg7>>7)
+						GouraudRaster(pix2d.Data, arg1, int(int32(arg5))>>16, int(int32(arg4))>>16, int(int32(arg8))>>7, int(int32(arg7))>>7)
 						arg5 += var9
 						arg4 += var11
 						arg8 += var10
@@ -708,7 +714,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								if arg2 < 0 {
 									return
 								}
-								GouraudRaster(pix2d.Data, arg1, arg4>>16, arg3>>16, arg7>>7, arg6>>7)
+								GouraudRaster(pix2d.Data, arg1, int(int32(arg4))>>16, int(int32(arg3))>>16, int(int32(arg7))>>7, int(int32(arg6))>>7)
 								arg3 += var13
 								arg4 += var11
 								arg6 += var14
@@ -716,7 +722,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 								arg1 += pix2d.Width2D
 							}
 						}
-						GouraudRaster(pix2d.Data, arg1, arg4>>16, arg5>>16, arg7>>7, arg8>>7)
+						GouraudRaster(pix2d.Data, arg1, int(int32(arg4))>>16, int(int32(arg5))>>16, int(int32(arg7))>>7, int(int32(arg8))>>7)
 						arg5 += var9
 						arg4 += var11
 						arg8 += var10
@@ -760,7 +766,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 							if arg1 < 0 {
 								return
 							}
-							GouraudRaster(pix2d.Data, arg2, arg4>>16, arg3>>16, arg7>>7, arg6>>7)
+							GouraudRaster(pix2d.Data, arg2, int(int32(arg4))>>16, int(int32(arg3))>>16, int(int32(arg7))>>7, int(int32(arg6))>>7)
 							arg4 += var11
 							arg3 += var9
 							arg7 += var12
@@ -768,7 +774,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 							arg2 += pix2d.Width2D
 						}
 					}
-					GouraudRaster(pix2d.Data, arg2, arg4>>16, arg5>>16, arg7>>7, arg8>>7)
+					GouraudRaster(pix2d.Data, arg2, int(int32(arg4))>>16, int(int32(arg5))>>16, int(int32(arg7))>>7, int(int32(arg8))>>7)
 					arg4 += var11
 					arg5 += var13
 					arg7 += var12
@@ -787,7 +793,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 							if arg1 < 0 {
 								return
 							}
-							GouraudRaster(pix2d.Data, arg2, arg3>>16, arg4>>16, arg6>>7, arg7>>7)
+							GouraudRaster(pix2d.Data, arg2, int(int32(arg3))>>16, int(int32(arg4))>>16, int(int32(arg6))>>7, int(int32(arg7))>>7)
 							arg4 += var11
 							arg3 += var9
 							arg7 += var12
@@ -795,7 +801,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 							arg2 += pix2d.Width2D
 						}
 					}
-					GouraudRaster(pix2d.Data, arg2, arg5>>16, arg4>>16, arg8>>7, arg7>>7)
+					GouraudRaster(pix2d.Data, arg2, int(int32(arg5))>>16, int(int32(arg4))>>16, int(int32(arg8))>>7, int(int32(arg7))>>7)
 					arg4 += var11
 					arg5 += var13
 					arg7 += var12
@@ -834,7 +840,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 							if arg0 < 0 {
 								return
 							}
-							GouraudRaster(pix2d.Data, arg2, arg4>>16, arg5>>16, arg7>>7, arg8>>7)
+							GouraudRaster(pix2d.Data, arg2, int(int32(arg4))>>16, int(int32(arg5))>>16, int(int32(arg7))>>7, int(int32(arg8))>>7)
 							arg4 += var9
 							arg5 += var13
 							arg7 += var10
@@ -842,7 +848,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 							arg2 += pix2d.Width2D
 						}
 					}
-					GouraudRaster(pix2d.Data, arg2, arg3>>16, arg5>>16, arg6>>7, arg8>>7)
+					GouraudRaster(pix2d.Data, arg2, int(int32(arg3))>>16, int(int32(arg5))>>16, int(int32(arg6))>>7, int(int32(arg8))>>7)
 					arg3 += var11
 					arg5 += var13
 					arg6 += var12
@@ -861,7 +867,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 							if arg0 < 0 {
 								return
 							}
-							GouraudRaster(pix2d.Data, arg2, arg5>>16, arg4>>16, arg8>>7, arg7>>7)
+							GouraudRaster(pix2d.Data, arg2, int(int32(arg5))>>16, int(int32(arg4))>>16, int(int32(arg8))>>7, int(int32(arg7))>>7)
 							arg4 += var9
 							arg5 += var13
 							arg7 += var10
@@ -869,7 +875,7 @@ func GouraudTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 							arg2 += pix2d.Width2D
 						}
 					}
-					GouraudRaster(pix2d.Data, arg2, arg5>>16, arg3>>16, arg8>>7, arg6>>7)
+					GouraudRaster(pix2d.Data, arg2, int(int32(arg5))>>16, int(int32(arg3))>>16, int(int32(arg8))>>7, int(int32(arg6))>>7)
 					arg3 += var11
 					arg5 += var13
 					arg6 += var12
@@ -1015,17 +1021,19 @@ func GouraudRaster(arg0 []int, arg1, arg4, arg5, arg6, arg7 int) {
 }
 
 func FlatTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
+	// 32-bit slopes and int32-narrowed hand-offs to flatRaster, as in
+	// GouraudTriangle (Pix3D.java:961-971 @2e62978).
 	var7 := 0
 	if arg1 != arg0 {
-		var7 = ((arg4 - arg3) << 16) / (arg1 - arg0)
+		var7 = int(int32((arg4-arg3)<<16) / int32(arg1-arg0))
 	}
 	var8 := 0
 	if arg2 != arg1 {
-		var8 = ((arg5 - arg4) << 16) / (arg2 - arg1)
+		var8 = int(int32((arg5-arg4)<<16) / int32(arg2-arg1))
 	}
 	var9 := 0
 	if arg2 != arg0 {
-		var9 = ((arg3 - arg5) << 16) / (arg0 - arg2)
+		var9 = int(int32((arg3-arg5)<<16) / int32(arg0-arg2))
 	}
 	if arg0 <= arg1 && arg0 <= arg2 {
 		if arg0 < pix2d.ClipMaxY {
@@ -1056,13 +1064,13 @@ func FlatTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 								if arg2 < 0 {
 									return
 								}
-								FlatRaster(pix2d.Data, arg0, arg6, arg5>>16, arg4>>16)
+								FlatRaster(pix2d.Data, arg0, arg6, int(int32(arg5))>>16, int(int32(arg4))>>16)
 								arg5 += var9
 								arg4 += var8
 								arg0 += pix2d.Width2D
 							}
 						}
-						FlatRaster(pix2d.Data, arg0, arg6, arg5>>16, arg3>>16)
+						FlatRaster(pix2d.Data, arg0, arg6, int(int32(arg5))>>16, int(int32(arg3))>>16)
 						arg5 += var9
 						arg3 += var7
 						arg0 += pix2d.Width2D
@@ -1079,13 +1087,13 @@ func FlatTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 								if arg2 < 0 {
 									return
 								}
-								FlatRaster(pix2d.Data, arg0, arg6, arg4>>16, arg5>>16)
+								FlatRaster(pix2d.Data, arg0, arg6, int(int32(arg4))>>16, int(int32(arg5))>>16)
 								arg5 += var9
 								arg4 += var8
 								arg0 += pix2d.Width2D
 							}
 						}
-						FlatRaster(pix2d.Data, arg0, arg6, arg3>>16, arg5>>16)
+						FlatRaster(pix2d.Data, arg0, arg6, int(int32(arg3))>>16, int(int32(arg5))>>16)
 						arg5 += var9
 						arg3 += var7
 						arg0 += pix2d.Width2D
@@ -1116,13 +1124,13 @@ func FlatTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 								if arg1 < 0 {
 									return
 								}
-								FlatRaster(pix2d.Data, arg0, arg6, arg5>>16, arg3>>16)
+								FlatRaster(pix2d.Data, arg0, arg6, int(int32(arg5))>>16, int(int32(arg3))>>16)
 								arg5 += var8
 								arg3 += var7
 								arg0 += pix2d.Width2D
 							}
 						}
-						FlatRaster(pix2d.Data, arg0, arg6, arg4>>16, arg3>>16)
+						FlatRaster(pix2d.Data, arg0, arg6, int(int32(arg4))>>16, int(int32(arg3))>>16)
 						arg4 += var9
 						arg3 += var7
 						arg0 += pix2d.Width2D
@@ -1139,13 +1147,13 @@ func FlatTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 								if arg1 < 0 {
 									return
 								}
-								FlatRaster(pix2d.Data, arg0, arg6, arg3>>16, arg5>>16)
+								FlatRaster(pix2d.Data, arg0, arg6, int(int32(arg3))>>16, int(int32(arg5))>>16)
 								arg5 += var8
 								arg3 += var7
 								arg0 += pix2d.Width2D
 							}
 						}
-						FlatRaster(pix2d.Data, arg0, arg6, arg3>>16, arg4>>16)
+						FlatRaster(pix2d.Data, arg0, arg6, int(int32(arg3))>>16, int(int32(arg4))>>16)
 						arg4 += var9
 						arg3 += var7
 						arg0 += pix2d.Width2D
@@ -1182,13 +1190,13 @@ func FlatTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 								if arg0 < 0 {
 									return
 								}
-								FlatRaster(pix2d.Data, arg1, arg6, arg3>>16, arg5>>16)
+								FlatRaster(pix2d.Data, arg1, arg6, int(int32(arg3))>>16, int(int32(arg5))>>16)
 								arg3 += var7
 								arg5 += var9
 								arg1 += pix2d.Width2D
 							}
 						}
-						FlatRaster(pix2d.Data, arg1, arg6, arg3>>16, arg4>>16)
+						FlatRaster(pix2d.Data, arg1, arg6, int(int32(arg3))>>16, int(int32(arg4))>>16)
 						arg3 += var7
 						arg4 += var8
 						arg1 += pix2d.Width2D
@@ -1205,13 +1213,13 @@ func FlatTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 								if arg0 < 0 {
 									return
 								}
-								FlatRaster(pix2d.Data, arg1, arg6, arg5>>16, arg3>>16)
+								FlatRaster(pix2d.Data, arg1, arg6, int(int32(arg5))>>16, int(int32(arg3))>>16)
 								arg3 += var7
 								arg5 += var9
 								arg1 += pix2d.Width2D
 							}
 						}
-						FlatRaster(pix2d.Data, arg1, arg6, arg4>>16, arg3>>16)
+						FlatRaster(pix2d.Data, arg1, arg6, int(int32(arg4))>>16, int(int32(arg3))>>16)
 						arg3 += var7
 						arg4 += var8
 						arg1 += pix2d.Width2D
@@ -1242,13 +1250,13 @@ func FlatTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 								if arg2 < 0 {
 									return
 								}
-								FlatRaster(pix2d.Data, arg1, arg6, arg3>>16, arg4>>16)
+								FlatRaster(pix2d.Data, arg1, arg6, int(int32(arg3))>>16, int(int32(arg4))>>16)
 								arg3 += var9
 								arg4 += var8
 								arg1 += pix2d.Width2D
 							}
 						}
-						FlatRaster(pix2d.Data, arg1, arg6, arg5>>16, arg4>>16)
+						FlatRaster(pix2d.Data, arg1, arg6, int(int32(arg5))>>16, int(int32(arg4))>>16)
 						arg5 += var7
 						arg4 += var8
 						arg1 += pix2d.Width2D
@@ -1265,13 +1273,13 @@ func FlatTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 								if arg2 < 0 {
 									return
 								}
-								FlatRaster(pix2d.Data, arg1, arg6, arg4>>16, arg3>>16)
+								FlatRaster(pix2d.Data, arg1, arg6, int(int32(arg4))>>16, int(int32(arg3))>>16)
 								arg3 += var9
 								arg4 += var8
 								arg1 += pix2d.Width2D
 							}
 						}
-						FlatRaster(pix2d.Data, arg1, arg6, arg4>>16, arg5>>16)
+						FlatRaster(pix2d.Data, arg1, arg6, int(int32(arg4))>>16, int(int32(arg5))>>16)
 						arg5 += var7
 						arg4 += var8
 						arg1 += pix2d.Width2D
@@ -1307,13 +1315,13 @@ func FlatTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 							if arg1 < 0 {
 								return
 							}
-							FlatRaster(pix2d.Data, arg2, arg6, arg4>>16, arg3>>16)
+							FlatRaster(pix2d.Data, arg2, arg6, int(int32(arg4))>>16, int(int32(arg3))>>16)
 							arg4 += var8
 							arg3 += var7
 							arg2 += pix2d.Width2D
 						}
 					}
-					FlatRaster(pix2d.Data, arg2, arg6, arg4>>16, arg5>>16)
+					FlatRaster(pix2d.Data, arg2, arg6, int(int32(arg4))>>16, int(int32(arg5))>>16)
 					arg4 += var8
 					arg5 += var9
 					arg2 += pix2d.Width2D
@@ -1330,13 +1338,13 @@ func FlatTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 							if arg1 < 0 {
 								return
 							}
-							FlatRaster(pix2d.Data, arg2, arg6, arg3>>16, arg4>>16)
+							FlatRaster(pix2d.Data, arg2, arg6, int(int32(arg3))>>16, int(int32(arg4))>>16)
 							arg4 += var8
 							arg3 += var7
 							arg2 += pix2d.Width2D
 						}
 					}
-					FlatRaster(pix2d.Data, arg2, arg6, arg5>>16, arg4>>16)
+					FlatRaster(pix2d.Data, arg2, arg6, int(int32(arg5))>>16, int(int32(arg4))>>16)
 					arg4 += var8
 					arg5 += var9
 					arg2 += pix2d.Width2D
@@ -1367,13 +1375,13 @@ func FlatTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 							if arg0 < 0 {
 								return
 							}
-							FlatRaster(pix2d.Data, arg2, arg6, arg4>>16, arg5>>16)
+							FlatRaster(pix2d.Data, arg2, arg6, int(int32(arg4))>>16, int(int32(arg5))>>16)
 							arg4 += var7
 							arg5 += var9
 							arg2 += pix2d.Width2D
 						}
 					}
-					FlatRaster(pix2d.Data, arg2, arg6, arg3>>16, arg5>>16)
+					FlatRaster(pix2d.Data, arg2, arg6, int(int32(arg3))>>16, int(int32(arg5))>>16)
 					arg3 += var8
 					arg5 += var9
 					arg2 += pix2d.Width2D
@@ -1390,13 +1398,13 @@ func FlatTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 							if arg0 < 0 {
 								return
 							}
-							FlatRaster(pix2d.Data, arg2, arg6, arg5>>16, arg4>>16)
+							FlatRaster(pix2d.Data, arg2, arg6, int(int32(arg5))>>16, int(int32(arg4))>>16)
 							arg4 += var7
 							arg5 += var9
 							arg2 += pix2d.Width2D
 						}
 					}
-					FlatRaster(pix2d.Data, arg2, arg6, arg5>>16, arg3>>16)
+					FlatRaster(pix2d.Data, arg2, arg6, int(int32(arg5))>>16, int(int32(arg3))>>16)
 					arg3 += var8
 					arg5 += var9
 					arg2 += pix2d.Width2D
@@ -1490,23 +1498,25 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 	var26 := (var38*var37 - var36*var39) << 14
 	var27 := (var40*var39 - var38*var41) << 8
 	var28 := (var36*var41 - var40*var37) << 5
+	// 32-bit slopes and int32-narrowed hand-offs to textureRaster, as in
+	// GouraudTriangle (Pix3D.java:1440-1456 @2e62978).
 	var29 := 0
 	var30 := 0
 	if arg1 != arg0 {
-		var29 = ((arg4 - arg3) << 16) / (arg1 - arg0)
-		var30 = ((arg7 - arg6) << 16) / (arg1 - arg0)
+		var29 = int(int32((arg4-arg3)<<16) / int32(arg1-arg0))
+		var30 = int(int32((arg7-arg6)<<16) / int32(arg1-arg0))
 	}
 	var31 := 0
 	var32 := 0
 	if arg2 != arg1 {
-		var31 = ((arg5 - arg4) << 16) / (arg2 - arg1)
-		var32 = ((arg8 - arg7) << 16) / (arg2 - arg1)
+		var31 = int(int32((arg5-arg4)<<16) / int32(arg2-arg1))
+		var32 = int(int32((arg8-arg7)<<16) / int32(arg2-arg1))
 	}
 	var33 := 0
 	var34 := 0
 	if arg2 != arg0 {
-		var33 = ((arg3 - arg5) << 16) / (arg0 - arg2)
-		var34 = ((arg6 - arg8) << 16) / (arg0 - arg2)
+		var33 = int(int32((arg3-arg5)<<16) / int32(arg0-arg2))
+		var34 = int(int32((arg6-arg8)<<16) / int32(arg0-arg2))
 	}
 	var35 := int32(0)
 	if arg0 <= arg1 && arg0 <= arg2 {
@@ -1548,7 +1558,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								if arg2 < 0 {
 									return
 								}
-								TextureRaster(pix2d.Data, var19, 0, 0, arg0, arg5>>16, arg4>>16, arg8>>8, arg7>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+								TextureRaster(pix2d.Data, var19, 0, 0, arg0, int(int32(arg5))>>16, int(int32(arg4))>>16, int(int32(arg8))>>8, int(int32(arg7))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 								arg5 += var33
 								arg4 += var31
 								arg8 += var34
@@ -1559,7 +1569,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								var26 += var28
 							}
 						}
-						TextureRaster(pix2d.Data, var19, 0, 0, arg0, arg5>>16, arg3>>16, arg8>>8, arg6>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+						TextureRaster(pix2d.Data, var19, 0, 0, arg0, int(int32(arg5))>>16, int(int32(arg3))>>16, int(int32(arg8))>>8, int(int32(arg6))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 						arg5 += var33
 						arg3 += var29
 						arg8 += var34
@@ -1581,7 +1591,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								if arg2 < 0 {
 									return
 								}
-								TextureRaster(pix2d.Data, var19, 0, 0, arg0, arg4>>16, arg5>>16, arg7>>8, arg8>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+								TextureRaster(pix2d.Data, var19, 0, 0, arg0, int(int32(arg4))>>16, int(int32(arg5))>>16, int(int32(arg7))>>8, int(int32(arg8))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 								arg5 += var33
 								arg4 += var31
 								arg8 += var34
@@ -1592,7 +1602,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								var26 += var28
 							}
 						}
-						TextureRaster(pix2d.Data, var19, 0, 0, arg0, arg3>>16, arg5>>16, arg6>>8, arg8>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+						TextureRaster(pix2d.Data, var19, 0, 0, arg0, int(int32(arg3))>>16, int(int32(arg5))>>16, int(int32(arg6))>>8, int(int32(arg8))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 						arg5 += var33
 						arg3 += var29
 						arg8 += var34
@@ -1638,7 +1648,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								if arg1 < 0 {
 									return
 								}
-								TextureRaster(pix2d.Data, var19, 0, 0, arg0, arg3>>16, arg5>>16, arg6>>8, arg8>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+								TextureRaster(pix2d.Data, var19, 0, 0, arg0, int(int32(arg3))>>16, int(int32(arg5))>>16, int(int32(arg6))>>8, int(int32(arg8))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 								arg5 += var31
 								arg3 += var29
 								arg8 += var32
@@ -1649,7 +1659,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								var26 += var28
 							}
 						}
-						TextureRaster(pix2d.Data, var19, 0, 0, arg0, arg3>>16, arg4>>16, arg6>>8, arg7>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+						TextureRaster(pix2d.Data, var19, 0, 0, arg0, int(int32(arg3))>>16, int(int32(arg4))>>16, int(int32(arg6))>>8, int(int32(arg7))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 						arg4 += var33
 						arg3 += var29
 						arg7 += var34
@@ -1671,7 +1681,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								if arg1 < 0 {
 									return
 								}
-								TextureRaster(pix2d.Data, var19, 0, 0, arg0, arg5>>16, arg3>>16, arg8>>8, arg6>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+								TextureRaster(pix2d.Data, var19, 0, 0, arg0, int(int32(arg5))>>16, int(int32(arg3))>>16, int(int32(arg8))>>8, int(int32(arg6))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 								arg5 += var31
 								arg3 += var29
 								arg8 += var32
@@ -1682,7 +1692,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								var26 += var28
 							}
 						}
-						TextureRaster(pix2d.Data, var19, 0, 0, arg0, arg4>>16, arg3>>16, arg7>>8, arg6>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+						TextureRaster(pix2d.Data, var19, 0, 0, arg0, int(int32(arg4))>>16, int(int32(arg3))>>16, int(int32(arg7))>>8, int(int32(arg6))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 						arg4 += var33
 						arg3 += var29
 						arg7 += var34
@@ -1734,7 +1744,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								if arg0 < 0 {
 									return
 								}
-								TextureRaster(pix2d.Data, var19, 0, 0, arg1, arg3>>16, arg5>>16, arg6>>8, arg8>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+								TextureRaster(pix2d.Data, var19, 0, 0, arg1, int(int32(arg3))>>16, int(int32(arg5))>>16, int(int32(arg6))>>8, int(int32(arg8))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 								arg3 += var29
 								arg5 += var33
 								arg6 += var30
@@ -1745,7 +1755,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								var26 += var28
 							}
 						}
-						TextureRaster(pix2d.Data, var19, 0, 0, arg1, arg3>>16, arg4>>16, arg6>>8, arg7>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+						TextureRaster(pix2d.Data, var19, 0, 0, arg1, int(int32(arg3))>>16, int(int32(arg4))>>16, int(int32(arg6))>>8, int(int32(arg7))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 						arg3 += var29
 						arg4 += var31
 						arg6 += var30
@@ -1767,7 +1777,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								if arg0 < 0 {
 									return
 								}
-								TextureRaster(pix2d.Data, var19, 0, 0, arg1, arg5>>16, arg3>>16, arg8>>8, arg6>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+								TextureRaster(pix2d.Data, var19, 0, 0, arg1, int(int32(arg5))>>16, int(int32(arg3))>>16, int(int32(arg8))>>8, int(int32(arg6))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 								arg3 += var29
 								arg5 += var33
 								arg6 += var30
@@ -1778,7 +1788,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								var26 += var28
 							}
 						}
-						TextureRaster(pix2d.Data, var19, 0, 0, arg1, arg4>>16, arg3>>16, arg7>>8, arg6>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+						TextureRaster(pix2d.Data, var19, 0, 0, arg1, int(int32(arg4))>>16, int(int32(arg3))>>16, int(int32(arg7))>>8, int(int32(arg6))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 						arg3 += var29
 						arg4 += var31
 						arg6 += var30
@@ -1824,7 +1834,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								if arg2 < 0 {
 									return
 								}
-								TextureRaster(pix2d.Data, var19, 0, 0, arg1, arg3>>16, arg4>>16, arg6>>8, arg7>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+								TextureRaster(pix2d.Data, var19, 0, 0, arg1, int(int32(arg3))>>16, int(int32(arg4))>>16, int(int32(arg6))>>8, int(int32(arg7))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 								arg3 += var33
 								arg4 += var31
 								arg6 += var34
@@ -1835,7 +1845,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								var26 += var28
 							}
 						}
-						TextureRaster(pix2d.Data, var19, 0, 0, arg1, arg5>>16, arg4>>16, arg8>>8, arg7>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+						TextureRaster(pix2d.Data, var19, 0, 0, arg1, int(int32(arg5))>>16, int(int32(arg4))>>16, int(int32(arg8))>>8, int(int32(arg7))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 						arg5 += var29
 						arg4 += var31
 						arg8 += var30
@@ -1857,7 +1867,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								if arg2 < 0 {
 									return
 								}
-								TextureRaster(pix2d.Data, var19, 0, 0, arg1, arg4>>16, arg3>>16, arg7>>8, arg6>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+								TextureRaster(pix2d.Data, var19, 0, 0, arg1, int(int32(arg4))>>16, int(int32(arg3))>>16, int(int32(arg7))>>8, int(int32(arg6))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 								arg3 += var33
 								arg4 += var31
 								arg6 += var34
@@ -1868,7 +1878,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 								var26 += var28
 							}
 						}
-						TextureRaster(pix2d.Data, var19, 0, 0, arg1, arg4>>16, arg5>>16, arg7>>8, arg8>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+						TextureRaster(pix2d.Data, var19, 0, 0, arg1, int(int32(arg4))>>16, int(int32(arg5))>>16, int(int32(arg7))>>8, int(int32(arg8))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 						arg5 += var29
 						arg4 += var31
 						arg8 += var30
@@ -1919,7 +1929,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 							if arg1 < 0 {
 								return
 							}
-							TextureRaster(pix2d.Data, var19, 0, 0, arg2, arg4>>16, arg3>>16, arg7>>8, arg6>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+							TextureRaster(pix2d.Data, var19, 0, 0, arg2, int(int32(arg4))>>16, int(int32(arg3))>>16, int(int32(arg7))>>8, int(int32(arg6))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 							arg4 += var31
 							arg3 += var29
 							arg7 += var32
@@ -1930,7 +1940,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 							var26 += var28
 						}
 					}
-					TextureRaster(pix2d.Data, var19, 0, 0, arg2, arg4>>16, arg5>>16, arg7>>8, arg8>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+					TextureRaster(pix2d.Data, var19, 0, 0, arg2, int(int32(arg4))>>16, int(int32(arg5))>>16, int(int32(arg7))>>8, int(int32(arg8))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 					arg4 += var31
 					arg5 += var33
 					arg7 += var32
@@ -1952,7 +1962,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 							if arg1 < 0 {
 								return
 							}
-							TextureRaster(pix2d.Data, var19, 0, 0, arg2, arg3>>16, arg4>>16, arg6>>8, arg7>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+							TextureRaster(pix2d.Data, var19, 0, 0, arg2, int(int32(arg3))>>16, int(int32(arg4))>>16, int(int32(arg6))>>8, int(int32(arg7))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 							arg4 += var31
 							arg3 += var29
 							arg7 += var32
@@ -1963,7 +1973,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 							var26 += var28
 						}
 					}
-					TextureRaster(pix2d.Data, var19, 0, 0, arg2, arg5>>16, arg4>>16, arg8>>8, arg7>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+					TextureRaster(pix2d.Data, var19, 0, 0, arg2, int(int32(arg5))>>16, int(int32(arg4))>>16, int(int32(arg8))>>8, int(int32(arg7))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 					arg4 += var31
 					arg5 += var33
 					arg7 += var32
@@ -2009,7 +2019,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 							if arg0 < 0 {
 								return
 							}
-							TextureRaster(pix2d.Data, var19, 0, 0, arg2, arg4>>16, arg5>>16, arg7>>8, arg8>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+							TextureRaster(pix2d.Data, var19, 0, 0, arg2, int(int32(arg4))>>16, int(int32(arg5))>>16, int(int32(arg7))>>8, int(int32(arg8))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 							arg4 += var29
 							arg5 += var33
 							arg7 += var30
@@ -2020,7 +2030,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 							var26 += var28
 						}
 					}
-					TextureRaster(pix2d.Data, var19, 0, 0, arg2, arg3>>16, arg5>>16, arg6>>8, arg8>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+					TextureRaster(pix2d.Data, var19, 0, 0, arg2, int(int32(arg3))>>16, int(int32(arg5))>>16, int(int32(arg6))>>8, int(int32(arg8))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 					arg3 += var31
 					arg5 += var33
 					arg6 += var32
@@ -2042,7 +2052,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 							if arg0 < 0 {
 								return
 							}
-							TextureRaster(pix2d.Data, var19, 0, 0, arg2, arg5>>16, arg4>>16, arg8>>8, arg7>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+							TextureRaster(pix2d.Data, var19, 0, 0, arg2, int(int32(arg5))>>16, int(int32(arg4))>>16, int(int32(arg8))>>8, int(int32(arg7))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 							arg4 += var29
 							arg5 += var33
 							arg7 += var30
@@ -2053,7 +2063,7 @@ func TextureTriangle(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
 							var26 += var28
 						}
 					}
-					TextureRaster(pix2d.Data, var19, 0, 0, arg2, arg5>>16, arg3>>16, arg8>>8, arg6>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
+					TextureRaster(pix2d.Data, var19, 0, 0, arg2, int(int32(arg5))>>16, int(int32(arg3))>>16, int(int32(arg8))>>8, int(int32(arg6))>>8, int(var20), int(var23), int(var26), int(var21), int(var24), int(var27))
 					arg3 += var31
 					arg5 += var33
 					arg6 += var32
