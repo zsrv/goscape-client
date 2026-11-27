@@ -217,8 +217,8 @@ func (t *ObjType) Decode(arg1 *io.Packet) {
 			t.Stackable = true
 		case 12:
 			// Java: cost = arg1.g4() (ObjType.java:414 @32f3062) — a signed
-			// int; Go's Packet.G4 returns the unsigned 32-bit value.
-			t.Cost = int(int32(arg1.G4()))
+			// int, as Packet.G4 returns.
+			t.Cost = arg1.G4()
 		case 16:
 			t.Members = true
 		case 23:

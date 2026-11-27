@@ -23,10 +23,10 @@ func NewEnvelope() *Envelope {
 // Java: load (Envelope.java:43-48 @32f3062); was unpack in ≤254.
 func (e *Envelope) Load(buf *io.Packet) {
 	e.Form = buf.G1()
-	// Java: g4() yields a signed int (Envelope.java:45-46 @32f3062); Go's
-	// Packet.G4 returns the unsigned 32-bit value.
-	e.Start = int(int32(buf.G4()))
-	e.End = int(int32(buf.G4()))
+	// Java: g4() yields a signed int (Envelope.java:45-46 @32f3062), as
+	// Packet.G4 returns.
+	e.Start = buf.G4()
+	e.End = buf.G4()
 	e.LoadPoints(buf)
 }
 
