@@ -2568,7 +2568,9 @@ func (c *Client) GetJagFile(displayName string, crc int, name string, progress i
 	data := signlink.CacheLoad(name)
 
 	if data != nil {
-		checksum := int(crc32.ChecksumIEEE(data)) // Java: checksum
+		// Java: int checksum = (int) this.crc32.getValue() (Client.java:2298
+		// @176a85f) — signed, like the jagChecksum word it is compared with.
+		checksum := int(int32(crc32.ChecksumIEEE(data)))
 		if checksum != crc {
 			data = nil
 		}
@@ -2605,6 +2607,9 @@ func (c *Client) GetJagFile(displayName string, crc int, name string, progress i
 		c.DrawProgress("Requesting "+displayName, progress)
 		lastDownloaded := 0
 
+		// Java: openUrl(name + crc) (Client.java:2323 @176a85f) — crc is the
+		// signed int checksum, so an archive whose CRC has the top bit set is
+		// requested as e.g. "title-984309283".
 		reader, err := c.OpenURL(name + strconv.Itoa(crc))
 		if err != nil {
 			log.Printf("client: GetJagFile error: %v", err)
@@ -2666,12 +2671,11 @@ func (c *Client) GetJagFile(displayName string, crc int, name string, progress i
 		// the CRC re-validation (a corrupt copy may be stored; a later good
 		// download overwrites it).
 		signlink.CacheSave(name, data)
-		checksum := int(crc32.ChecksumIEEE(data)) // Java: checksum
+		// Java: int checksum = (int) this.crc32.getValue() (Client.java:2367 @176a85f).
+		checksum := int(int32(crc32.ChecksumIEEE(data)))
 		if checksum != crc {
 			loops++
-			// Java renders the SIGNED int checksum; JagChecksum/crc use the Go
-			// unsigned-G4 convention, so only the displayed text converts.
-			loadingError("Checksum error: " + strconv.Itoa(int(int32(checksum))))
+			loadingError("Checksum error: " + strconv.Itoa(checksum))
 		}
 	}
 	return io.NewJagfile(data)

@@ -48,3 +48,9 @@ func (s *memStore) save(name string, data []byte) {
 }
 
 func (s *memStore) uid() int { return browserUID }
+
+// UseVolatileStore swaps the cache backend for an in-memory one. It exists for
+// tests outside this package that run the pump (StartPriv) to serve
+// CacheLoad/CacheSave: the disk store would create .file_store_32 under /tmp
+// or the package directory. Call it before StartPriv.
+func UseVolatileStore() { store = newMemStore() }
