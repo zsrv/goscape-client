@@ -125,7 +125,10 @@ the up to eight squares around it and water where one is missing: `loadGround`
 third square again in low memory on one of the four levels. Each build is
 followed by hashes of the height map, the tile flags, the shade and occlusion
 maps, the collision maps, the animated-loc list and the whole scene graph
-(`FuzzWorld.wdump` with the contents of every model), then by `dyn`: forty
+(`FuzzWorld.wdump` with the contents of every model), by three `frame` lines
+— the built scene drawn from generated camera positions over the middle
+square, textures through `getTexels` and its pool of twenty: frame hash,
+picked bitsets, clicked tile — and, in high memory, by `dyn`: forty
 calls of the static `World.addLoc` on the built scene, as a loc packet makes
 them, and the hashes again. What is random in the client is pinned: the
 colour table is an index-revealing fill (so the minimap colours show which

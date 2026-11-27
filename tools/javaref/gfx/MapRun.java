@@ -23,6 +23,8 @@ import java.util.*;
 //   flo <id> => <rgb> <texture> <overlay> <occlude> <hue> <saturation> <lightness> <luminance> <chroma> <hsl> [<name>]
 //   map <mx> <mz> <lowmem> <level> <hue> <light> => ok | EXC:<class>
 //   heights|flags|shade|occlude|collision|scene|locs => <hash>
+//   frame <x> <z> <y> <yaw> <pitch> <topLevel> <mouseX> <mouseY>
+//       => h=<frame hash> picked=<n>:<hash> click=<x>,<z> left=<tilesRemaining> occl=<active> pool=<free texel buffers>
 //   dyn <seed> => <exceptions> <scene hash> <collision hash> <animated locs>
 //
 // lowmem / level are World.lowMemory (with World3D's) and World.levelBuilt;
@@ -71,6 +73,18 @@ public class MapRun {
 			out.println("flo " + i + " => " + f.rgb + " " + f.texture + " " + f.overlay + " " + f.occlude + " " + f.hue + " " + f.saturation + " " + f.lightness + " " + f.luminance + " " + f.chroma + " " + f.hsl + " [" + f.name + "]");
 		}
 
+		// the viewport, as client.load sets it up (client.java:6209-6218)
+		int[] frame = new int[512 * 334];
+		Pix2D.bind(512, frame, 334);
+		Pix3D.init3D(334, 512);
+		int[] dist = new int[9];
+		for (int i = 0; i < 9; i++) {
+			int angle = i * 32 + 128 + 15;
+			dist[i] = (angle * 3 + 600) * Pix3D.sinTable[angle] >> 16;
+		}
+		World3D.init(dist, 800, 512, 334, 500);
+		Pix3D.jagged = false;
+
 		// every square that has a land file, in order
 		TreeSet<Integer> squares = new TreeSet<>();
 		for (String f : new File(dir, "maps").list()) {
@@ -112,6 +126,7 @@ public class MapRun {
 				String res = "ok";
 				try {
 					// client.buildScene
+					Pix3D.clearTexels();
 					locList.clear();
 					scene.reset();
 					for (int i = 0; i < 4; i++) collision[i].reset();
@@ -174,6 +189,36 @@ public class MapRun {
 				}
 				// client.buildScene's tail
 				LocType.modelCacheStatic.clear();
+				Pix3D.initPool(20);
+				// Three frames of the built scene from generated camera positions over
+				// the middle square, with the mouse somewhere on the viewport: the frame
+				// hash, the picked bitsets and the clicked tile. Textures are drawn
+				// through getTexels and its pool of twenty.
+				if (res.equals("ok")) {
+					Fz g = new Fz(sq * 31337 + pass);
+					for (int k = 0; k < 3; k++) {
+						int cx = g.r(16 * 128, 80 * 128 - 1), cz = g.r(16 * 128, 80 * 128 - 1), top = lowmem ? level : g.r(0, 3);
+						int cy = heights[top][cx >> 7][cz >> 7] - g.r(200, 1200), yaw = g.r(0, 2047), pitch = g.r(128, 383);
+						int mouseX = g.r(0, 511), mouseY = g.r(0, 333);
+						String r;
+						try {
+							for (int i = 0; i < frame.length; i++) frame[i] = 0;
+							Model.checkHover = true;
+							Model.mouseX = mouseX;
+							Model.mouseZ = mouseY;
+							Model.pickedCount = 0;
+							scene.click(mouseY, mouseX);
+							scene.draw(yaw, cx, top, pitch, cy, cz);
+							int ph = 17;
+							for (int i = 0; i < Model.pickedCount; i++) ph = ph * 31 + Model.pickedBitsets[i];
+							r = "h=" + Fz.hash(frame) + " picked=" + Model.pickedCount + ":" + ph + " click=" + World3D.clickTileX + "," + World3D.clickTileZ + " left=" + World3D.tilesRemaining + " occl=" + World3D.activeOccluderCount + " pool=" + Pix3D.poolSize;
+						} catch (Exception e) {
+							r = "EXC:" + Fz.exc(e);
+							while (World3D.drawTileQueue.removeHead() != null) { }
+						}
+						out.println("frame " + cx + " " + cz + " " + cy + " " + yaw + " " + pitch + " " + top + " " + mouseX + " " + mouseY + " => " + r);
+					}
+				}
 				// Then, as the server's loc packets do through client.addLoc
 				// (client.java:7075): forty locs put into the built scene with the
 				// static World.addLoc. The arguments come from this generator, which

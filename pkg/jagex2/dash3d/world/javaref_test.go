@@ -22,6 +22,7 @@ import (
 	"github.com/zsrv/goscape-client/pkg/jagex2/graphics/animbase"
 	"github.com/zsrv/goscape-client/pkg/jagex2/graphics/animframe"
 	"github.com/zsrv/goscape-client/pkg/jagex2/graphics/model"
+	"github.com/zsrv/goscape-client/pkg/jagex2/graphics/pix2d"
 	"github.com/zsrv/goscape-client/pkg/jagex2/graphics/pix3d"
 	"github.com/zsrv/goscape-client/pkg/jagex2/graphics/vertexnormal"
 	"github.com/zsrv/goscape-client/pkg/jagex2/io"
@@ -124,6 +125,7 @@ type refMap struct {
 	locList   *datastruct.LinkList[*entity.LocEntity]
 	world     *World
 	seen      map[*model.Model]int32
+	pixels    []int // the 512x334 viewport
 	buf       []byte
 	dir       string
 }
@@ -336,6 +338,7 @@ func (r *refMap) build(t *testing.T, mx, mz int, lowmem bool, level, hue, light 
 			res = refMapExc(e)
 		}
 	}()
+	pix3d.ClearTexels()
 	r.locList.Clear()
 	r.scene.Reset()
 	for _, c := range r.collision {
@@ -376,6 +379,36 @@ func (r *refMap) build(t *testing.T, mx, mz int, lowmem bool, level, hue, light 
 	w.Build(r.scene, r.collision)
 	r.world = w
 	return "ok"
+}
+
+// frame draws the built scene as MapRun's "frame" step does and returns the
+// frame hash, the picked bitsets, the clicked tile and the draw counters.
+func (r *refMap) frame(cx, cz, cy, yaw, pitch, top, mx, my int) (res string) {
+	defer func() {
+		if e := recover(); e != nil {
+			res = refMapExc(e)
+			for world3d.DrawTileQueue.RemoveHead() != nil {
+			}
+		}
+	}()
+	clear(r.pixels)
+	model.CheckHover = true
+	model.MouseX, model.MouseZ = mx, my
+	model.PickedCount = 0
+	r.scene.Click(my, mx)
+	r.scene.Draw(yaw, cx, top, pitch, cy, cz)
+	h, ph := int32(17), int32(17)
+	wide := ""
+	for _, v := range r.pixels {
+		if v != int(int32(v)) {
+			wide = "!wide"
+		}
+		h = h*31 + int32(v)
+	}
+	for k := range model.PickedCount {
+		ph = ph*31 + int32(model.PickedBitsets[k])
+	}
+	return fmt.Sprintf("h=%d%s picked=%d:%d click=%d,%d left=%d occl=%d pool=%d", h, wide, model.PickedCount, ph, world3d.ClickTileX, world3d.ClickTileZ, world3d.TilesRemaining, world3d.ActiveOccluderCount, pix3d.PoolSize)
 }
 
 // refMapRand is the harness's Fz generator (a 32-bit xorshift).
@@ -504,6 +537,11 @@ func (r *refMap) value(key string) string {
 // animated-loc list and the whole scene graph: every field of every tile,
 // underlay, overlay, wall, decoration and loc, every occluder, and the
 // contents of every model after lighting (vertices, faces, colours, bounds).
+// Each built scene is then drawn three times from generated camera positions
+// (frame hash, picked bitsets, clicked tile, texel-pool count: 1656 frames,
+// 1003 of them with textures through getTexels), and on the high-memory
+// scenes the static World.addLoc is called forty times with generated
+// arguments and the scene hashed again.
 //
 // It needs the cache, which is not in the repository: set
 // ICONDUMP_TEST_JAGDIR to the packed client directory.
@@ -525,6 +563,9 @@ func TestMapBuildJavaRef(t *testing.T) {
 		world3d.LowMemory = true
 		model.Reset()
 		pix3d.Reset()
+		pix2d.Reset()
+		model.Palette = pix3d.ColourTable
+		world3d.ClickTileX, world3d.ClickTileZ, world3d.TakingInput = -1, -1, false
 	})
 	r := &refMap{dir: dir, seen: map[*model.Model]int32{}, buf: make([]byte, 100000), locList: datastruct.NewLinkList[*entity.LocEntity]()}
 	jag := func(name string) *io.Jagfile {
@@ -536,6 +577,7 @@ func TestMapBuildJavaRef(t *testing.T) {
 	}
 	config, models := jag("config"), jag("models")
 	pix3d.Reset()
+	model.Reset()        // rebinds model.Palette to the fresh colour table
 	pix3d.LowMem = false // Java 225: Pix3D.lowDetail
 	pix3d.UnpackTextures(jag("textures"))
 	for i, tex := range pix3d.Textures {
@@ -572,6 +614,18 @@ func TestMapBuildJavaRef(t *testing.T) {
 	}
 	r.scene = world3d.NewWorld3D(r.heights, 104, 4, 104)
 
+	// the viewport, as client.load sets it up (client.java:6209-6218)
+	r.pixels = make([]int, 512*334)
+	pix2d.SetPixels(512, r.pixels, 334)
+	pix3d.Init3D(334, 512)
+	dist := make([]int, 9)
+	for i := range dist {
+		angle := i*32 + 128 + 15
+		dist[i] = ((angle*3 + 600) * pix3d.SinTable[angle]) >> 16
+	}
+	world3d.Init(dist, 800, 512, 334, 500)
+	pix3d.LowDetail = false // Java 225: Pix3D.jagged
+
 	builds, bad := 0, 0
 	cur := ""
 	sc := bufio.NewScanner(f)
@@ -593,6 +647,13 @@ func TestMapBuildJavaRef(t *testing.T) {
 			builds++
 			got = r.build(t, n(1), n(2), a[3] == "true", n(4), n(5), n(6))
 			loctype.ModelCacheStatic.Clear() // client.buildScene's tail
+			pix3d.InitPool(20)
+		} else if a[0] == "frame" {
+			var v [8]int
+			for i := range v {
+				v[i], _ = strconv.Atoi(a[i+1])
+			}
+			got = r.frame(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7])
 		} else if a[0] == "dyn" {
 			seed, _ := strconv.Atoi(a[1])
 			got = r.dyn(seed)
