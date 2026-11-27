@@ -241,6 +241,7 @@ type Client struct {
 	MessageType                   []int
 	MessageSender                 []string
 	MessageText                   []string
+	MessageTextSet                []bool // Java: messageText[i] != null — an empty line is not an absent one (Client.java:11171 @176a85f)
 	FlameActive                   bool
 	ReportAbuseInterfaceID        int
 	ActiveMapFunctionX            []int
@@ -517,6 +518,7 @@ type Client struct {
 	OnDemand                   *ondemand.OnDemand
 	Stream                     *clientstream.ClientStream
 	ModalMessage               string
+	ModalMessageSet            bool // Java: modalMessage != null (Client.java:11161 @176a85f)
 	ObjSelectedName            string
 	SpellCaption               string
 	AreaChatbackOffsets        []int
@@ -600,6 +602,7 @@ func NewClient() *Client {
 		MessageType:               make([]int, 100),
 		MessageSender:             make([]string, 100),
 		MessageText:               make([]string, 100),
+		MessageTextSet:            make([]bool, 100),
 		ReportAbuseInterfaceID:    -1,
 		ActiveMapFunctionX:        make([]int, 1000),
 		ActiveMapFunctionZ:        make([]int, 1000),
@@ -985,7 +988,7 @@ func (c *Client) DrawPrivateMessages() {
 		var3 = 1
 	}
 	for i := range 100 {
-		if c.MessageText[i] != "" {
+		if c.MessageTextSet[i] { // Java: messageText[i] != null (Client.java:3748, 3806, 6576, 11171 @176a85f)
 			var5 := c.MessageType[i]
 			var6 := 0
 			// Java: Client.java:6634-6661 (244) — strip the @cr1@/@cr2@ crown
@@ -1981,7 +1984,7 @@ func (c *Client) HandleChatSettingsInput() {
 func (c *Client) HandleChatMouseInput(arg0, arg1 int) {
 	var4 := 0
 	for i := range 100 {
-		if c.MessageText[i] != "" {
+		if c.MessageTextSet[i] { // Java: messageText[i] != null (Client.java:3748, 3806, 6576, 11171 @176a85f)
 			var6 := c.MessageType[i]
 			var7 := 70 - var4*14 + c.ChatScrollOffset + 4
 			if var7 < -20 {
@@ -4601,7 +4604,7 @@ func (c *Client) DrawGame() {
 	if c.ObjDragArea == 3 {
 		c.RedrawChatback = true
 	}
-	if c.ModalMessage != "" {
+	if c.ModalMessageSet { // Java: modalMessage != null (Client.java:5624 @176a85f)
 		c.RedrawChatback = true
 	}
 	if c.MenuVisible && c.MenuArea == 2 {
@@ -5479,7 +5482,7 @@ func (c *Client) HandlePrivateChatInput(arg2 int) {
 		var4 = 1
 	}
 	for i := range 100 {
-		if c.MessageText[i] != "" {
+		if c.MessageTextSet[i] { // Java: messageText[i] != null (Client.java:3748, 3806, 6576, 11171 @176a85f)
 			var6 := c.MessageType[i]
 			// Java: Client.java:3752-3759 @176a85f — strip the @cr1@/@cr2@
 			// crown tag before isFriend() and the menu strings; 245.2 makes
@@ -7210,6 +7213,7 @@ func (c *Client) LoginFunc(arg0 string, arg1 string, arg2 bool) {
 		c.IdleCycles = 0
 		for i := range 100 {
 			c.MessageText[i] = ""
+			c.MessageTextSet[i] = false // Java: messageText[i] = null (Client.java:2702 @176a85f)
 		}
 		c.ObjSelected = 0
 		c.SpellSelected = 0
@@ -7257,6 +7261,7 @@ func (c *Client) LoginFunc(arg0 string, arg1 string, arg2 bool) {
 		c.MenuVisible = false
 		c.ShowSocialInput = false
 		c.ModalMessage = ""
+		c.ModalMessageSet = false // Java: modalMessage = null (Client.java:2758 @176a85f)
 		c.InMultizone = 0
 		c.FlashingTab = -1
 		c.DesignGenderMale = true
@@ -7953,8 +7958,9 @@ func (c *Client) UpdateGame() {
 			c.CrossCycle = 0
 		}
 	}
-	if c.MouseClickButton == 1 && c.ModalMessage != "" {
+	if c.MouseClickButton == 1 && c.ModalMessageSet { // Java: modalMessage != null (Client.java:3088 @176a85f)
 		c.ModalMessage = ""
+		c.ModalMessageSet = false
 		c.RedrawChatback = true
 		c.MouseClickButton = 0
 	}
@@ -8396,6 +8402,7 @@ func (c *Client) UpdateInterfaceAnimation(arg0, arg1 int) bool {
 func (c *Client) AddMessage(arg0 int, arg1 string, arg3 string) {
 	if arg0 == 0 && c.StickyChatInterfaceID != -1 {
 		c.ModalMessage = arg1
+		c.ModalMessageSet = true // Java: modalMessage = arg3, non-null even when empty (Client.java:11405 @176a85f)
 		c.MouseClickButton = 0
 	}
 	if c.ChatInterfaceID == -1 {
@@ -8405,10 +8412,12 @@ func (c *Client) AddMessage(arg0 int, arg1 string, arg3 string) {
 		c.MessageType[i] = c.MessageType[i-1]
 		c.MessageSender[i] = c.MessageSender[i-1]
 		c.MessageText[i] = c.MessageText[i-1]
+		c.MessageTextSet[i] = c.MessageTextSet[i-1]
 	}
 	c.MessageType[0] = arg0
 	c.MessageSender[0] = arg3
 	c.MessageText[0] = arg1
+	c.MessageTextSet[0] = true // Java: messageText[0] = arg3 — non-null even when empty (Client.java:11418 @176a85f)
 }
 
 func (c *Client) ResetInterfaceAnimation(arg1 int) {
@@ -9855,7 +9864,7 @@ func (c *Client) DrawChatback() {
 	} else if c.ChatbackInputOpen {
 		c.FontBold12.CentreString(40, 0, "Enter amount:", 239)
 		c.FontBold12.CentreString(60, 128, c.ChatbackInput+"*", 239)
-	} else if c.ModalMessage != "" {
+	} else if c.ModalMessageSet { // Java: modalMessage != null (Client.java:11161 @176a85f)
 		c.FontBold12.CentreString(40, 0, c.ModalMessage, 239)
 		c.FontBold12.CentreString(60, 128, "Click to continue", 239)
 	} else if c.ChatInterfaceID != -1 {
@@ -9869,7 +9878,7 @@ func (c *Client) DrawChatback() {
 		// mod/admin icon before the name, and folds types 1/2 (public) and
 		// 3/7 (private) into shared branches.
 		for i := range 100 {
-			if c.MessageText[i] != "" {
+			if c.MessageTextSet[i] { // Java: messageText[i] != null (Client.java:3748, 3806, 6576, 11171 @176a85f)
 				var5 := c.MessageType[i]
 				var6 := 70 - var3*14 + c.ChatScrollOffset
 				var10 := c.MessageSender[i]
