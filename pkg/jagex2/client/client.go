@@ -8332,18 +8332,10 @@ func (c *Client) AddPlayerOptions(arg1 int, arg2 int, arg3 *playerentity.ClientP
 	}
 }
 
-func (c *Client) GameLoop() {
-	if c.SystemUpdateTimer > 1 {
-		c.SystemUpdateTimer--
-	}
-	if c.PendingLogout > 0 {
-		c.PendingLogout--
-	}
-	for i := 0; i < 5 && c.TcpIn(); i++ {
-	}
-	if !c.InGame {
-		return
-	}
+// flushMouseTracking serializes the 50 ms mouse samples into
+// EVENT_MOUSE_MOVE. Java has this inline in the game loop
+// (Client.java:9347-9396 @32f3062); it is a method here so it can be tested.
+func (c *Client) flushMouseTracking() {
 	// Java: synchronized (this.mouseTracking.lock) (Client.java:2706-2767
 	// @2e62978) — NEW in 254: serialize the 50ms sampler ring buffer into
 	// EVENT_MOUSE_MOVE. Real mutex audit: the sampler goroutine appends
@@ -8357,10 +8349,22 @@ func (c *Client) GameLoop() {
 		c.Out.P1(0)                                // size placeholder, backpatched below
 		var4 := c.Out.Pos
 		var5 := 0 // Java: var5 — samples consumed this flush
-		// Java: `var4 - this.out.pos < 240` (Client.java:2715) — inert as
-		// written (var4 is the START pos, so the difference is ≤ 0 and the
-		// 240-byte cap never trips); ported faithfully.
-		for var6 := 0; var6 < c.MouseTracking.Length && var4-c.Out.Pos < 240; var6++ {
+		// DEVIATION: Java's loop test is `var4 - out.data < 240`
+		// (Client.java:9356 @32f3062) with var4 the START position, so the
+		// difference is never positive and the 240-byte cap never trips.
+		// After a stall of the game loop the sampler holds up to 500
+		// positions (2-4 bytes each); once the payload passes 255 bytes the
+		// one-byte length written by psize1 wraps (run against the Java
+		// loop: 200 moving samples -> 309 bytes, length byte 53) and the
+		// server, which reads exactly that many bytes for this var-byte
+		// packet, takes the rest as opcodes: the outgoing stream is
+		// corrupt. Go applies the cap the code plainly intends — stop once
+		// 240 bytes are written — so a flush is at most 243 bytes and the
+		// samples left over go out with the next one (the shift below,
+		// dead code in Java, does that). Flushes under 240 bytes are
+		// byte-identical to Java's; Java's own valid 240-255 byte flushes
+		// are split here.
+		for var6 := 0; var6 < c.MouseTracking.Length && c.Out.Pos-var4 < 240; var6++ {
 			var5++
 			var7 := c.MouseTracking.Y[var6]
 			if var7 < 0 {
@@ -8420,6 +8424,21 @@ func (c *Client) GameLoop() {
 		}
 	}
 	c.MouseTracking.Lock.Unlock()
+}
+
+func (c *Client) GameLoop() {
+	if c.SystemUpdateTimer > 1 {
+		c.SystemUpdateTimer--
+	}
+	if c.PendingLogout > 0 {
+		c.PendingLogout--
+	}
+	for i := 0; i < 5 && c.TcpIn(); i++ {
+	}
+	if !c.InGame {
+		return
+	}
+	c.flushMouseTracking() // Java: inline, Client.java:9347-9396 @32f3062
 	// Java: Client.java:2768-2794 @2e62978 — NEW in 254: EVENT_MOUSE_CLICK
 	// with a 50ms-quantized time delta (cap 4095), button bit and y*765+x
 	// position packed into one word.
