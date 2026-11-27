@@ -1182,7 +1182,7 @@ func (c *Client) GetNpcPosExtended(arg0 *io.Packet) {
 			var6.SpotanimID = arg0.G2()
 			var8 = arg0.G4()
 			// Java: g4() is signed int32 — >>16 sign-extends (audit client-09-02)
-			var6.SpotanimOffset = int(int32(var8)) >> 16
+			var6.SpotanimOffset = var8 >> 16
 			var6.SpotanimLastCycle = clientextras.LoopCycle + (var8 & 0xFFFF)
 			var6.SpotanimFrame = 0
 			var6.SpotanimCycle = 0
@@ -11191,8 +11191,8 @@ func (c *Client) TcpIn() (ok bool) {
 	// Java: opcode 75 — varp set (g4) (Client.java:7733)
 	if c.PacketType == SERVERPROT_VARP_LARGE {
 		var26 := c.In.G2()
-		// Java: g4 returns a signed 32-bit int; wrap so high-bit varps store
-		// negative like Java (Go's G4 yields the unsigned bit pattern).
+		// Java: g4() (Client.java:6685 @2e62978) is a signed int, so a varp with
+		// the top bit set is stored negative; Packet.G4 returns that value.
 		var4 := c.In.G4()
 		c.VarCache[var26] = var4
 		if c.Varps[var26] != var4 {
@@ -11955,7 +11955,7 @@ func (c *Client) GetPlayerExtended2(arg1 int, arg2 int, arg3 *io.Packet, arg4 *p
 		arg4.SpotanimID = arg3.G2()
 		var6 = arg3.G4()
 		// Java: g4() is signed int32 — >>16 sign-extends (audit client-09-01)
-		arg4.SpotanimOffset = int(int32(var6)) >> 16
+		arg4.SpotanimOffset = var6 >> 16
 		arg4.SpotanimLastCycle = clientextras.LoopCycle + (var6 & 0xFFFF)
 		arg4.SpotanimFrame = 0
 		arg4.SpotanimCycle = 0

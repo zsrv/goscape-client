@@ -32,6 +32,7 @@ that write temporary files use `java.io.tmpdir`.
 | `ProgressBar <width> <height> <percent>...` | the rectangles of `GameShell.drawProgress` (`GameShell.java:583-593`), lifted onto an off-screen `java.awt.Graphics` | `client.TestDrawProgressGameShell_BarGeometry` |
 | `MinYDefault` | `ModelSource.minY` of a `Model` fresh out of each constructor and after `set` | `model.TestMinYBeforeBounds` |
 | `FlameCatch` | `Client.renderFlames` with the loop condition set and no flame buffers: the catch-all around the flame thread's loop | `client.TestRenderFlamesSwallowsLoopFailure` |
+| `SpotanimWord` | `Client.getPlayerExtendedInfo` / `getNpcPosExtended` with a spotanim word on both sides of the sign bit | `client.TestSpotanimWordIsSigned` |
 | `CacheModels <cache dir> <out> [blocks]` | over the whole cache: `ObjType.getSprite` (every obj, each stack count, cached, outlined, cert-link), `ObjType.getModel` / `getInvModel` / `getWearModelNoCheck` / `getHeadModelNoCheck`, `NpcType.getTempModel` (plain, animated, walk merge) / `getHead`, `IdkType`, `SpotAnimType.getTempModel`, `LocType.getModel` (every shape and rotation, hill skew, animated), `IfType.getTempModel` (cache components, and model types 1-5 over every npc and obj) | `config.TestCacheModelsJavaRef`, `pkg/jagex2/config/testdata/javaref_cachemodels.txt` (`CacheModels <cache> <fixture> blocks`) |
 
 The harnesses of the rev-274 audit that drive the client class itself
