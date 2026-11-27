@@ -20,3 +20,7 @@ awk '{ k = $1 " " $3; drawn = ($(NF-1) != "h=1475097681")
        if ($NF == "e=" && drawn) { if (n[k]++ < 20) print }
        else if ($NF != "e=") { if (m[k]++ < 4) print } }' "$work/out/pix3d.txt" \
 	>"$root/pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt"
+
+# Model: 48 cases in the range of real content, replayed in order (they share
+# Java's one Model.tempModel).
+run FuzzModel 48 "$root/pkg/jagex2/dash3d/model/testdata/javaref_model.txt" 36984440 sane compact

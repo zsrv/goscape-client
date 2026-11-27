@@ -50,6 +50,17 @@ var (
 	// Provider is the on-demand hook used by Load/RequestDownload to fault in a model
 	// blob that has not arrived yet. Java: Model.provider (OnDemandProvider).
 	Provider io.OnDemandProvider
+	// tempUseAABBMouseCheck is Model.tempModel.useAABBMouseCheck. Java animates
+	// every player and NPC into the ONE static Model.tempModel
+	// (Model.java:16, NpcType.java:260, ClientPlayer.java:334 @32f3062), and
+	// set() leaves useAABBMouseCheck alone (Model.java:875-925), so once any
+	// caller has set the flag on the temp model — ClientPlayer.getTempModel
+	// does for every player (ClientPlayer.java:175) — every later user of the
+	// temp model inherits it, including NPCs larger than one tile, which never
+	// set it themselves (NpcType.java:273, ClientNpc.java:44). Go gives each
+	// entity its own model to animate into, so the flag is kept here and
+	// carried by ResetFromModel6 / syncTempAABB.
+	tempUseAABBMouseCheck bool
 )
 
 // sliceAlias reports whether a and b refer to the same backing array,
@@ -117,6 +128,7 @@ func Reset() {
 	Metadata = nil
 	Loaded = 0
 	Provider = nil
+	tempUseAABBMouseCheck = false
 }
 
 type Model struct {
@@ -158,6 +170,17 @@ type Model struct {
 	LabelVertices        [][]int
 	ObjRaise             int
 	seqAlphaBuf          []int // owned FaceAlpha reuse pool for ResetFromModel6; never aliases a shared/src slice
+	temp                 bool  // stands in for Java's Model.tempModel (set by ResetFromModel6)
+}
+
+// syncTempAABB records a useAABBMouseCheck = true that a caller wrote to a
+// model standing in for Java's Model.tempModel. See tempUseAABBMouseCheck.
+// It runs wherever such a model is consumed (drawn, merged, or re-set), which
+// in every getTempModel path happens before the next entity is built.
+func (m *Model) syncTempAABB() {
+	if m.temp && m.UseAABBMouseCheck {
+		tempUseAABBMouseCheck = true
+	}
 }
 
 // GetTempModel makes *Model satisfy the entity.ModelSource interface (rev-244:
@@ -647,6 +670,7 @@ func NewModel3(arg0 []*Model, arg2 int) *Model {
 	for i := range arg2 {
 		var10 := arg0[i]
 		if var10 != nil {
+			var10.syncTempAABB()
 			m.VertexCount += var10.VertexCount
 			m.FaceCount += var10.FaceCount
 			m.TexturedFaceCount += var10.TexturedFaceCount
@@ -894,7 +918,12 @@ func growInts(s []int, n int) []int {
 // target. Java: Model(Model, boolean).
 func (m *Model) ResetFromModel6(src *Model, retainAlpha bool) {
 	vx, vy, vz, ab := m.VertexX, m.VertexY, m.VertexZ, m.seqAlphaBuf
+	// Java: set() does not assign useAABBMouseCheck, so the shared tempModel
+	// keeps whatever its previous user left (Model.java:875-925 @32f3062).
+	m.syncTempAABB()
 	*m = Model{}
+	m.temp = true
+	m.UseAABBMouseCheck = tempUseAABBMouseCheck
 
 	m.VertexCount = src.VertexCount
 	m.FaceCount = src.FaceCount
@@ -1473,6 +1502,7 @@ func MulColourLightness(arg0, arg1, arg2 int) int {
 }
 
 func (m *Model) DrawSimple(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
+	m.syncTempAABB()
 	var8 := pix3d.CenterW3D
 	var9 := pix3d.CenterH3D
 	var10 := Sin[arg0]
@@ -1528,6 +1558,7 @@ func (m *Model) DrawSimple(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 }
 
 func (m *Model) Draw1(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
+	m.syncTempAABB()
 	var10 := (arg7*arg4 - arg5*arg3) >> 16
 	var11 := (arg6*arg1 + var10*arg2) >> 16
 	var12 := (m.Radius * arg2) >> 16
