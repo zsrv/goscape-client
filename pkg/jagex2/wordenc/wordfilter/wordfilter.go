@@ -1217,12 +1217,14 @@ func FirstFragmentID(chars []rune) int {
 	value := 0
 	for i := range len(chars) {
 		c := chars[len(chars)-i-1]
+		// Java: WordFilter.java:1055-1059 @cc3781d — an int accumulator; six
+		// characters can pass 2^31 and wrap.
 		if c >= 'a' && c <= 'z' {
-			value = value*38 + int(c) - 'a' + 1
+			value = int(int32(value*38 + int(c) - 'a' + 1))
 		} else if c == '\'' {
-			value = value*38 + 27
+			value = int(int32(value*38 + 27))
 		} else if c >= '0' && c <= '9' {
-			value = value*38 + int(c) - '0' + 28
+			value = int(int32(value*38 + int(c) - '0' + 28))
 		} else if c != 0 {
 			return 0
 		}
