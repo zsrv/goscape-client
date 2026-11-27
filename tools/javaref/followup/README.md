@@ -44,9 +44,26 @@ lines (`CACHEMODELS_DUMP=<file>` keeps them, to diff against the harness's full
 output) and needs the cache (`ICONDUMP_TEST_CACHE`). `initColourTable` is
 copied into the harness without its `Math.random()` term.
 
-`callargs.py <Client.java> <client.go>` is not a harness: it lists the call
-sites of sixteen `Pix2D` / `PixFont` / `Pix8` / `Pix32` drawing methods on both
-sides, puts each call's arguments in a common order (x, y, width, height,
-colour, text, ...; the two signatures order them differently) and compares the
-literal arguments as multisets. It reports a Java call with no Go call carrying
-the same literals in the same roles. Non-literal arguments are not compared.
+`callargs.py <java files> <go files>` (comma-separated lists) is not a harness:
+it lists the call sites of the `Pix2D` / `PixFont` / `Pix8` / `Pix32` drawing
+methods, of `Pix2D.setClipping`, `Pix3D.initWH`, `Model.objRender`,
+`PixMap.draw` and of the `PixMap` / `Pix32` / `Pix8` / `PixFont` constructors
+on both sides, puts each call's arguments in a common role order (x, y, width,
+height, colour, text, ...; the rev-254 Java signatures and the Go ones order
+them differently) and compares the literal arguments as multisets. It reports
+a Java call with no Go call carrying the same literals in the same roles
+(`J`), and a Go call with no Java call (`G`). Non-literal arguments are not
+compared.
+
+    python3 tools/javaref/followup/callargs.py \
+        <Client-Java>/src/main/java/jagex2/client/Client.java,<...>/client/GameShell.java,<...>/config/ObjType.java,<...>/config/IfType.java \
+        pkg/jagex2/client/client.go,pkg/jagex2/client/gameshell.go,pkg/jagex2/config/objtype/objtype.go,pkg/jagex2/config/iftype/iftype.go
+
+At `2e62978` every one of the 345 Java calls has its Go call except, by
+design: three of the five `areaViewport.draw(4, 4)` (the Go presents the
+retained screen through `presentLoadingMessage` instead), and the
+`new PixMap` / `new Pix32(byte[], Component)` forms that have no Go
+counterpart with the same arity (`GameShell.drawArea`, the JPEG constructor).
+The Go-only calls it lists are the window backend's (the overlay PixMap, the
+per-frame re-blits of the title and chat areas) and
+`DrawProgressGameShell`, whose Java draws on a `java.awt.Graphics`.
