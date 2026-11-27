@@ -471,9 +471,13 @@ type Client struct {
 	FriendListStatus int
 	// Java: playerOptions / playerOptionsPushDown (Client.java:508/511
 	// @2e62978) — NEW in 254; server-driven player right-click options set by
-	// SET_PLAYER_OP. "" = Java null (slot empty). PushDown forces the option
-	// below "Walk here" (menu priority), like the combat-level rule for Attack.
+	// SET_PLAYER_OP. PlayerOptionsSet is Java's `playerOp[i] != null`
+	// (Client.java:2630 @32f3062): a slot the server set to the EMPTY string
+	// is a menu entry, only the text "null" clears it. PushDown forces the
+	// option below "Walk here" (menu priority), like the combat-level rule
+	// for Attack.
 	PlayerOptions          [5]string
+	PlayerOptionsSet       [5]bool
 	PlayerOptionsPushDown  [5]bool
 	ChatCount              int
 	TitleScreenState       int
@@ -7782,6 +7786,7 @@ func (c *Client) LoginFunc(arg0 string, arg1 string, arg2 bool) {
 		// server-driven player options on login.
 		for i := range 5 {
 			c.PlayerOptions[i] = ""
+			c.PlayerOptionsSet[i] = false // Java: playerOp[var19] = null (Client.java:3688 @32f3062)
 			c.PlayerOptionsPushDown[i] = false
 		}
 		OpLogic1 = 0
@@ -8272,7 +8277,7 @@ func (c *Client) AddPlayerOptions(arg1 int, arg2 int, arg3 *playerentity.ClientP
 		}
 	} else {
 		for var7 := 4; var7 >= 0; var7-- {
-			if c.PlayerOptions[var7] != "" {
+			if c.PlayerOptionsSet[var7] { // Java: playerOp[var7] != null (Client.java:2630 @32f3062)
 				c.MenuOption[c.MenuSize] = c.PlayerOptions[var7] + " @whi@" + var6
 				var8 := 0 // Java: short var8 — pushdown action offset
 				if strings.EqualFold(c.PlayerOptions[var7], "attack") {
@@ -11787,10 +11792,15 @@ func (c *Client) TcpIn() (ok bool) {
 		var7 := c.In.G1()   // Java: var7 — 0 = pushdown below "Walk here"
 		var8 := c.In.GStr() // Java: var8 — option text
 		if var6 >= 1 && var6 <= 5 {
-			if strings.EqualFold(var8, "null") {
+			// Java: `if (var117.equalsIgnoreCase("null")) var117 = null;`
+			// (Client.java:8552-8555 @32f3062) — anything else, the empty
+			// string included, is an option.
+			set := !strings.EqualFold(var8, "null")
+			if !set {
 				var8 = ""
 			}
 			c.PlayerOptions[var6-1] = var8
+			c.PlayerOptionsSet[var6-1] = set
 			c.PlayerOptionsPushDown[var6-1] = var7 == 0
 		}
 		c.PacketType = -1
