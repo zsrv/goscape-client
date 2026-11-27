@@ -23,6 +23,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | `FuzzPix3D` | `Pix3D.gouraudTriangle` / `flatTriangle` / `textureTriangle` and the three span rasterisers, on a 96x64 frame | `pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt` |
 | `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `createLabelReferences` / `applyTransform` / `applyTransforms`, `calculateNormals` / `applyLighting`, the bounds, `draw` / `drawSimple` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
 | `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness` | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
+| `FuzzGround` | `World3D.drawTileUnderlay` / `drawTileOverlay`, called directly the way `drawTile` calls them, on a 512x334 frame with the click test on | `pkg/jagex2/dash3d/world3d/testdata/javaref_ground.txt`, `javaref_ground_extreme.txt` |
 
 ### `FuzzPix3D`
 
@@ -78,3 +79,21 @@ copyY, src)`), `copy4` is shareColour shareAlpha sharePoints (`new Model(src,
 shareColour, sharePoints, shareAlpha)`), `maskanimate` is
 `applyTransforms(f1, f2, mask)`, `set` is `Model.empty.set(shareAlpha, src)`,
 and `aabb=` prints the `picking` flag.
+
+### `FuzzGround`
+
+One line per call, `u` for an underlay (`QuickGround`) and `o` for an overlay
+(`Ground`): the eye position, pitch and yaw (table indexes), `World3D.lowMem`,
+the mouse position, the tile, then the tile's own data — for an underlay the
+four corner heights, the four corner colours, the texture id and the flat
+flag; for an overlay the flat flag, the vertices and the triangles (vertex
+indexes, colours, texture id or `~` when the Ground has no texture array).
+After `=>`: the frame hash, the clicked tile and the exception class. The
+overlay's `Ground` is allocated without its constructor and its arrays filled
+in, so the Go replay needs no knowledge of the constructor's argument order.
+
+`FuzzGround <cases> <out> [seed] [extreme]`: `extreme` puts the eye 1400-65535
+units from the tile (a cutscene camera's height is an unsigned short), where
+the `int` products of the rotation wrap. This revision has no whole-scene
+`FuzzWorld` harness yet; `FuzzGround` covers the two routines that harness
+found to differ on rev-225 (`6aaf331`).

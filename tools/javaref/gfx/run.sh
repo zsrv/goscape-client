@@ -34,3 +34,9 @@ awk 'NR == FNR { pick[$1] = 1; next } ($1 in pick)' "$here/model_extreme_cases.t
 
 # World3D.pointInsideTriangle / mulLightness: 60 lines per triangle-size tier.
 run FuzzWorldMath 60 "$root/pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt"
+
+# World3D.drawTileUnderlay / drawTileOverlay called directly: 300 calls with
+# the eye in the normal range and 300 with it up to 65535 units away, where the
+# int rotation products wrap.
+run FuzzGround 300 "$root/pkg/jagex2/dash3d/world3d/testdata/javaref_ground.txt"
+run FuzzGround 300 "$root/pkg/jagex2/dash3d/world3d/testdata/javaref_ground_extreme.txt" 204 extreme
