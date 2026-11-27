@@ -18,6 +18,7 @@ import (
 //	p8 V HEX N   p8 of the long V, as written, and g8 of it
 //	smart HEX .. gsmarts, pos after, gsmart, pos after (both from pos 0)
 //	bits ...     gBit over a fixed buffer with the widths listed in the driver, then the pos after bytes()
+//	             (bits3/bits4: gBit(32) runs over values with the top bit set)
 //	pjstr U HEX  pjstr of the string whose UTF-8 bytes are U
 //	gjstrraw ..  three gjstrraw calls: bytes and pos after each
 //	psize A B    p1 p1 pdata(off 2, len 5) psize1, then gdata(3) into offset 4 of an 8-byte array
@@ -77,6 +78,8 @@ smart c000 16384 2 0 2
 smart ffff 32767 2 16383 2
 bits 1 1 1 14 12 241 863 14340 0 0 1528 18641 46020 14018295 1140552426 1641631944 2 41 28 6 end=27
 bits2 0 2 6 11 31 32 8 23 450 0 2 1 10 5 25 113 53 243 0 3 end=15
+bits3 -559038737 -2147483648 -1 2147483647 1 -559038737 0 end=22
+bits4 27 -709370384 31 -17 -32 end=17
 pjstr  0a
 pjstr 68656c6c6f 68656c6c6f0a
 pjstr 612062 6120620a
@@ -157,6 +160,24 @@ func goPacketVectors() string {
 	sb.WriteString("bits2")
 	for i := range 20 {
 		fmt.Fprintf(&sb, " %d", q.GBit(1+i%9))
+	}
+	q.AccessBytes()
+	fmt.Fprintf(&sb, " end=%d\n", q.Pos)
+	// 32-bit reads whose top bit is set, byte-aligned and not.
+	q = NewPacket(unhex("deadbeef80000000ffffffff7fffffff01deadbeef00"))
+	q.AccessBits()
+	sb.WriteString("bits3")
+	for range 4 {
+		fmt.Fprintf(&sb, " %d", q.GBit(32))
+	}
+	fmt.Fprintf(&sb, " %d %d %d", q.GBit(8), q.GBit(32), q.GBit(3))
+	q.AccessBytes()
+	fmt.Fprintf(&sb, " end=%d\n", q.Pos)
+	q.Pos = 0
+	q.AccessBits()
+	fmt.Fprintf(&sb, "bits4 %d", q.GBit(5))
+	for range 4 {
+		fmt.Fprintf(&sb, " %d", q.GBit(32))
 	}
 	q.AccessBytes()
 	fmt.Fprintf(&sb, " end=%d\n", q.Pos)
