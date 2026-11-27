@@ -120,5 +120,7 @@ func GetUID(arg0 string) int {
 		return 0
 	}
 	var6 := binary.BigEndian.Uint32(var5)
-	return int(var6 + 1)
+	// Java: `int var6 = var5.readInt(); return var6 + 1;` (signlink.java:215-217
+	// @cc3781d) — a signed int; int32() gives the wrapped sum its sign.
+	return int(int32(var6 + 1))
 }

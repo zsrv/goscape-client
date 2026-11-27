@@ -137,3 +137,26 @@ func TestOpenSocket(t *testing.T) {
 		}
 	})
 }
+
+// TestGetUIDIsSigned: getuid returns readInt() + 1 as a Java int
+// (signlink.java:215-217 @cc3781d; READ). Only a uid.dat this client did not
+// write holds a value this large — it writes one below 10^8.
+func TestGetUIDIsSigned(t *testing.T) {
+	for _, tc := range []struct {
+		file []byte
+		want int
+	}{
+		{[]byte{0, 0, 0, 41}, 42},
+		{[]byte{0x7F, 0xFF, 0xFF, 0xFF}, -2147483648},
+		{[]byte{0x80, 0, 0, 0}, -2147483647},
+		{[]byte{0xFF, 0xFF, 0xFF, 0xFF}, 0},
+	} {
+		dir := t.TempDir()
+		if err := os.WriteFile(filepath.Join(dir, "uid.dat"), tc.file, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if got := GetUID(dir); got != tc.want {
+			t.Errorf("GetUID with uid.dat % x = %d, Java %d", tc.file, got, tc.want)
+		}
+	}
+}
