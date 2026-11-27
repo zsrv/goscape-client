@@ -193,7 +193,7 @@ public class FuzzModel {
 		int pitch = z.r(128, 383), cam = z.r(0, 2047);
 		int ext = mag * 6 + 50;
 		int x, y, zz;
-		if (z.r(0, 4) == 0) {
+		if (z.r(0, extreme ? 1 : 4) == 0) {
 			x = z.r(-ext * 4, ext * 4); y = z.r(-ext * 2, ext * 2); zz = z.r(-ext * 4, ext * 4);
 		} else {
 			int vz = z.r(60, 60 + ext * 3), vx = z.r(-vz / 6, vz / 6), vy = z.r(-vz / 6, vz / 6);
@@ -224,7 +224,7 @@ public class FuzzModel {
 		int a0 = z.r(0, 2) == 0 ? 0 : z.r(0, 2047), a1 = z.r(0, 2) == 0 ? 0 : z.r(0, 2047), a2 = z.r(0, 2) == 0 ? 0 : z.r(0, 2047);
 		int ext = mag * 6 + 50;
 		int a3, x, y, zz;
-		if (z.r(0, 4) == 0) {
+		if (z.r(0, extreme ? 1 : 4) == 0) {
 			a3 = z.r(0, 2047); x = z.r(-ext, ext); y = z.r(-ext * 3, ext * 3); zz = z.r(-ext * 3, ext * 3);
 		} else {
 			a3 = z.r(0, 400); x = z.r(-ext / 4, ext / 4);
@@ -260,6 +260,9 @@ public class FuzzModel {
 			int tier = cs & 3, mag = mags[tier];
 			dead = false;
 			for (int i = 0; i < 8; i++) { reg[i] = null; bnd[i] = false; }
+			// Extreme runs are sampled case by case, so each case starts from
+			// the same static state.
+			if (extreme) emit("reset", () -> { Model.empty.picking = false; Model.baseX = 0; Model.baseY = 0; Model.baseZ = 0; return "ok"; });
 			boolean ld = z.b();
 			emit("lowdetail " + ld, () -> { Pix3D.jagged = ld; return "ok"; });
 			try {

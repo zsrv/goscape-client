@@ -984,6 +984,17 @@ func (m *Model) AddVertex(arg0 *Model, arg1 int) int {
 	return var3
 }
 
+// sqrt32 is Java's `(int) (Math.sqrt((double) v) + bias)` for an int v: v
+// wraps to 32 bits first, and a v that wrapped negative makes the square root
+// NaN, which the (int) cast turns into 0.
+func sqrt32(v int, bias float64) int {
+	w := int32(v)
+	if w < 0 {
+		return 0
+	}
+	return int(math.Sqrt(float64(w)) + bias)
+}
+
 func (m *Model) CalculateBoundsCylinder() {
 	m.MinY = 0
 	m.Radius = 0
@@ -994,12 +1005,14 @@ func (m *Model) CalculateBoundsCylinder() {
 		var5 := m.VertexZ[i]
 		m.MinY = max(-var4, m.MinY)
 		m.MaxY = max(var4, m.MaxY)
-		var6 := var3*var3 + var5*var5
+		// Java: Model.java:1010, 1016-1018 @01f1608 — the squared distances are
+		// 32-bit and wrap for a model tens of thousands of units across.
+		var6 := int(int32(var3*var3 + var5*var5))
 		m.Radius = max(var6, m.Radius)
 	}
-	m.Radius = int(math.Sqrt(float64(m.Radius)) + 0.99)
-	m.MinDepth = int(math.Sqrt(float64(m.Radius*m.Radius+m.MinY*m.MinY)) + 0.99)
-	m.MaxDepth = m.MinDepth + int(math.Sqrt(float64(m.Radius*m.Radius+m.MaxY*m.MaxY))+0.99)
+	m.Radius = sqrt32(m.Radius, 0.99)
+	m.MinDepth = sqrt32(m.Radius*m.Radius+m.MinY*m.MinY, 0.99)
+	m.MaxDepth = m.MinDepth + sqrt32(m.Radius*m.Radius+m.MaxY*m.MaxY, 0.99)
 }
 
 func (m *Model) CalculateBoundsY() {
@@ -1010,8 +1023,9 @@ func (m *Model) CalculateBoundsY() {
 		m.MinY = max(-var3, m.MinY)
 		m.MaxY = max(var3, m.MaxY)
 	}
-	m.MinDepth = int(math.Sqrt(float64(m.Radius*m.Radius+m.MinY*m.MinY)) + 0.99)
-	m.MaxDepth = m.MinDepth + int(math.Sqrt(float64(m.Radius*m.Radius+m.MaxY*m.MaxY))+0.99)
+	// Java: Model.java:1038-1039 @01f1608 (32-bit, see CalculateBoundsCylinder).
+	m.MinDepth = sqrt32(m.Radius*m.Radius+m.MinY*m.MinY, 0.99)
+	m.MaxDepth = m.MinDepth + sqrt32(m.Radius*m.Radius+m.MaxY*m.MaxY, 0.99)
 }
 
 func (m *Model) CalculateBoundsAABB() {
@@ -1032,12 +1046,14 @@ func (m *Model) CalculateBoundsAABB() {
 		m.MaxZ = max(var5, m.MaxZ)
 		m.MinY = max(-var4, m.MinY)
 		m.MaxY = max(var4, m.MaxY)
-		var6 := var3*var3 + var5*var5
+		// Java: Model.java:1081, 1087-1089 @01f1608 (32-bit, see
+		// CalculateBoundsCylinder).
+		var6 := int(int32(var3*var3 + var5*var5))
 		m.Radius = max(var6, m.Radius)
 	}
-	m.Radius = int(math.Sqrt(float64(m.Radius)))
-	m.MinDepth = int(math.Sqrt(float64(m.Radius*m.Radius + m.MinY*m.MinY)))
-	m.MaxDepth = m.MinDepth + int(math.Sqrt(float64(m.Radius*m.Radius+m.MaxY*m.MaxY)))
+	m.Radius = sqrt32(m.Radius, 0)
+	m.MinDepth = sqrt32(m.Radius*m.Radius+m.MinY*m.MinY, 0)
+	m.MaxDepth = m.MinDepth + sqrt32(m.Radius*m.Radius+m.MaxY*m.MaxY, 0)
 }
 
 func (m *Model) CreateLabelReferences() {
@@ -1180,9 +1196,10 @@ func (m *Model) ApplyTransform2(arg0 int, arg1 []int, arg2 int, arg3 int, arg4 i
 			}
 		}
 		if var7 > 0 {
-			BaseX = BaseX/var7 + arg2
-			BaseY = BaseY/var7 + arg3
-			BaseZ = BaseZ/var7 + arg4
+			// Java: Model.java:1244-1246 @01f1608 — the sums are 32-bit.
+			BaseX = int(int32(BaseX))/var7 + arg2
+			BaseY = int(int32(BaseY))/var7 + arg3
+			BaseZ = int(int32(BaseZ))/var7 + arg4
 		} else {
 			BaseX = arg2
 			BaseY = arg3
@@ -1259,9 +1276,11 @@ func (m *Model) ApplyTransform2(arg0 int, arg1 []int, arg2 int, arg3 int, arg4 i
 					m.VertexX[var11] -= BaseX
 					m.VertexY[var11] -= BaseY
 					m.VertexZ[var11] -= BaseZ
-					m.VertexX[var11] = m.VertexX[var11] * arg2 / 128
-					m.VertexY[var11] = m.VertexY[var11] * arg3 / 128
-					m.VertexZ[var11] = m.VertexZ[var11] * arg4 / 128
+					// Java: Model.java:1315-1317 @01f1608 — 32-bit product
+					// wraps before the / 128.
+					m.VertexX[var11] = int(int32(m.VertexX[var11]*arg2)) / 128
+					m.VertexY[var11] = int(int32(m.VertexY[var11]*arg3)) / 128
+					m.VertexZ[var11] = int(int32(m.VertexZ[var11]*arg4)) / 128
 					m.VertexX[var11] += BaseX
 					m.VertexY[var11] += BaseY
 					m.VertexZ[var11] += BaseZ
@@ -1333,15 +1352,18 @@ func (m *Model) RotateY180() {
 
 func (m *Model) Scale(arg0, arg2, arg3 int) {
 	for i := range m.VertexCount {
-		m.VertexX[i] = m.VertexX[i] * arg3 / 128
-		m.VertexY[i] = m.VertexY[i] * arg2 / 128
-		m.VertexZ[i] = m.VertexZ[i] * arg0 / 128
+		// Java: Model.java:1399-1401 @01f1608 — 32-bit product wraps before
+		// the / 128.
+		m.VertexX[i] = int(int32(m.VertexX[i]*arg3)) / 128
+		m.VertexY[i] = int(int32(m.VertexY[i]*arg2)) / 128
+		m.VertexZ[i] = int(int32(m.VertexZ[i]*arg0)) / 128
 	}
 }
 
 func (m *Model) CalculateNormals(arg0, arg1, arg2, arg3, arg4 int, arg5 bool) {
-	var7 := int(math.Sqrt(float64(arg2*arg2 + arg3*arg3 + arg4*arg4)))
-	var8 := (arg1 * var7) >> 8
+	// Java: Model.java:1407-1408 @01f1608 (32-bit).
+	var7 := sqrt32(arg2*arg2+arg3*arg3+arg4*arg4, 0)
+	var8 := int(int32(arg1*var7)) >> 8
 	if m.FaceColourA == nil {
 		m.FaceColourA = make([]int, m.FaceCount)
 		m.FaceColourB = make([]int, m.FaceCount)
@@ -1360,9 +1382,11 @@ func (m *Model) CalculateNormals(arg0, arg1, arg2, arg3, arg4 int, arg5 bool) {
 		var16 := m.VertexX[var12] - m.VertexX[var10]
 		var17 := m.VertexY[var12] - m.VertexY[var10]
 		var18 := m.VertexZ[var12] - m.VertexZ[var10]
-		var19 := var14*var18 - var17*var15
-		var20 := var15*var16 - var18*var13
-		var21 := var13*var17 - var16*var14
+		// Java: Model.java:1437-1445 @01f1608 — the cross product is 32-bit
+		// and wraps for edges tens of thousands of units long.
+		var19 := int(int32(var14*var18 - var17*var15))
+		var20 := int(int32(var15*var16 - var18*var13))
+		var21 := int(int32(var13*var17 - var16*var14))
 		for var19 > 8192 || var20 > 8192 || var21 > 8192 || var19 < -8192 || var20 < -8192 || var21 < -8192 {
 			var19 >>= 0x1
 			var20 >>= 0x1
@@ -1482,35 +1506,39 @@ func (m *Model) DrawSimple(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 	var15 := Cos[arg2]
 	var16 := Sin[arg3]
 	var17 := Cos[arg3]
-	var18 := (arg5*var16 + arg6*var17) >> 16
+	// Java: Model.java:1586-1613 @01f1608 — every product below is a 32-bit
+	// int that wraps before its >> 16 / << 9. objRender has no near-plane
+	// guard, so a vertex at depth ~0 projects tens of thousands of pixels
+	// away and the wrap is reached with ordinary models.
+	var18 := int(int32(arg5*var16+arg6*var17)) >> 16
 	for i := range m.VertexCount {
 		var20 := m.VertexX[i]
 		var21 := m.VertexY[i]
 		var22 := m.VertexZ[i]
 		var23 := 0
 		if arg2 != 0 {
-			var23 = (var21*var14 + var20*var15) >> 16
-			var21 = (var21*var15 - var20*var14) >> 16
+			var23 = int(int32(var21*var14+var20*var15)) >> 16
+			var21 = int(int32(var21*var15-var20*var14)) >> 16
 			var20 = var23
 		}
 		if arg0 != 0 {
-			var23 = (var21*var11 - var22*var10) >> 16
-			var22 = (var21*var10 + var22*var11) >> 16
+			var23 = int(int32(var21*var11-var22*var10)) >> 16
+			var22 = int(int32(var21*var10+var22*var11)) >> 16
 			var21 = var23
 		}
 		if arg1 != 0 {
-			var23 = (var22*var12 + var20*var13) >> 16
-			var22 = (var22*var13 - var20*var12) >> 16
+			var23 = int(int32(var22*var12+var20*var13)) >> 16
+			var22 = int(int32(var22*var13-var20*var12)) >> 16
 			var20 = var23
 		}
 		var20 += arg4
 		var21 += arg5
 		var22 += arg6
-		var23 = (var21*var17 - var22*var16) >> 16
-		var22 = (var21*var16 + var22*var17) >> 16
+		var23 = int(int32(var21*var17-var22*var16)) >> 16
+		var22 = int(int32(var21*var16+var22*var17)) >> 16
 		VertexScreenZ[i] = var22 - var18
-		VertexScreenX[i] = var8 + (var20<<9)/var22
-		VertexScreenY[i] = var9 + (var23<<9)/var22
+		VertexScreenX[i] = int(int32(var8) + int32(var20<<9)/int32(var22))
+		VertexScreenY[i] = int(int32(var9) + int32(var23<<9)/int32(var22))
 		if m.TexturedFaceCount > 0 {
 			VertexViewSpaceX[i] = var20
 			VertexViewSpaceY[i] = var23
@@ -1528,34 +1556,36 @@ func (m *Model) DrawSimple(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 
 func (m *Model) Draw1(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
 	m.syncTempPickable()
-	var10 := (arg7*arg4 - arg5*arg3) >> 16
-	var11 := (arg6*arg1 + var10*arg2) >> 16
-	var12 := (m.Radius * arg2) >> 16
+	// Java: Model.java:1628-1725 @01f1608 — every product below is a 32-bit
+	// int that wraps before its >> 16 / << 9.
+	var10 := int(int32(arg7*arg4-arg5*arg3)) >> 16
+	var11 := int(int32(arg6*arg1+var10*arg2)) >> 16
+	var12 := int(int32(m.Radius*arg2)) >> 16
 	var13 := var11 + var12
 	if var13 <= 50 || var11 >= 3500 {
 		return
 	}
-	var14 := (arg7*arg3 + arg5*arg4) >> 16
-	var15 := (var14 - m.Radius) << 9
+	var14 := int(int32(arg7*arg3+arg5*arg4)) >> 16
+	var15 := int(int32((var14 - m.Radius) << 9))
 	if var15/var13 >= pix2d.CenterW2D {
 		return
 	}
-	var16 := (var14 + m.Radius) << 9
+	var16 := int(int32((var14 + m.Radius) << 9))
 	if var16/var13 <= -pix2d.CenterW2D {
 		return
 	}
-	var17 := (arg6*arg2 - var10*arg1) >> 16
-	var18 := (m.Radius * arg1) >> 16
-	var19 := (var17 + var18) << 9
+	var17 := int(int32(arg6*arg2-var10*arg1)) >> 16
+	var18 := int(int32(m.Radius*arg1)) >> 16
+	var19 := int(int32((var17 + var18) << 9))
 	if var19/var13 <= -pix2d.CenterH2D {
 		return
 	}
-	var20 := var18 + ((m.MinY * arg2) >> 16)
-	var21 := (var17 - var20) << 9
+	var20 := var18 + (int(int32(m.MinY*arg2)) >> 16)
+	var21 := int(int32((var17 - var20) << 9))
 	if var21/var13 >= pix2d.CenterH2D {
 		return
 	}
-	var22 := var12 + ((m.MinY * arg1) >> 16)
+	var22 := var12 + (int(int32(m.MinY*arg1)) >> 16)
 	var23 := false //nolint:staticcheck // QF1007: separate declaration + conditional assignment mirrors the Java source
 	if var11-var22 <= 50 {
 		var23 = true
@@ -1605,22 +1635,22 @@ func (m *Model) Draw1(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) 
 		var32 := m.VertexZ[i]
 		var33 := 0
 		if arg0 != 0 {
-			var33 = (var32*var27 + var30*var28) >> 16
-			var32 = (var32*var28 - var30*var27) >> 16
+			var33 = int(int32(var32*var27+var30*var28)) >> 16
+			var32 = int(int32(var32*var28-var30*var27)) >> 16
 			var30 = var33
 		}
 		var30 += arg5
 		var31 += arg6
 		var32 += arg7
-		var33 = (var32*arg3 + var30*arg4) >> 16
-		var32 = (var32*arg4 - var30*arg3) >> 16
+		var33 = int(int32(var32*arg3+var30*arg4)) >> 16
+		var32 = int(int32(var32*arg4-var30*arg3)) >> 16
 		var30 = var33
-		var33 = (var31*arg2 - var32*arg1) >> 16
-		var32 = (var31*arg1 + var32*arg2) >> 16
+		var33 = int(int32(var31*arg2-var32*arg1)) >> 16
+		var32 = int(int32(var31*arg1+var32*arg2)) >> 16
 		VertexScreenZ[i] = var32 - var11
 		if var32 >= 50 {
-			VertexScreenX[i] = var25 + (var30<<9)/var32
-			VertexScreenY[i] = var26 + (var33<<9)/var32
+			VertexScreenX[i] = int(int32(var25) + int32(var30<<9)/int32(var32))
+			VertexScreenY[i] = int(int32(var26) + int32(var33<<9)/int32(var32))
 		} else {
 			VertexScreenX[i] = -5000
 			var23 = true
@@ -1665,7 +1695,9 @@ func (m *Model) Draw2(arg0 bool, arg1 bool, arg2 int) {
 					PickedCount++
 					arg1 = false
 				}
-				if (var9-var10)*(VertexScreenY[var8]-VertexScreenY[var7])-(VertexScreenY[var6]-VertexScreenY[var7])*(var11x-var10) > 0 {
+				// Java: Model.java:1760 @01f1608 — the winding test is 32-bit;
+				// it wraps once the projected face spans ~46000 px.
+				if int32((var9-var10)*(VertexScreenY[var8]-VertexScreenY[var7])-(VertexScreenY[var6]-VertexScreenY[var7])*(var11x-var10)) > 0 {
 					FaceNearClipped[i] = false
 					if var9 >= 0 && var10 >= 0 && var11x >= 0 && var9 <= pix2d.SafeWidth && var10 <= pix2d.SafeWidth && var11x <= pix2d.SafeWidth {
 						FaceClippedX[i] = false
@@ -1855,6 +1887,8 @@ func (m *Model) DrawNearClippedFace(arg0 int) {
 	var2 := pix3d.CenterW3D
 	var3 := pix3d.CenterH3D
 	var4 := 0
+	// Java: Model.java:1959-2013 @01f1608 — the interpolation products and
+	// the << 9 are 32-bit ints.
 	var5 := m.FaceVertexA[arg0]
 	var6 := m.FaceVertexB[arg0]
 	var7 := m.FaceVertexC[arg0]
@@ -1876,16 +1910,16 @@ func (m *Model) DrawNearClippedFace(arg0 int) {
 		var13 = m.FaceColourA[arg0]
 		if var10 >= 50 {
 			var14 = (50 - var8) * Reciprocal16[var10-var8]
-			ClippedX[var4] = var2 + ((var11+(((VertexViewSpaceX[var7]-var11)*var14)>>16))<<9)/50
-			ClippedY[var4] = var3 + ((var12+(((VertexViewSpaceY[var7]-var12)*var14)>>16))<<9)/50
-			ClippedColour[var4] = var13 + (((m.FaceColourC[arg0] - var13) * var14) >> 16)
+			ClippedX[var4] = var2 + int(int32((var11+(int(int32((VertexViewSpaceX[var7]-var11)*var14))>>16))<<9))/50
+			ClippedY[var4] = var3 + int(int32((var12+(int(int32((VertexViewSpaceY[var7]-var12)*var14))>>16))<<9))/50
+			ClippedColour[var4] = var13 + (int(int32((m.FaceColourC[arg0]-var13)*var14)) >> 16)
 			var4++
 		}
 		if var9 >= 50 {
 			var14 = (50 - var8) * Reciprocal16[var9-var8]
-			ClippedX[var4] = var2 + ((var11+(((VertexViewSpaceX[var6]-var11)*var14)>>16))<<9)/50
-			ClippedY[var4] = var3 + ((var12+(((VertexViewSpaceY[var6]-var12)*var14)>>16))<<9)/50
-			ClippedColour[var4] = var13 + (((m.FaceColourB[arg0] - var13) * var14) >> 16)
+			ClippedX[var4] = var2 + int(int32((var11+(int(int32((VertexViewSpaceX[var6]-var11)*var14))>>16))<<9))/50
+			ClippedY[var4] = var3 + int(int32((var12+(int(int32((VertexViewSpaceY[var6]-var12)*var14))>>16))<<9))/50
+			ClippedColour[var4] = var13 + (int(int32((m.FaceColourB[arg0]-var13)*var14)) >> 16)
 			var4++
 		}
 	}
@@ -1900,16 +1934,16 @@ func (m *Model) DrawNearClippedFace(arg0 int) {
 		var13 = m.FaceColourB[arg0]
 		if var8 >= 50 {
 			var14 = (50 - var9) * Reciprocal16[var8-var9]
-			ClippedX[var4] = var2 + ((var11+(((VertexViewSpaceX[var5]-var11)*var14)>>16))<<9)/50
-			ClippedY[var4] = var3 + ((var12+(((VertexViewSpaceY[var5]-var12)*var14)>>16))<<9)/50
-			ClippedColour[var4] = var13 + (((m.FaceColourA[arg0] - var13) * var14) >> 16)
+			ClippedX[var4] = var2 + int(int32((var11+(int(int32((VertexViewSpaceX[var5]-var11)*var14))>>16))<<9))/50
+			ClippedY[var4] = var3 + int(int32((var12+(int(int32((VertexViewSpaceY[var5]-var12)*var14))>>16))<<9))/50
+			ClippedColour[var4] = var13 + (int(int32((m.FaceColourA[arg0]-var13)*var14)) >> 16)
 			var4++
 		}
 		if var10 >= 50 {
 			var14 = (50 - var9) * Reciprocal16[var10-var9]
-			ClippedX[var4] = var2 + ((var11+(((VertexViewSpaceX[var7]-var11)*var14)>>16))<<9)/50
-			ClippedY[var4] = var3 + ((var12+(((VertexViewSpaceY[var7]-var12)*var14)>>16))<<9)/50
-			ClippedColour[var4] = var13 + (((m.FaceColourC[arg0] - var13) * var14) >> 16)
+			ClippedX[var4] = var2 + int(int32((var11+(int(int32((VertexViewSpaceX[var7]-var11)*var14))>>16))<<9))/50
+			ClippedY[var4] = var3 + int(int32((var12+(int(int32((VertexViewSpaceY[var7]-var12)*var14))>>16))<<9))/50
+			ClippedColour[var4] = var13 + (int(int32((m.FaceColourC[arg0]-var13)*var14)) >> 16)
 			var4++
 		}
 	}
@@ -1924,16 +1958,16 @@ func (m *Model) DrawNearClippedFace(arg0 int) {
 		var13 = m.FaceColourC[arg0]
 		if var9 >= 50 {
 			var14 = (50 - var10) * Reciprocal16[var9-var10]
-			ClippedX[var4] = var2 + ((var11+(((VertexViewSpaceX[var6]-var11)*var14)>>16))<<9)/50
-			ClippedY[var4] = var3 + ((var12+(((VertexViewSpaceY[var6]-var12)*var14)>>16))<<9)/50
-			ClippedColour[var4] = var13 + (((m.FaceColourB[arg0] - var13) * var14) >> 16)
+			ClippedX[var4] = var2 + int(int32((var11+(int(int32((VertexViewSpaceX[var6]-var11)*var14))>>16))<<9))/50
+			ClippedY[var4] = var3 + int(int32((var12+(int(int32((VertexViewSpaceY[var6]-var12)*var14))>>16))<<9))/50
+			ClippedColour[var4] = var13 + (int(int32((m.FaceColourB[arg0]-var13)*var14)) >> 16)
 			var4++
 		}
 		if var8 >= 50 {
 			var14 = (50 - var10) * Reciprocal16[var8-var10]
-			ClippedX[var4] = var2 + ((var11+(((VertexViewSpaceX[var5]-var11)*var14)>>16))<<9)/50
-			ClippedY[var4] = var3 + ((var12+(((VertexViewSpaceY[var5]-var12)*var14)>>16))<<9)/50
-			ClippedColour[var4] = var13 + (((m.FaceColourA[arg0] - var13) * var14) >> 16)
+			ClippedX[var4] = var2 + int(int32((var11+(int(int32((VertexViewSpaceX[var5]-var11)*var14))>>16))<<9))/50
+			ClippedY[var4] = var3 + int(int32((var12+(int(int32((VertexViewSpaceY[var5]-var12)*var14))>>16))<<9))/50
+			ClippedColour[var4] = var13 + (int(int32((m.FaceColourA[arg0]-var13)*var14)) >> 16)
 			var4++
 		}
 	}
@@ -1943,7 +1977,8 @@ func (m *Model) DrawNearClippedFace(arg0 int) {
 	var14 = ClippedY[0]
 	var15 := ClippedY[1]
 	var16 := ClippedY[2]
-	if (var11-var12)*(var16-var15)-(var14-var15)*(var13-var12) <= 0 {
+	// Java: Model.java:2021 @01f1608 — 32-bit winding test.
+	if int32((var11-var12)*(var16-var15)-(var14-var15)*(var13-var12)) <= 0 {
 		return
 	}
 	pix3d.HClip = false

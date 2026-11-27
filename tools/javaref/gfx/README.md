@@ -21,7 +21,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | harness | reference code exercised | fixture |
 |---|---|---|
 | `FuzzPix3D` | `Pix3D.gouraudTriangle` / `flatTriangle` / `textureTriangle` and the three span rasterisers, on a 96x64 frame | `pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt` |
-| `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `createLabelReferences` / `applyTransform` / `applyTransforms`, `calculateNormals` / `applyLighting`, the bounds, `draw` / `drawSimple` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt` |
+| `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `createLabelReferences` / `applyTransform` / `applyTransforms`, `calculateNormals` / `applyLighting`, the bounds, `draw` / `drawSimple` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
 
 ### `FuzzPix3D`
 
@@ -62,8 +62,12 @@ coordinates within a few hundred units; `extreme` adds models thousands of
 units across and transform arguments up to ±20000, where Java's 32-bit
 arithmetic overflows.
 
-All cases of a run share Java's static `Model.empty` (the temp model), so a
-script must be replayed from its first line.
+All cases of a `sane` run share Java's static `Model.empty` (the temp model),
+so that script must be replayed from its first line. An `extreme` run starts
+every case with a `reset` operation (temp-model flag and the static animation
+origin back to their initial values), which makes its cases independent:
+`javaref_model_extreme.txt` is the 48 cases named in `model_extreme_cases.txt`
+out of a 12000-case run.
 
 The script keeps the argument order of the rev-274 harness it was taken from,
 so that the fixtures of the two revisions can be compared line by line:
