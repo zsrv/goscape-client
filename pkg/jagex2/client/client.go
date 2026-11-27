@@ -1537,6 +1537,25 @@ func (c *Client) GetTopLevelCutscene() int {
 	return c.CurrentLevel
 }
 
+// camShakeOffset is one axis's camera-shake displacement for this frame; r is
+// the Math.random() draw. Java (Client.java:5867 @176a85f):
+//
+//	(int) (Math.random() * (double) (cameraModifierJitter[i] * 2 + 1)
+//	     - (double) cameraModifierJitter[i]
+//	     + Math.sin((double) cameraModifierCycle[i] * ((double) cameraModifierWobbleSpeed[i] / 100.0D)) * (double) cameraModifierWobbleScale[i])
+//
+// i.e. (random*A - axis) + sin*ran, each product rounded to a double before
+// the subtraction and the addition. (Rev-274's Java has the other order,
+// (random*A + sin*ran) - axis; floating-point addition is not associative
+// and the result is truncated to an int, so each revision keeps its own.)
+// Each product is wrapped in an explicit float64 conversion: without it the
+// Go compiler may fuse a product into the following addition or subtraction
+// (FMA on arm64, GOAMD64=v3, ...), which skips the product's rounding (Go
+// spec, "Floating-point operators").
+func camShakeOffset(r float64, axis, cycle, amp, ran int) int {
+	return int(float64(r*float64(axis*2+1)) - float64(axis) + float64(math.Sin(float64(cycle)*(float64(amp)/100.0))*float64(ran)))
+}
+
 func (c *Client) DrawScene() {
 	c.SceneCycle++
 	// Java: 244 drawScene splits NPC submission into an always-on-top pass
@@ -1594,7 +1613,7 @@ func (c *Client) DrawScene() {
 	var9 := 0
 	for i := range 5 {
 		if c.CameraModifierEnabled[i] {
-			var9 = int(rand.Float64()*float64(c.CameraModifierJitter[i]*2+1) - float64(c.CameraModifierJitter[i]) + math.Sin(float64(c.CameraModifierCycle[i])*(float64(c.CameraModifierWobbleSpeed[i])/100.0))*float64(c.CameraModifierWobbleScale[i]))
+			var9 = camShakeOffset(rand.Float64(), c.CameraModifierJitter[i], c.CameraModifierCycle[i], c.CameraModifierWobbleSpeed[i], c.CameraModifierWobbleScale[i])
 			if i == 0 {
 				c.CameraX += var9
 			}
