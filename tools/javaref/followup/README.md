@@ -29,6 +29,7 @@ that touch `java.awt` run headless (`-Djava.awt.headless=true`).
 | `StructRun <ops>` | `LinkList`, `DoublyLinkList`, `HashTable`, `LruCache` | `datastruct.TestStructJavaRef`, `hashtable.TestHashTableJavaRef`, `datastruct/testdata/javaref_struct.txt` |
 | `EntityRun <rounds>` | `ClientEntity.move` / `step` / `hit` / `clearRoute`, `ClientPlayer.read`, `MapSpotAnim` | `playerentity.TestEntityJavaRef`, `playerentity/testdata/javaref_entity.txt` (`EntityRun 25`) |
 | `BlendWrap` | the alpha blends of `Pix32.transPlot` and `PixFont.plotLetterTransInner` on one pixel | `pix32.TestDrawAlphaWrapsLikeJavaInt`, `pixfont.TestDrawMaskAlphaWrapsLikeJavaInt` |
+| `LightWrap` | `Model.applyLighting` and `Model.mulColourLightness` with normals and scalars that wrap an `int` | `model.TestLightingWrapsLikeJavaInt` |
 | `MinYDefault` | `ModelSource.minY` of a `Model` fresh out of each constructor and after `set` | `model.TestMinYBeforeBounds` |
 | `CrownStrip` | the statements that strip `@cr1@` / `@cr2@` from a chat sender, in their two forms (`Client.java:6635-6642`; `11842-11848`, drawChat's `else if`), lifted | `client.TestCrownTagStrip` |
 | `ProgressBar <width> <height> <percent>...` | the rectangles of `GameShell.drawProgress` (`GameShell.java:638-646`), lifted onto an off-screen `java.awt.Graphics` | `client.TestDrawProgressGameShell_BarGeometry` |
