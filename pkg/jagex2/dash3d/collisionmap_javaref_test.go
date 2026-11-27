@@ -1,0 +1,118 @@
+package dash3d
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+// refCollisionRun performs one line of a tools/javaref/gfx/FuzzCollision.java
+// script on m (the arguments are in the rev-274 Java methods' order) and returns what
+// the harness prints for it.
+func refCollisionRun(t *testing.T, m **CollisionMap, f []string) (res string) {
+	defer func() {
+		if r := recover(); r != nil {
+			res = "EXC:IDX"
+		}
+	}()
+	n := func(i int) int {
+		v, err := strconv.Atoi(f[i])
+		if err != nil {
+			t.Fatalf("bad script field %q in %v", f[i], f)
+		}
+		return v
+	}
+	b := func(i int) bool { return f[i] == "true" }
+	c := *m
+	switch f[0] {
+	case "new": // CollisionMap(sizeZ, sizeX)
+		*m = NewCollisionMap(n(2), n(1))
+		c = *m
+	case "reset":
+		c.Reset()
+	case "addwall": // addWall(angle, shape, blockrange, z, x)
+		c.AddWall(n(1), n(4), n(5), b(3), n(2))
+	case "delwall": // delWall(shape, blockrange, angle, z, x)
+		c.DelWall(b(2), n(3), n(5), n(4), n(1))
+	case "addloc": // addLoc(sizeX, x, sizeZ, z, angle, blockrange)
+		c.AddLoc(n(5), n(3), n(1), n(2), n(4), b(6))
+	case "delloc": // delLoc(sizeX, x, z, angle, blockrange, sizeZ)
+		c.DelLoc(n(3), n(2), n(4), n(1), b(5), n(6))
+	case "blockground": // blockGround(x, z)
+		c.SetBlocked(n(2), n(1))
+	case "unblockground":
+		c.RemoveBlocked(n(2), n(1))
+	case "addcmap":
+		c.AddCMap(n(1), n(2), n(3))
+	case "remcmap": // remCMap(z, flag, x)
+		c.RemCMap(n(1), n(3), n(2))
+	case "testwall": // testWall(srcX, angle, dstX, dstZ, shape, srcZ)
+		return strconv.FormatBool(c.TestWall(n(2), n(4), n(5), n(6), n(3), n(1)))
+	case "testwdecor": // testWDecor(dstX, dstZ, srcX, shape, angle, srcZ)
+		return strconv.FormatBool(c.TestWDecor(n(5), n(4), n(3), n(1), n(6), n(2)))
+	case "testloc": // testLoc(dstX, sizeX, mask, dstZ, srcZ, srcX, sizeZ)
+		return strconv.FormatBool(c.TestLoc(n(5), n(7), n(6), n(1), n(3), n(4), n(2)))
+	default:
+		t.Fatalf("unknown script operation %q", f[0])
+	}
+	h := int32(17)
+	for _, col := range c.Flags {
+		h = h*31 + int32(len(col))
+		for _, v := range col {
+			h = h*31 + int32(v)
+		}
+	}
+	return fmt.Sprintf("%d,%d,%d", c.SizeX, c.SizeZ, h)
+}
+
+func refCollisionReplay(t *testing.T, path string) (ops, bad int) {
+	f, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	var m *CollisionMap
+	cur, skip := "", false
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		line := sc.Text()
+		op, want, ok := strings.Cut(line, " => ")
+		if !ok {
+			t.Fatalf("bad script line %q", line)
+		}
+		fields := strings.Fields(op)
+		if fields[0] != cur {
+			cur, skip = fields[0], false
+		}
+		if skip {
+			continue
+		}
+		ops++
+		if got := refCollisionRun(t, &m, fields[1:]); got != want {
+			bad++
+			skip = true
+			if bad <= 10 {
+				t.Errorf("%s: Go %s, Java %s", op, got, want)
+			}
+		}
+	}
+	if err := sc.Err(); err != nil {
+		t.Fatal(err)
+	}
+	return ops, bad
+}
+
+// TestCollisionMapJavaRef replays testdata/javaref_collision.txt, recorded by
+// RUNNING the Java CollisionMap (@01f1608): 25 non-square maps with random
+// wall, loc and ground edits (every angle and shape, block-range on and off,
+// positions on and over the map edge) and testWall / testWDecor / testLoc
+// queries. After every edit the whole flag grid must hash the same.
+func TestCollisionMapJavaRef(t *testing.T) {
+	ops, bad := refCollisionReplay(t, "testdata/javaref_collision.txt")
+	if ops != 993 || bad != 0 {
+		t.Fatalf("replayed %d operations (want %d), %d differ", ops, 993, bad)
+	}
+}

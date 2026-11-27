@@ -29,6 +29,7 @@ given; their Go tests need it too (`ICONDUMP_TEST_CACHE`) and skip without it.
 | `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness` | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
 | `FuzzWorld` | `World3D` (every add / remove / query method, `buildModels` with its three normal merges, `setBridge`, `drawMinimapTile`, `updateActiveOccluders` and the occlusion tests, `draw` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt`, `javaref_world_extreme.txt` |
 | `FuzzGround` | `World3D.drawTileUnderlay` / `drawTileOverlay`, called directly the way `drawTile` calls them, on a 512x334 frame with the click test on | `pkg/jagex2/dash3d/world3d/testdata/javaref_ground.txt`, `javaref_ground_extreme.txt` |
+| `FuzzCollision` | `CollisionMap` (walls, locs, ground flags, `testWall` / `testWDecor` / `testLoc`) | `pkg/jagex2/dash3d/testdata/javaref_collision.txt` |
 | `Fuzz2D` | `Pix2D`, `Pix8`, `Pix32`, `PixFont` and the texture set-up of `Pix3D` (`unpackTextures`, `getTexels`, `getAverageTextureRgb`, the texel pool) | `pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt`, `javaref_font.txt` |
 | `MapRun` | `World` (the map loader: `loadGround`, `spreadHeight`, `loadLocations`, `build`, the static `addLoc`), `World3D`, `LocType`, `FloType`, `Model`, `CollisionMap`, `ClientLocAnim` over every map square of the cache | `pkg/jagex2/dash3d/world3d/testdata/javaref_maps.txt` |
 
@@ -219,3 +220,14 @@ used as stored.
 The Go test (`TestMapBuildJavaRef`, in package `world3d_test` so that it can
 import the map loader, package `world`) prints the same lines and needs the
 cache (`ICONDUMP_TEST_CACHE`); `MAPRUN_DUMP=<file>` keeps its output.
+
+### `FuzzCollision`
+
+One map per case (`new sizeZ sizeX`, never square, so a transposed argument
+shows), then 30-80 operations with their arguments in the rev-274 Java
+methods' order (the harness reorders them for the 244 signatures, whose roles
+were read off each method's body). Edits print the size and a hash of the
+whole flag grid; the three `test*` methods print their boolean. About one
+position in twenty is on or over the map edge, where both sides must throw.
+`testWDecor` has a dummy boolean at 244 that throws when false; the client
+always passes true (`Client.java:7037`), and so does the harness.
