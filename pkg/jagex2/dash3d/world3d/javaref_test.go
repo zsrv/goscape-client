@@ -714,3 +714,27 @@ func TestSourceMinY(t *testing.T) {
 		t.Fatalf("nil source minY = %d, want 1000", got)
 	}
 }
+
+// TestWorldScriptExtremeJavaRef replays testdata/javaref_world_extreme.txt:
+// the same harness run with its "extreme" argument, which puts the camera
+// 1400 to 65535 units above the scene — where a server-driven cutscene camera
+// can be: its height is an unsigned short (Client.java:8051 @176a85f). At
+// those heights an eye-relative height times a 16.16 sine no longer fits a
+// Java int, and drawQuickGround / drawGround project the ground from the
+// wrapped products: tiles are drawn (and clicked) in places where exact
+// arithmetic puts nothing. The fixture is 17 scenes out of a 1000-scene run
+// (tools/javaref/gfx/world_extreme_cases.txt): the first four and the
+// thirteen in which a Go World3D without the 32-bit wrapping draws a
+// different frame (camera heights 34741 to 64926).
+func TestWorldScriptExtremeJavaRef(t *testing.T) {
+	in := newRefInterp(t, 204)
+	total, bad := in.replay("testdata/javaref_world_extreme.txt", func(line, got string) {
+		if len(line) > 400 {
+			line = line[:100] + " ... " + line[len(line)-250:]
+		}
+		t.Errorf("Go differs from Java\n  script: %s\n  Go:     %s", line, got)
+	})
+	if total["render"] != 51 || len(bad) != 0 {
+		t.Fatalf("replayed %d renders (want 51), %d kinds differ", total["render"], len(bad))
+	}
+}

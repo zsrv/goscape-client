@@ -25,7 +25,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | `FuzzCollision` | `CollisionMap` (every edit and reach test) | `pkg/jagex2/dash3d/testdata/javaref_collision.txt` |
 | `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `createLabelReferences` / `applyFrame` / `applyFrames` / `applyTransform`, `calculateNormals` / `applyLighting`, the bounds, `draw` / `drawSimple` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt` |
 | `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness` | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
-| `FuzzWorld` | `World3D` (every add / remove / query method, the shared-light merge, `setBridge`, `drawMinimapTile`, the occluder set-up and the occlusion tests, `draw` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt` |
+| `FuzzWorld` | `World3D` (every add / remove / query method, the shared-light merge, `setBridge`, `drawMinimapTile`, the occluder set-up and the occlusion tests, `draw` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt`, `javaref_world_extreme.txt` |
 
 ### `FuzzPix3D`
 
@@ -114,8 +114,16 @@ between the two deobfuscations were derived by aligning the method bodies
 token by token and checked by the result: the 245.2 classes reproduce the
 rev-274 fixtures byte for byte.
 
-`FuzzWorld <cases> <out> <seed>`; the seed also fills the colour table and the
-texel buffers, so the Go test has to be given the same one.
+`FuzzWorld <cases> <out> <seed> [extreme]`; the seed also fills the colour
+table and the texel buffers, so the Go test has to be given the same one.
+`extreme` puts the camera 1400 to 65535 units above the scene, mostly looking
+steeply down — the range a server-driven cutscene camera can reach (its
+height is an unsigned short), where the eye-relative heights times a 16.16
+sine no longer fit an `int`. `javaref_world_extreme.txt` is the 17 scenes
+named in `world_extreme_cases.txt` out of a 1000-scene run: the first four
+and the thirteen in which a `World3D` without 32-bit wrapping in the tile
+projection draws a different frame (most frames at these heights are blank
+because the scene leaves the view).
 
 ### `Fuzz2D`
 

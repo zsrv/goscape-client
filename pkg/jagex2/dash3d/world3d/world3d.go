@@ -1769,6 +1769,13 @@ func (w *World3D) DrawTile(next *typ.Square, checkAdjacent bool) {
 }
 
 func (w *World3D) DrawTileUnderlay(arg0 *typ.QuickGround, arg1, arg2, arg3, arg4, arg5, arg6, arg7 int) {
+	// Java: World3D.java:1622-1715 @176a85f (drawQuickGround) — the rotations
+	// are 32-bit: an eye-relative coordinate times a 16.16 sine or cosine,
+	// summed in pairs, wraps before its >> 16, and so do the two screen-space
+	// cross products that decide which way a triangle faces. With the camera
+	// tens of thousands of units above a tile (a cutscene camera's height is
+	// an unsigned short, Client.java:8051) the height terms pass 2^31 and
+	// Java projects the tile from the wrapped values.
 	var9 := (arg6 << 7) - EyeX
 	var10 := var9
 	var11 := (arg7 << 7) - EyeZ
@@ -1781,38 +1788,38 @@ func (w *World3D) DrawTileUnderlay(arg0 *typ.QuickGround, arg1, arg2, arg3, arg4
 	var18 := w.LevelHeightMaps[arg1][arg6+1][arg7] - EyeY
 	var19 := w.LevelHeightMaps[arg1][arg6+1][arg7+1] - EyeY
 	var20 := w.LevelHeightMaps[arg1][arg6][arg7+1] - EyeY
-	var21 := (var12*arg4 + var10*arg5) >> 16
-	var35 := (var12*arg5 - var10*arg4) >> 16
+	var21 := int(int32(var12*arg4+var10*arg5)) >> 16
+	var35 := int(int32(var12*arg5-var10*arg4)) >> 16
 	var32 := var21
-	var41 := (var17*arg3 - var35*arg2) >> 16
-	var36 := (var17*arg2 + var35*arg3) >> 16
+	var41 := int(int32(var17*arg3-var35*arg2)) >> 16
+	var36 := int(int32(var17*arg2+var35*arg3)) >> 16
 	var40 := var41
 	if var36 < 50 {
 		return
 	}
-	var21 = (var11*arg4 + var14*arg5) >> 16
-	var33 := (var11*arg5 - var14*arg4) >> 16
+	var21 = int(int32(var11*arg4+var14*arg5)) >> 16
+	var33 := int(int32(var11*arg5-var14*arg4)) >> 16
 	var14 = var21
-	var21 = (var18*arg3 - var33*arg2) >> 16
-	var34 := (var18*arg2 + var33*arg3) >> 16
+	var21 = int(int32(var18*arg3-var33*arg2)) >> 16
+	var34 := int(int32(var18*arg2+var33*arg3)) >> 16
 	var18 = var21
 	if var34 < 50 {
 		return
 	}
-	var21 = (var16*arg4 + var13*arg5) >> 16
-	var16 = (var16*arg5 - var13*arg4) >> 16
+	var21 = int(int32(var16*arg4+var13*arg5)) >> 16
+	var16 = int(int32(var16*arg5-var13*arg4)) >> 16
 	var37 := var21
-	var21 = (var19*arg3 - var16*arg2) >> 16
-	var16 = (var19*arg2 + var16*arg3) >> 16
+	var21 = int(int32(var19*arg3-var16*arg2)) >> 16
+	var16 = int(int32(var19*arg2+var16*arg3)) >> 16
 	var19 = var21
 	if var16 < 50 {
 		return
 	}
-	var21 = (var15*arg4 + var9*arg5) >> 16
-	var38 := (var15*arg5 - var9*arg4) >> 16
+	var21 = int(int32(var15*arg4+var9*arg5)) >> 16
+	var38 := int(int32(var15*arg5-var9*arg4)) >> 16
 	var31 := var21
-	var21 = (var20*arg3 - var38*arg2) >> 16
-	var39 := (var20*arg2 + var38*arg3) >> 16
+	var21 = int(int32(var20*arg3-var38*arg2)) >> 16
+	var39 := int(int32(var20*arg2+var38*arg3)) >> 16
 	if var39 < 50 {
 		return
 	}
@@ -1826,7 +1833,7 @@ func (w *World3D) DrawTileUnderlay(arg0 *typ.QuickGround, arg1, arg2, arg3, arg4
 	var29 := pix3d.CenterH3D + (var21<<9)/var39
 	pix3d.Trans = 0
 	var30 := 0
-	if (var26-var28)*(var25-var29)-(var27-var29)*(var24-var28) > 0 {
+	if int32((var26-var28)*(var25-var29)-(var27-var29)*(var24-var28)) > 0 {
 		pix3d.HClip = false
 		if var26 < 0 || var28 < 0 || var24 < 0 || var26 > pix2d.SafeWidth || var28 > pix2d.SafeWidth || var24 > pix2d.SafeWidth {
 			pix3d.HClip = true
@@ -1848,7 +1855,7 @@ func (w *World3D) DrawTileUnderlay(arg0 *typ.QuickGround, arg1, arg2, arg3, arg4
 			pix3d.TextureTriangle(var27, var29, var25, var26, var28, var24, arg0.NortheastColor, arg0.NorthwestColor, arg0.SoutheastColor, var37, var31, var14, var19, var21, var18, var16, var39, var34, arg0.TextureID)
 		}
 	}
-	if (var22-var24)*(var29-var25)-(var23-var25)*(var28-var24) <= 0 {
+	if int32((var22-var24)*(var29-var25)-(var23-var25)*(var28-var24)) <= 0 {
 		return
 	}
 	pix3d.HClip = false
@@ -1872,15 +1879,17 @@ func (w *World3D) DrawTileUnderlay(arg0 *typ.QuickGround, arg1, arg2, arg3, arg4
 }
 
 func (w *World3D) DrawTileOverlay(arg0 int, arg1 int, arg2 *typ.Ground, arg3, arg4, arg5, arg6 int) {
+	// Java: World3D.java:1717-1772 @176a85f (drawGround) — 32-bit rotations
+	// and cross product, as in DrawTileUnderlay.
 	var9 := len(arg2.VertexX)
 	for i := range var9 {
 		var11 := arg2.VertexX[i] - EyeX
 		var12 := arg2.VertexY[i] - EyeY
 		var13 := arg2.VertexZ[i] - EyeZ
-		var14 := (var13*arg0 + var11*arg6) >> 16
-		var23 := (var13*arg6 - var11*arg0) >> 16
-		var25 := (var12*arg4 - var23*arg5) >> 16
-		var24 := (var12*arg5 + var23*arg4) >> 16
+		var14 := int(int32(var13*arg0+var11*arg6)) >> 16
+		var23 := int(int32(var13*arg6-var11*arg0)) >> 16
+		var25 := int(int32(var12*arg4-var23*arg5)) >> 16
+		var24 := int(int32(var12*arg5+var23*arg4)) >> 16
 		if var24 < 50 {
 			return
 		}
@@ -1904,7 +1913,7 @@ func (w *World3D) DrawTileOverlay(arg0 int, arg1 int, arg2 *typ.Ground, arg3, ar
 		var18 := typ.TmpScreenY[var12]
 		var19 := typ.TmpScreenY[var13]
 		var20 := typ.TmpScreenY[var14]
-		if (var15-var16)*(var20-var19)-(var18-var19)*(var17-var16) > 0 {
+		if int32((var15-var16)*(var20-var19)-(var18-var19)*(var17-var16)) > 0 {
 			pix3d.HClip = false
 			if var15 < 0 || var16 < 0 || var17 < 0 || var15 > pix2d.SafeWidth || var16 > pix2d.SafeWidth || var17 > pix2d.SafeWidth {
 				pix3d.HClip = true
