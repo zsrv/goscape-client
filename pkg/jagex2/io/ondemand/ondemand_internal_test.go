@@ -371,3 +371,30 @@ func TestRead_Archive3PromotedTo93(t *testing.T) {
 		t.Fatalf("Cycle() decoded Data = %q, want %q", result.Data, payload)
 	}
 }
+
+// TestRun_ClearsMessageWhenNothingIsPending: Java's worker ends every pass
+// with `if (loading) {...} else { waitCycles = 0; message = ""; }`, where
+// loading is true iff the pending list holds a request (OnDemand.java:440-483
+// @176a85f). The welcome screen draws that message (Client.java:5455), so the
+// "Loading extra files - N%" line disappears once the prefetch has drained;
+// while a request is still pending it stays.
+func TestRun_ClearsMessageWhenNothingIsPending(t *testing.T) {
+	// No downloader: a requested file can never arrive, so it stays pending.
+	od := New(buildModelVersionlist(10, 7, 1), nil, nil)
+	od.message = "Loading extra files - 40%"
+	od.Request(0, 5)
+	od.Run()
+	if od.pending.Head() == nil {
+		t.Fatal("test setup: the request should still be pending")
+	}
+	if od.message != "Loading extra files - 40%" {
+		t.Fatalf("message cleared while a request is pending: %q", od.message)
+	}
+
+	idle := New(buildModelVersionlist(10, 7, 1), nil, nil)
+	idle.message = "Loading extra files - 100%"
+	idle.Run()
+	if idle.message != "" {
+		t.Fatalf("message = %q after a pass with nothing pending, Java clears it", idle.message)
+	}
+}

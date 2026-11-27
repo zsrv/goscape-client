@@ -536,6 +536,9 @@ func (od *OnDemand) Stop() {
 // The socket-resend / waitCycles / stream / heartbeat tail of Client-TS run()
 // is intentionally not ported (WS1): with the modernized send() being a no-op
 // it would do nothing useful, since data arrives via read()/downloadZip().
+// The one exception is the idle UI clear from that tail's else branch
+// (OnDemand.java:480-483 @176a85f): once nothing is pending, the
+// "Loading extra files" status line must reset, or it sticks forever.
 func (od *OnDemand) Run() {
 	if !od.running {
 		return
@@ -557,6 +560,14 @@ func (od *OnDemand) Run() {
 
 		od.handleExtras()
 		od.read()
+	}
+
+	// Java: OnDemand.java:440-483 @176a85f — the resend walk sets `loading`
+	// iff the pending list is non-empty; the if half (waitCycles / socket
+	// reset) is the WS1 seam above, only the else half's message clear is
+	// ported.
+	if od.pending.Head() == nil {
+		od.message = ""
 	}
 }
 
