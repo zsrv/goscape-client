@@ -6,6 +6,8 @@ import (
 )
 
 type ClientObj struct {
+	SourceBase // Java: ClientObj extends ModelSource
+
 	Index int
 	Count int
 }

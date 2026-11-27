@@ -6,6 +6,8 @@ import (
 )
 
 type ClientEntity struct {
+	SourceBase // Java: ClientEntity extends ModelSource
+
 	X               int
 	Z               int
 	Yaw             int

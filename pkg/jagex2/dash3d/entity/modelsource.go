@@ -6,6 +6,42 @@ type ModelSource interface {
 	GetModel() *model.Model
 }
 
+// MinYSource is a ModelSource that carries Java's ModelSource.minY as a field
+// of its own: every source except *model.Model, whose minY is the model's.
+type MinYSource interface {
+	ModelSource
+	SourceMinY() int
+	SetSourceMinY(minY int)
+}
+
+// SourceBase is the state Java's ModelSource base class gives every entity,
+// obj stack, projectile, spotanim and animated loc: `minY = 1000`
+// (ModelSource.java:13 @176a85f), overwritten by ModelSource.draw with the
+// minY of the model it has just resolved (ModelSource.java:16-22). World3D
+// reads it for the occlusion test of the NEXT draw of that source
+// (World3D.java:1328, 1490, 1546), so it has to live on the source: an entity is
+// re-added to the scene every frame, but its minY carries over.
+//
+// The zero value reports 1000, so a source built without a constructor still
+// starts like Java's.
+type SourceBase struct {
+	minY    int
+	minYSet bool
+}
+
+// SourceMinY is Java's `source.minY`.
+func (b *SourceBase) SourceMinY() int {
+	if !b.minYSet {
+		return 1000
+	}
+	return b.minY
+}
+
+// SetSourceMinY is Java's `minY = model.minY` in ModelSource.draw.
+func (b *SourceBase) SetSourceMinY(minY int) {
+	b.minY, b.minYSet = minY, true
+}
+
 // ModelSourceOf wraps a concrete *Model as a ModelSource, returning a genuine
 // nil interface (not a typed-nil) when m is nil. This is required wherever a
 // possibly-nil static loc model flows into a ModelSource field: Java's

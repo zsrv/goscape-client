@@ -20,3 +20,29 @@ func TestObjSourceOfNonNil(t *testing.T) {
 		t.Fatalf("ObjSourceOf(o) = %#v, want the ClientObj itself", src)
 	}
 }
+
+// Every Java class that extends ModelSource without being a Model carries the
+// base class's minY (ModelSource.java:13 @176a85f).
+var (
+	_ MinYSource = (*ClientNpc)(nil)
+	_ MinYSource = (*ClientObj)(nil)
+	_ MinYSource = (*ClientProj)(nil)
+	_ MinYSource = (*MapSpotAnim)(nil)
+	_ MinYSource = (*ClientLocAnim)(nil)
+)
+
+func TestSourceBaseStartsAt1000(t *testing.T) {
+	for name, src := range map[string]MinYSource{
+		"ClientNpc":      NewClientNpc(),
+		"ClientObj":      NewClientObj(),
+		"zero ClientObj": &ClientObj{},
+	} {
+		if got := src.SourceMinY(); got != 1000 {
+			t.Errorf("%s: SourceMinY() = %d, want 1000", name, got)
+		}
+		src.SetSourceMinY(0)
+		if got := src.SourceMinY(); got != 0 {
+			t.Errorf("%s: SourceMinY() after SetSourceMinY(0) = %d, want 0", name, got)
+		}
+	}
+}
