@@ -1,8 +1,7 @@
 package io
 
 import (
-	"strings"
-
+	"github.com/zsrv/goscape-client/pkg/jagex2/datastruct/jstring"
 	"github.com/zsrv/goscape-client/pkg/jagex2/io/bzip2"
 )
 
@@ -57,11 +56,12 @@ func (jf *Jagfile) Load(src []byte) {
 }
 
 func (jf *Jagfile) Read(name string, dst []byte) []byte {
-	// Java: Jagfile.read walks arg1.toUpperCase().charAt(i) (UTF-16 code units).
-	// Archive entry names are ASCII-only by convention, but iterating runes
-	// matches Java's semantics for any BMP input.
+	// Java: Jagfile.read walks name.toUpperCase().charAt(i) (UTF-16 code
+	// units; Jagfile.java:68-73 @01f1608). Archive entry names are ASCII-only
+	// by convention, but iterating runes matches Java's semantics for any BMP
+	// input, and jstring.ToUpperCase its 'ß' -> "SS" expansion.
 	hash := int32(0)
-	upper := []rune(strings.ToUpper(name))
+	upper := []rune(jstring.ToUpperCase(name))
 	for i := range len(upper) {
 		hash = hash*61 + int32(upper[i]) - 32
 	}
