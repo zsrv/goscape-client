@@ -425,6 +425,12 @@ func (od *OnDemand) Message() string {
 // Client-TS slices off the last 2 bytes before gunzipSync; we do the same. Java
 // gzip-decodes the whole buffer (GZIPInputStream stops at the gzip trailer and
 // ignores the extra 2 bytes), which yields the same payload.
+//
+// DEVIATION: Java inflates into a fixed byte[65000] and throws
+// RuntimeException("buffer overflow!") once 65000 bytes have been produced,
+// and RuntimeException("error unzipping") on a corrupt stream
+// (OnDemand.java:96, 343-361 @01f1608) — both uncaught on the game thread. Go
+// has no size cap and hands a corrupt entry on with nil data.
 func (od *OnDemand) Cycle() *OnDemandRequest {
 	n := od.completed.RemoveHead()
 	if n == nil {
