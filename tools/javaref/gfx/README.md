@@ -22,6 +22,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 |---|---|---|
 | `FuzzPix3D` | `Pix3D.gouraudTriangle` / `flatTriangle` / `textureTriangle` and the three span rasterisers, on a 96x64 frame | `pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt` |
 | `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `prepareAnim` / `animate` / `maskAnimate` / `animate2`, `calculateNormals` / `light`, the bounds, `worldRender` / `objRender` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
+| `FuzzWorldMath` | `World.insideTriangle` (which tile a ground click lands on), `World.mulLightness` | `pkg/jagex2/dash3d/world/testdata/javaref_worldmath.txt` |
 
 ### `FuzzPix3D`
 
