@@ -1048,8 +1048,11 @@ func (c *Client) DrawPrivateMessages() {
 			}
 			if var5 == 6 && c.PrivateChatSetting < 2 {
 				var6 = 329 - var3*13
-				var2.DrawString(4, var6, 0, "To "+c.MessageSender[i]+": "+c.MessageText[i])
-				var2.DrawString(4, var6-1, 0xFFFF, "To "+c.MessageSender[i]+": "+c.MessageText[i])
+				// Java: "To " + var7 + ": " — the sender with its crown tag
+				// stripped, like the "From" branch (Client.java:6620-6621
+				// @176a85f).
+				var2.DrawString(4, var6, 0, "To "+var10+": "+c.MessageText[i])
+				var2.DrawString(4, var6-1, 0xFFFF, "To "+var10+": "+c.MessageText[i])
 				var3++
 				if var3 >= 5 {
 					return
@@ -9993,10 +9996,14 @@ func (c *Client) DrawChatback() {
 				var6 := 70 - var3*14 + c.ChatScrollOffset
 				var10 := c.MessageSender[i]
 				var11 := 0 // Java: byte modicon
+				// Java: two independent ifs (Client.java:11176-11183
+				// @176a85f), as in drawPrivateMessages — a sender tagged
+				// "@cr1@@cr2@" loses both tags.
 				if strings.HasPrefix(var10, "@cr1@") {
 					var10 = var10[5:]
 					var11 = 1
-				} else if strings.HasPrefix(var10, "@cr2@") {
+				}
+				if strings.HasPrefix(var10, "@cr2@") {
 					var10 = var10[5:]
 					var11 = 2
 				}
