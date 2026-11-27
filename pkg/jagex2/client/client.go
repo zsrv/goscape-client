@@ -761,12 +761,20 @@ func (c *Client) Draw2DEntityElements() {
 					c.ChatTimers[c.ChatCount] = pe.ChatTimer
 					c.Chats[c.ChatCount] = pe.Chat
 					c.ChatCount++
-					if c.ChatEffects == 0 && pe.ChatStyle == 1 {
-						c.ChatHeight[c.ChatCount] += 10
-						c.ChatY[c.ChatCount] += 5
-					}
-					if c.ChatEffects == 0 && pe.ChatStyle == 2 {
-						c.ChatWidth[c.ChatCount] = 60
+					// Java: Client.java:6297-6304 @01f1608 indexes with the
+					// already-incremented chatCount (a reference bug, kept: the
+					// adjustment lands on the next, unused slot). DEVIATION:
+					// for the last slot that index is MAX_CHATS and Java throws
+					// ArrayIndexOutOfBounds out of draw(), killing the game
+					// thread; the write with no slot to land in is skipped.
+					if c.ChatCount < c.MAX_CHATS {
+						if c.ChatEffects == 0 && pe.ChatStyle == 1 {
+							c.ChatHeight[c.ChatCount] += 10
+							c.ChatY[c.ChatCount] += 5
+						}
+						if c.ChatEffects == 0 && pe.ChatStyle == 2 {
+							c.ChatWidth[c.ChatCount] = 60
+						}
 					}
 				}
 			}
