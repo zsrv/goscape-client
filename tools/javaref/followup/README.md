@@ -29,10 +29,19 @@ that write temporary files use `java.io.tmpdir`.
 | `EntityRun <rounds>` | `ClientEntity.teleport` / `moveCode` / `addHitmark` / `abortRoute`, `ClientPlayer.setAppearance`, `MapSpotAnim` | `playerentity.TestEntityJavaRef`, `playerentity/testdata/javaref_entity.txt` (`EntityRun 25`) |
 | `StructRun <ops>` | `LinkList`, `DoublyLinkList`, `HashTable`, `LruCache` | `datastruct.TestStructJavaRef`, `hashtable.TestHashTableJavaRef`, `datastruct/testdata/javaref_struct.txt` (`StructRun 3000`) |
 | `MinYDefault` | `ModelSource.minY` of a `Model` fresh out of each constructor and after `set` | `model.TestMinYBeforeBounds` |
+| `CacheModels <cache dir> <out> [blocks]` | over the whole cache: `ObjType.getSprite` (every obj, each stack count, cached, outlined, cert-link), `ObjType.getModel` / `getInvModel` / `getWearModelNoCheck` / `getHeadModelNoCheck`, `NpcType.getTempModel` (plain, animated, walk merge) / `getHead`, `IdkType`, `SpotAnimType.getTempModel`, `LocType.getModel` (every shape and rotation, hill skew, animated), `IfType.getTempModel` (cache components, and model types 1-5 over every npc and obj) | `config.TestCacheModelsJavaRef`, `pkg/jagex2/config/testdata/javaref_cachemodels.txt` (`CacheModels <cache> <fixture> blocks`) |
 
 The harnesses of the rev-274 audit that drive the client class itself
 (`OdCadence`, `NullStrings`, `MouseFlush`, `CamShake`) are not on this list:
 they belong to the client-class backport.
+
+`CacheModels` prints one line per obj / npc / loc / ... with a 64-bit hash of
+every pixel of each icon and of every array of each model (25 MB for the
+rev-254 cache); with `blocks` it prints one `String.hashCode` per 64 lines of a
+kind instead, which is the committed fixture. The Go test prints the same
+lines (`CACHEMODELS_DUMP=<file>` keeps them, to diff against the harness's full
+output) and needs the cache (`ICONDUMP_TEST_CACHE`). `initColourTable` is
+copied into the harness without its `Math.random()` term.
 
 `callargs.py <Client.java> <client.go>` is not a harness: it lists the call
 sites of sixteen `Pix2D` / `PixFont` / `Pix8` / `Pix32` drawing methods on both
