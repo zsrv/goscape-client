@@ -3807,28 +3807,30 @@ func (c *Client) DrawInterface(arg0 int, arg1 int, arg3 *component.Component, ar
 											var21 = 0
 										}
 										var23.DrawAlpha(128, var18+var33, var32+var21)
-										// Java: Client.java:10602-10628 — drag-to-edge
-										// autoscroll of the parent scrollable.
-										if var32+var21 < pix2d.ClipMinY && var14.ScrollPosition > 0 {
+										// Java: Client.java:10602-10628 @01f1608 — drag-to-edge
+										// autoscroll of the PARENT scrollable: every
+										// scrollPosition / scroll / height here is `com`'s (Go
+										// arg3), not the inventory child's.
+										if var32+var21 < pix2d.ClipMinY && arg3.ScrollPosition > 0 {
 											var35 := (pix2d.ClipMinY - var32 - var21) * c.SceneDelta / 3
 											if var35 > c.SceneDelta*10 {
 												var35 = c.SceneDelta * 10
 											}
-											if var35 > var14.ScrollPosition {
-												var35 = var14.ScrollPosition
+											if var35 > arg3.ScrollPosition {
+												var35 = arg3.ScrollPosition
 											}
-											var14.ScrollPosition -= var35
+											arg3.ScrollPosition -= var35
 											c.ObjGrabY += var35
 										}
-										if var32+var21+32 > pix2d.ClipMaxY && var14.ScrollPosition < var14.Scroll-var14.Height {
+										if var32+var21+32 > pix2d.ClipMaxY && arg3.ScrollPosition < arg3.Scroll-arg3.Height {
 											var35 := (var32 + var21 + 32 - pix2d.ClipMaxY) * c.SceneDelta / 3
 											if var35 > c.SceneDelta*10 {
 												var35 = c.SceneDelta * 10
 											}
-											if var35 > var14.Scroll-var14.Height-var14.ScrollPosition {
-												var35 = var14.Scroll - var14.Height - var14.ScrollPosition
+											if var35 > arg3.Scroll-arg3.Height-arg3.ScrollPosition {
+												var35 = arg3.Scroll - arg3.Height - arg3.ScrollPosition
 											}
-											var14.ScrollPosition += var35
+											arg3.ScrollPosition += var35
 											c.ObjGrabY -= var35
 										}
 									} else if c.SelectedArea != 0 && c.SelectedItem == var27 && c.SelectedInterface == var14.Id {
