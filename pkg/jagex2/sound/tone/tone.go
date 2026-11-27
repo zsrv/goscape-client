@@ -9,20 +9,16 @@ import (
 	"github.com/zsrv/goscape-client/pkg/jagex2/sound/filter"
 )
 
-// Theme C invariant (audit sound-java #24): Java declares these buffers and the
-// phase accumulators (var8/var11/tmpPhases in Generate) as 32-bit int[], which
-// silently wrap at 2^31. Go's int is 64-bit on amd64, so it does NOT wrap. This
-// is safe and behavior-equivalent here, NOT a latent bug: every phase consumer
-// masks with & 0x7FFF (Generate2), reaching 2^31 would need hundreds of millions
-// of samples (far beyond any real tone), and Buffer/reverb sums are clamped to
-// [-32768, 32767] per sample with per-harmonic contributions bounded ~16-bit
-// across ≤5 harmonics. Left as int per the audit decision (document, don't
-// re-type) — no concrete wrapping input exists.
-//
-// Re-confirmed by the 2026-06-04 audit (tone-envelope-01, latent): the
-// weakest-bounded site is the intermediate `amplitude*TmpVolumes[h]` product
-// before >>15 in Generate (Java Tone.java generate harmonic loop), which still
-// stays under 2^31 for all real RS2 sound-cache data. Standing decision kept.
+// Java declares these buffers, the phase accumulators and every intermediate
+// in Tone.generate as 32-bit int, which wraps at 2^31; Go's int is 64-bit. The
+// wrap is load-bearing, not theoretical: the amplitude-modulation product
+// `var15 * ((waveFunc(..) >> 1) + 32768) >> 15` (Tone.java:151 @32f3062)
+// exceeds 2^31 whenever a loud amplitude envelope meets a deep modulation
+// range, and Java then carries on with the wrapped (sign-flipped) amplitude.
+// 40 of the 912 sound effects in the 274 cache synthesise differently
+// without it. Generate therefore does all sample arithmetic in int32 and
+// narrows doubles with javaInt; the exported slices stay []int and only ever
+// hold values that fit in 32 bits.
 var (
 	Buffer       []int
 	Noise        []int
@@ -80,6 +76,25 @@ func Init() {
 	Buffer = make([]int, 22050*10)
 }
 
+// javaInt narrows a double the way Java's (int) cast does (JLS 5.1.3): NaN
+// becomes 0 and out-of-range values saturate. Go's int(float64) is
+// implementation-defined out of range.
+func javaInt(f float64) int32 {
+	switch {
+	case f != f:
+		return 0
+	case f >= math.MaxInt32:
+		return math.MaxInt32
+	case f <= math.MinInt32:
+		return math.MinInt32
+	}
+	return int32(f)
+}
+
+// Generate synthesises `samples` samples of this tone into Buffer.
+// Java: generate (Tone.java:102-265 @32f3062). Every local is int32 because
+// Java's are int: the products below overflow for real cache data and the
+// reference keeps the wrapped value (see the note at the top of this file).
 func (t *Tone) Generate(samples, length int) []int {
 	for i := range samples {
 		Buffer[i] = 0
@@ -94,62 +109,62 @@ func (t *Tone) Generate(samples, length int) []int {
 	t.FrequencyBase.GenInit()
 	t.AmplitudeBase.GenInit()
 
-	frequencyStart := 0
-	frequencyDuration := 0
-	frequencyPhase := 0
+	var frequencyStart, frequencyDuration, frequencyPhase int32 // Java: var6, var7, var8
 
 	if t.FrequencyModRate != nil {
 		t.FrequencyModRate.GenInit()
 		t.FrequencyModRange.GenInit()
-		frequencyStart = int(float64(t.FrequencyModRate.End-t.FrequencyModRate.Start) * 32.768 / samplesPerStep)
-		frequencyDuration = int(float64(t.FrequencyModRate.Start) * 32.768 / samplesPerStep)
+		frequencyStart = javaInt(float64(int32(t.FrequencyModRate.End)-int32(t.FrequencyModRate.Start)) * 32.768 / samplesPerStep)
+		frequencyDuration = javaInt(float64(t.FrequencyModRate.Start) * 32.768 / samplesPerStep)
 	}
 
-	amplitudeStart := 0
-	amplitudeDuration := 0
-	amplitudePhase := 0
+	var amplitudeStart, amplitudeDuration, amplitudePhase int32 // Java: var9, var10, var11
 
 	if t.AmplitudeModRate != nil {
 		t.AmplitudeModRate.GenInit()
 		t.AmplitudeModRange.GenInit()
-		amplitudeStart = int(float64(t.AmplitudeModRate.End-t.AmplitudeModRate.Start) * 32.768 / samplesPerStep)
-		amplitudeDuration = int(float64(t.AmplitudeModRate.Start) * 32.768 / samplesPerStep)
+		amplitudeStart = javaInt(float64(int32(t.AmplitudeModRate.End)-int32(t.AmplitudeModRate.Start)) * 32.768 / samplesPerStep)
+		amplitudeDuration = javaInt(float64(t.AmplitudeModRate.Start) * 32.768 / samplesPerStep)
 	}
 
 	for i := range 5 {
 		if t.HarmonicVolume[i] != 0 {
 			TmpPhases[i] = 0
-			TmpDelays[i] = int(float64(t.HarmonicDelay[i]) * samplesPerStep)
-			TmpVolumes[i] = (t.HarmonicVolume[i] << 14) / 100
-			TmpSemitones[i] = int(float64(t.FrequencyBase.End-t.FrequencyBase.Start) * 32.768 * math.Pow(1.0057929410678534, float64(t.HarmonicSemitone[i])) / samplesPerStep)
-			TmpStarts[i] = int(float64(t.FrequencyBase.Start) * 32.768 / samplesPerStep)
+			TmpDelays[i] = int(javaInt(float64(t.HarmonicDelay[i]) * samplesPerStep))
+			TmpVolumes[i] = int((int32(t.HarmonicVolume[i]) << 14) / 100)
+			TmpSemitones[i] = int(javaInt(float64(int32(t.FrequencyBase.End)-int32(t.FrequencyBase.Start)) * 32.768 * math.Pow(1.0057929410678534, float64(t.HarmonicSemitone[i])) / samplesPerStep))
+			TmpStarts[i] = int(javaInt(float64(t.FrequencyBase.Start) * 32.768 / samplesPerStep))
 		}
 	}
 
 	for sample := range samples {
-		frequency := t.FrequencyBase.GenNext(samples)
-		amplitude := t.AmplitudeBase.GenNext(samples)
+		frequency := int32(t.FrequencyBase.GenNext(samples)) // Java: var14
+		amplitude := int32(t.AmplitudeBase.GenNext(samples)) // Java: var15
 
 		if t.FrequencyModRate != nil {
-			rate := t.FrequencyModRate.GenNext(samples)
+			rate := int32(t.FrequencyModRate.GenNext(samples))
 			rng := t.FrequencyModRange.GenNext(samples)
-			frequency += t.Generate2(rng, frequencyPhase, t.FrequencyModRate.Form) >> 1
+			frequency += waveFunc(t.FrequencyModRate.Form, frequencyPhase, int32(rng)) >> 1
 			frequencyPhase += ((rate * frequencyStart) >> 16) + frequencyDuration
 		}
 
 		if t.AmplitudeModRate != nil {
-			rate := t.AmplitudeModRate.GenNext(samples)
+			rate := int32(t.AmplitudeModRate.GenNext(samples))
 			rng := t.AmplitudeModRange.GenNext(samples)
-			amplitude = (amplitude * ((t.Generate2(rng, amplitudePhase, t.AmplitudeModRate.Form) >> 1) + 32768)) >> 15
+			// Java: Tone.java:151 @32f3062 — this product wraps for real data.
+			amplitude = (amplitude * ((waveFunc(t.AmplitudeModRate.Form, amplitudePhase, int32(rng)) >> 1) + 32768)) >> 15
 			amplitudePhase += ((rate * amplitudeStart) >> 16) + amplitudeDuration
 		}
 
 		for harmonic := range 5 {
 			if t.HarmonicVolume[harmonic] != 0 {
-				pos := sample + TmpDelays[harmonic]
+				// Java: var13 + fDel[var20] is an int add; fDel can be a
+				// saturated cast, so the sum wraps negative and still indexes.
+				pos := int(int32(sample) + int32(TmpDelays[harmonic]))
 				if pos < samples {
-					Buffer[pos] += t.Generate2((amplitude*TmpVolumes[harmonic])>>15, TmpPhases[harmonic], t.FrequencyBase.Form)
-					TmpPhases[harmonic] += ((frequency * TmpSemitones[harmonic]) >> 16) + TmpStarts[harmonic]
+					phase := int32(TmpPhases[harmonic])
+					Buffer[pos] = int(int32(Buffer[pos]) + waveFunc(t.FrequencyBase.Form, phase, (amplitude*int32(TmpVolumes[harmonic]))>>15))
+					TmpPhases[harmonic] = int(phase + ((frequency * int32(TmpSemitones[harmonic])) >> 16) + int32(TmpStarts[harmonic]))
 				}
 			}
 		}
@@ -159,18 +174,21 @@ func (t *Tone) Generate(samples, length int) []int {
 		t.Release.GenInit()
 		t.Attack.GenInit()
 
-		counter := 0
+		var counter int32 // Java: var22
 		muted := true
 
-		for sample := range samples {
-			releaseValue := t.Release.GenNext(samples)
-			attackValue := t.Attack.GenNext(samples)
+		releaseStart := int32(t.Release.Start)
+		releaseSpan := int32(t.Release.End) - releaseStart
 
-			threshold := 0
+		for sample := range samples {
+			releaseValue := int32(t.Release.GenNext(samples))
+			attackValue := int32(t.Attack.GenNext(samples))
+
+			var threshold int32 // Java: var27
 			if muted {
-				threshold = t.Release.Start + (((t.Release.End - t.Release.Start) * releaseValue) >> 8)
+				threshold = releaseStart + ((releaseSpan * releaseValue) >> 8)
 			} else {
-				threshold = t.Release.Start + (((t.Release.End - t.Release.Start) * attackValue) >> 8)
+				threshold = releaseStart + ((releaseSpan * attackValue) >> 8)
 			}
 
 			counter += 256
@@ -186,9 +204,9 @@ func (t *Tone) Generate(samples, length int) []int {
 	}
 
 	if t.ReverbDelay > 0 && t.ReverbVolume > 0 {
-		start := int(float64(t.ReverbDelay) * samplesPerStep)
+		start := int(javaInt(float64(t.ReverbDelay) * samplesPerStep))
 		for sample := start; sample < samples; sample++ {
-			Buffer[sample] += Buffer[sample-start] * t.ReverbVolume / 100
+			Buffer[sample] = int(int32(Buffer[sample]) + int32(Buffer[sample-start])*int32(t.ReverbVolume)/100)
 		}
 	}
 
@@ -197,9 +215,9 @@ func (t *Tone) Generate(samples, length int) []int {
 	// runs in three windows: a warm-up while the output history is shorter
 	// than the feedback order, 128-sample chunks with the coefficients
 	// re-interpolated from filterRange between chunks, and a tail where the
-	// forward taps would run past the buffer. Java casts each product to
-	// (long) and the >>16 result back to (int); Go keeps 64-bit int per the
-	// Theme C note at the top of this file.
+	// forward taps would run past the buffer. Java widens each product to
+	// (long), shifts, and narrows the result back to (int) — tap() — and
+	// accumulates in int.
 	if t.Filter.Pairs[0] > 0 || t.Filter.Pairs[1] > 0 {
 		t.FilterRange.GenInit()
 		scale := t.FilterRange.GenNext(samples + 1)                           // Java: var30
@@ -212,14 +230,14 @@ func (t *Tone) Generate(samples, length int) []int {
 				limit = samples - numFeedforward
 			}
 			for sample < limit {
-				filtered := int((int64(Buffer[sample+numFeedforward]) * int64(filter.ReduceCoeffInt)) >> 16) // Java: var35
-				for i := 0; i < numFeedforward; i++ {                                                        // Java: var36
-					filtered += int((int64(Buffer[sample+numFeedforward-i-1]) * int64(filter.CoeffInt[0][i])) >> 16)
+				filtered := tap(Buffer[sample+numFeedforward], filter.ReduceCoeffInt) // Java: var35
+				for i := 0; i < numFeedforward; i++ {                                 // Java: var36
+					filtered += tap(Buffer[sample+numFeedforward-i-1], filter.CoeffInt[0][i])
 				}
 				for i := 0; i < sample; i++ { // Java: var37
-					filtered -= int((int64(Buffer[sample-i-1]) * int64(filter.CoeffInt[1][i])) >> 16)
+					filtered -= tap(Buffer[sample-i-1], filter.CoeffInt[1][i])
 				}
-				Buffer[sample] = filtered
+				Buffer[sample] = int(filtered)
 				scale = t.FilterRange.GenNext(samples + 1)
 				sample++
 			}
@@ -230,27 +248,27 @@ func (t *Tone) Generate(samples, length int) []int {
 					chunkLimit = samples - numFeedforward
 				}
 				for sample < chunkLimit {
-					filtered := int((int64(Buffer[sample+numFeedforward]) * int64(filter.ReduceCoeffInt)) >> 16) // Java: var40
-					for i := 0; i < numFeedforward; i++ {                                                        // Java: var41
-						filtered += int((int64(Buffer[sample+numFeedforward-i-1]) * int64(filter.CoeffInt[0][i])) >> 16)
+					filtered := tap(Buffer[sample+numFeedforward], filter.ReduceCoeffInt) // Java: var40
+					for i := 0; i < numFeedforward; i++ {                                 // Java: var41
+						filtered += tap(Buffer[sample+numFeedforward-i-1], filter.CoeffInt[0][i])
 					}
 					for i := 0; i < numFeedback; i++ { // Java: var42
-						filtered -= int((int64(Buffer[sample-i-1]) * int64(filter.CoeffInt[1][i])) >> 16)
+						filtered -= tap(Buffer[sample-i-1], filter.CoeffInt[1][i])
 					}
-					Buffer[sample] = filtered
+					Buffer[sample] = int(filtered)
 					scale = t.FilterRange.GenNext(samples + 1)
 					sample++
 				}
 				if sample >= samples-numFeedforward {
 					for sample < samples {
-						filtered := 0                                                         // Java: var43
+						var filtered int32                                                    // Java: var43
 						for i := sample + numFeedforward - samples; i < numFeedforward; i++ { // Java: var44
-							filtered += int((int64(Buffer[sample+numFeedforward-i-1]) * int64(filter.CoeffInt[0][i])) >> 16)
+							filtered += tap(Buffer[sample+numFeedforward-i-1], filter.CoeffInt[0][i])
 						}
 						for i := 0; i < numFeedback; i++ { // Java: var45
-							filtered -= int((int64(Buffer[sample-i-1]) * int64(filter.CoeffInt[1][i])) >> 16)
+							filtered -= tap(Buffer[sample-i-1], filter.CoeffInt[1][i])
 						}
-						Buffer[sample] = filtered
+						Buffer[sample] = int(filtered)
 						t.FilterRange.GenNext(samples + 1)
 						sample++
 					}
@@ -272,8 +290,17 @@ func (t *Tone) Generate(samples, length int) []int {
 	return Buffer
 }
 
-// WaveFunc
-func (t *Tone) Generate2(amplitude, phase, form int) int {
+// tap is one filter tap: Java `(int) ((long) buf[i] * (long) coeff >> 16)`
+// (Tone.java:206 @32f3062) — a 64-bit product narrowed back to int.
+func tap(sample int, coeff int32) int32 {
+	return int32((int64(sample) * int64(coeff)) >> 16)
+}
+
+// waveFunc evaluates one oscillator sample. Java: waveFunc(form, phase,
+// amplitude) (Tone.java:268-284 @32f3062), in Java int arithmetic. Form 4
+// divides the phase before masking it, so a wrapped phase reads a different
+// noise sample than an unwrapped one.
+func waveFunc(form int, phase, amplitude int32) int32 {
 	switch form {
 	case 1:
 		if phase&0x7FFF < 16384 {
@@ -281,14 +308,20 @@ func (t *Tone) Generate2(amplitude, phase, form int) int {
 		}
 		return -amplitude
 	case 2:
-		return (Sin[phase&0x7FFF] * amplitude) >> 14
+		return (int32(Sin[phase&0x7FFF]) * amplitude) >> 14
 	case 3:
 		return (((phase & 0x7FFF) * amplitude) >> 14) - amplitude
 	case 4:
-		return Noise[(phase/2607)&0x7FFF] * amplitude
+		return int32(Noise[(phase/2607)&0x7FFF]) * amplitude
 	default:
 		return 0
 	}
+}
+
+// Generate2 is waveFunc under its historical exported name and argument
+// order (amplitude, phase, form).
+func (t *Tone) Generate2(amplitude, phase, form int) int {
+	return int(waveFunc(form, int32(phase), int32(amplitude)))
 }
 
 // Java: load (Tone.java:287-332 @32f3062); was unpack in ≤254. The smart
