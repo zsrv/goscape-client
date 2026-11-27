@@ -1,18 +1,21 @@
 #!/usr/bin/env bash
-# run.sh <Client-Java checkout> <work dir>
+# run.sh <Client-Java checkout> <work dir> [<cache dir>]
 #
 # Compiles the Java reference client and the harnesses in this directory, runs
 # them, and rewrites the javaref_* fixtures under pkg/. See README.md.
+# javaref_maps.txt (the map squares) is only rewritten when a directory with a
+# rev-274 main_file_cache.dat / .idx0-4 is given.
 set -euo pipefail
 ref=$1
 work=$2
+cache=${3:-}
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../.." && pwd)
 mkdir -p "$work/classes" "$work/out"
 find "$ref/src/main/java" -name '*.java' >"$work/sources.txt"
 javac -nowarn -d "$work/classes" @"$work/sources.txt"
 javac -nowarn -cp "$work/classes" -d "$work/classes" "$here"/*.java
-run() { java -cp "$work/classes" "$@"; }
+run() { java -Djava.awt.headless=true -cp "$work/classes" "$@"; }
 
 # Pix3D triangles: 20 drawn cases and 4 throwing cases per (tier, routine).
 run FuzzPix3D 20000 "$work/out/pix3d.txt"
@@ -52,3 +55,8 @@ run Fuzz2D 24 "$root/pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt"
 
 # CollisionMap: 25 maps.
 run FuzzCollision 25 "$root/pkg/jagex2/dash3d/testdata/javaref_collision.txt"
+
+# ClientBuild / World over every map square of the cache.
+if [ -n "$cache" ]; then
+	run MapRun "$cache" "$root/pkg/jagex2/dash3d/world/testdata/javaref_maps.txt"
+fi

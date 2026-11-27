@@ -107,8 +107,27 @@ func refNormals(a []pointnormal.PointNormal, n int) string {
 	return strconv.Itoa(int(x))
 }
 
-// refModelDump is FuzzModel.dump(m, true) reduced to its String.hashCode. The
-// world harness never builds label tables, so those print as "-".
+// refJagged is FuzzModel.hj: a label table, "-" when there is none (the world
+// harness never builds one; the models of the cache have them once animated).
+func refJagged(a [][]int) string {
+	if a == nil {
+		return "-"
+	}
+	x := int32(17)
+	for _, r := range a {
+		if r == nil {
+			x = x*31 - 1
+			continue
+		}
+		x = x*31 + int32(len(r))
+		for _, v := range r {
+			x = x*31 + int32(v)
+		}
+	}
+	return strconv.Itoa(len(a)) + ":" + strconv.Itoa(int(x))
+}
+
+// refModelDump is FuzzModel.dump(m, true) reduced to its String.hashCode.
 func refModelDump(m *model.Model) string {
 	np, nf, nt := m.VertexCount, m.FaceCount, m.TexturedFaceCount
 	var s strings.Builder
@@ -118,7 +137,7 @@ func refModelDump(m *model.Model) string {
 	fmt.Fprintf(&s, " c=%s/%s/%s/%s", refInts(m.FaceColour, nf), refInts(m.FaceColourA, nf), refInts(m.FaceColourB, nf), refInts(m.FaceColourC, nf))
 	fmt.Fprintf(&s, " t=%s/%s/%s/%d", refInts(m.FaceInfo, nf), refInts(m.FacePriority, nf), refInts(m.FaceAlpha, nf), m.Priority)
 	fmt.Fprintf(&s, " x=%s/%s/%s", refInts(m.TexturedVertexA, nt), refInts(m.TexturedVertexB, nt), refInts(m.TexturedVertexC, nt))
-	fmt.Fprintf(&s, " l=%s/%s/-/-", refInts(m.VertexLabel, np), refInts(m.FaceLabel, nf))
+	fmt.Fprintf(&s, " l=%s/%s/%s/%s", refInts(m.VertexLabel, np), refInts(m.FaceLabel, nf), refJagged(m.LabelVertices), refJagged(m.LabelFaces))
 	fmt.Fprintf(&s, " pn=%s/%s", refNormals(m.PointNormal, np), refNormals(m.VertexNormalOriginal, np))
 	fmt.Fprintf(&s, " b=%d,%d,%d,%d,%d,%d,%d,%d,%d", m.MinY, m.MaxY, m.Radius, m.MinDepth, m.MaxDepth, m.MinX, m.MaxX, m.MinZ, m.MaxZ)
 	return refStringHash(s.String())
@@ -133,6 +152,10 @@ type refInterp struct {
 	buf     []int
 	mini    []int
 	norm    func(string) string // optional: applied to both sides before comparing
+	// set by the map-build test (export_test.go), whose scenes are full size
+	// and whose sources come from the cache
+	n          int                            // tiles per side; 0 means refN
+	sourceHash func(entity.ModelSource) int32 // a hash of the source's contents
 }
 
 func newRefInterp(t *testing.T, seed uint32) *refInterp {
@@ -190,6 +213,9 @@ func (in *refInterp) ref(r int) entity.ModelSource {
 func (in *refInterp) hashSource(s entity.ModelSource) int32 {
 	if s == nil {
 		return -7
+	}
+	if in.sourceHash != nil {
+		return in.sourceHash(s)
 	}
 	for i, m := range in.models {
 		if m != nil && s == entity.ModelSource(m) {
@@ -334,10 +360,14 @@ func (in *refInterp) hashSquare(h int32, s *typ.Square, depth int) int32 {
 }
 
 func (in *refInterp) wdump() string {
+	n := in.n
+	if n == 0 {
+		n = refN
+	}
 	h := int32(17)
 	for l := range 4 {
-		for x := range refN {
-			for z := range refN {
+		for x := range n {
+			for z := range n {
 				h = in.hashSquare(h, in.w.LevelTiles[l][x][z], 0)
 			}
 		}
