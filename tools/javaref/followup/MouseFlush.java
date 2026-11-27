@@ -6,8 +6,9 @@ import jagex2.io.Packet;
 // The mouse-tracking flush of Client's game loop (Client.java:9349-9407
 // @32f3062), body verbatim, fed with generated samples. For each case prints
 // the number of samples, the payload length the loop produced, the length
-// byte psize1 wrote for it, how many samples were left, and a hash of the
-// packet bytes. A payload over 255 bytes does not fit the one-byte length.
+// byte psize1 wrote for it, how many samples were left, a hash of the packet
+// bytes after the opcode and a hash of the payload alone, and the delta state
+// afterwards. A payload over 255 bytes does not fit the one-byte length.
 public class MouseFlush {
 	static class MouseTracking { final Object lock = new Object(); int length; final int[] x = new int[500]; final int[] y = new int[500]; }
 	static MouseTracking mouseTracking = new MouseTracking();
@@ -77,11 +78,24 @@ public class MouseFlush {
 			}
 	}
 
-	static void run(String name, int n, int step) {
+	static void report(String name, int n) {
+		flush();
+		int payload = out.data - 2;
+		int h = 0, ph = 0;
+		for (int i = 1; i < out.data; i++) h = h * 31 + out.pos[i];
+		for (int i = 2; i < out.data; i++) ph = ph * 31 + out.pos[i];
+		System.out.println(name + " samples=" + n + " payload=" + payload + " lengthByte=" + (out.pos[1] & 0xFF) + " left=" + mouseTracking.length + " hash=" + h + " payloadHash=" + ph + " tracked=" + mouseTrackedX + "," + mouseTrackedY + "," + mouseTrackedDelta);
+	}
+
+	static void reset(int n) {
 		out = new Packet(new byte[5000]);
 		out.random = new Isaac(new int[] { 0, 0, 0, 0 });
 		mouseTrackedX = 0; mouseTrackedY = 0; mouseTrackedDelta = 0; mouseClickButton = 0;
 		mouseTracking.length = n;
+	}
+
+	static void run(String name, int n, int step) {
+		reset(n);
 		for (int i = 0; i < n; i++) {
 			// step 0: every fourth sample idle, the rest small moves; else a jump of step pixels
 			if (step == 0) {
@@ -93,15 +107,49 @@ public class MouseFlush {
 			}
 		}
 		if (n > 3) { mouseTracking.x[3] = -1; mouseTracking.y[3] = -1; }
-		flush();
-		int payload = out.data - 2;
-		int h = 0;
-		for (int i = 1; i < out.data; i++) h = h * 31 + out.pos[i];
-		System.out.println(name + " samples=" + n + " payload=" + payload + " lengthByte=" + (out.pos[1] & 0xFF) + " left=" + mouseTracking.length + " hash=" + h + " tracked=" + mouseTrackedX + "," + mouseTrackedY + "," + mouseTrackedDelta);
+		report(name, n);
+	}
+
+	// A pattern is a list of <kind><count> runs from (0,0): s = a 3-pixel move
+	// (2 bytes), j = a 100-pixel move down (3 bytes), i = no move (0 bytes; the
+	// move after eight or more of them takes 4 bytes).
+	static void pattern(String pat) {
+		int n = 0, x = 0, y = 0;
+		for (String run : pat.split(" ")) {
+			int count = Integer.parseInt(run.substring(1));
+			for (int k = 0; k < count; k++) {
+				if (run.charAt(0) == 's') x += 3;
+				else if (run.charAt(0) == 'j') y = (y + 100) % 500;
+				mouseTracking.x[n] = x;
+				mouseTracking.y[n] = y;
+				n++;
+			}
+		}
+		reset(n);
+		report("pattern [" + pat + "]", n);
 	}
 
 	public static void main(String[] a) {
 		for (int n : new int[] { 40, 100, 127, 128, 200, 500 }) run("small", n, 0);
 		for (int n : new int[] { 40, 80, 85, 86, 200, 500 }) run("jump", n, 37);
+		// payloads ending exactly at 239, 240, 254 and 255 bytes
+		pattern("s118 j1");
+		pattern("s120");
+		pattern("s127");
+		pattern("s126 j1");
+		pattern("s124 j1 i8 s1");
+		// the first sample that takes the payload past 255, for each encoding
+		// (2, 3 and 4 bytes), from 254 and from 255 (253 / 252 where 255 fits)
+		pattern("s127 s1 s5");
+		pattern("s126 j1 s1 s5");
+		pattern("s127 j1 s5");
+		pattern("s126 j1 j1 s5");
+		pattern("s125 j1 j1 s5");
+		pattern("s127 i8 s1 s5");
+		pattern("s126 j1 i8 s1 s5");
+		pattern("s126 i8 s1 s5");
+		pattern("s125 j1 i8 s1 s5");
+		// several packets' worth
+		pattern("s130 j40 i9 s60 j30 s100");
 	}
 }

@@ -8375,22 +8375,11 @@ func (c *Client) flushMouseTracking() {
 		c.Out.P1(0)                                // size placeholder, backpatched below
 		var4 := c.Out.Pos
 		var5 := 0 // Java: var5 — samples consumed this flush
-		// DEVIATION: Java's loop test is `var4 - out.data < 240`
-		// (Client.java:9356 @32f3062) with var4 the START position, so the
-		// difference is never positive and the 240-byte cap never trips.
-		// After a stall of the game loop the sampler holds up to 500
-		// positions (2-4 bytes each); once the payload passes 255 bytes the
-		// one-byte length written by psize1 wraps (run against the Java
-		// loop: 200 moving samples -> 309 bytes, length byte 53) and the
-		// server, which reads exactly that many bytes for this var-byte
-		// packet, takes the rest as opcodes: the outgoing stream is
-		// corrupt. Go applies the cap the code plainly intends — stop once
-		// 240 bytes are written — so a flush is at most 243 bytes and the
-		// samples left over go out with the next one (the shift below,
-		// dead code in Java, does that). Flushes under 240 bytes are
-		// byte-identical to Java's; Java's own valid 240-255 byte flushes
-		// are split here.
-		for var6 := 0; var6 < c.MouseTracking.Length && c.Out.Pos-var4 < 240; var6++ {
+		// Java: `var4 - out.data < 240` (Client.java:9356 @32f3062) — inert
+		// as written (var4 is the START position, so the difference is never
+		// positive and the 240-byte cap never trips); ported as written. See
+		// the DEVIATION below for what the missing cap leads to.
+		for var6 := 0; var6 < c.MouseTracking.Length && var4-c.Out.Pos < 240; var6++ {
 			var5++
 			var7 := c.MouseTracking.Y[var6]
 			if var7 < 0 {
@@ -8414,8 +8403,35 @@ func (c *Client) flushMouseTracking() {
 			}
 			if var8 != c.MouseTrackedX || var7 != c.MouseTrackedY {
 				var10 := var8 - c.MouseTrackedX
-				c.MouseTrackedX = var8
 				var11 := var7 - c.MouseTrackedY
+				// DEVIATION: Java writes every queued sample. After a stall
+				// of the game loop the sampler holds up to 500 positions
+				// (2-4 bytes each); once the payload passes 255 bytes the
+				// one-byte length written by psize1 wraps (run against the
+				// Java loop: 200 moving samples -> 309 bytes, length byte
+				// 53) and the server, which reads exactly that many bytes
+				// for this var-byte packet, takes the rest as opcodes: the
+				// outgoing stream is corrupt. Go stops before the sample
+				// whose encoding would take the payload past 255 and leaves
+				// it, and everything after it, for the next flush (the
+				// shift below, dead code in Java, does that); the delta
+				// state carries over, so the bytes are the ones Java's loop
+				// would have gone on to write. A flush is therefore
+				// byte-identical to Java's whenever Java's packet is
+				// well-formed (payload <= 255 bytes) and differs only where
+				// Java's length byte would wrap.
+				size := 4
+				if c.MouseTrackedDelta < 8 {
+					size = 3
+					if var10 >= -32 && var10 <= 31 && var11 >= -32 && var11 <= 31 {
+						size = 2
+					}
+				}
+				if c.Out.Pos-var4+size > 255 {
+					var5-- // this sample is not consumed
+					break
+				}
+				c.MouseTrackedX = var8
 				c.MouseTrackedY = var7
 				// Java: Client.java:2740-2752 — 2-byte packed small delta
 				// (4-bit idle run + two 6-bit offsets), else 3-byte absolute
