@@ -69,8 +69,13 @@ func storeDirName() string {
 	return ".file_store_" + strconv.Itoa(StoreID)
 }
 
+// cacheRoots is findcachedir's candidate list (signlink.java:173 @176a85f), in
+// Java's order. A variable only so tests can point the search at a temp dir
+// instead of creating .file_store_32 under /tmp or the package directory.
+var cacheRoots = []string{"c:/windows/", "c:/winnt/", "d:/windows/", "d:/winnt/", "e:/windows/", "e:/winnt/", "f:/windows/", "f:/winnt/", "c:/", "~/", "/tmp/", ""}
+
 func FindCacheDir() string {
-	var0 := []string{"c:/windows/", "c:/winnt/", "d:/windows/", "d:/winnt/", "e:/windows/", "e:/winnt/", "f:/windows/", "f:/winnt/", "c:/", "~/", "/tmp/", ""}
+	var0 := cacheRoots
 	var1 := storeDirName()
 	for i := range len(var0) {
 		var3 := var0[i]
