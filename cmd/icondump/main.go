@@ -325,11 +325,15 @@ func renderSprite(id int, verbose bool) (spr *pix32.Pix32) {
 	return objtype.GetSprite(id, 0, 1)
 }
 
-// objName returns obj id's display name (ObjType.Name), or "" if it cannot be
-// read. Guarded because List decodes on demand.
+// objName returns obj id's display name (ObjType.Name), or "" if it has none
+// or cannot be read. Guarded because List decodes on demand.
 func objName(id int, verbose bool) (name string) {
 	defer logRecover("objtype.List", id, verbose)
-	return objtype.List(id).Name
+	obj := objtype.List(id)
+	if obj.NameNull {
+		return ""
+	}
+	return obj.Name
 }
 
 // logRecover is a deferred recover guard that, under -v, logs the panicking

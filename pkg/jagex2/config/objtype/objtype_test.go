@@ -54,3 +54,29 @@ func TestDecodeCostIsSigned(t *testing.T) {
 		}
 	}
 }
+
+// TestUnsetNameConcatenatesAsNull covers ObjType.name (ObjType.java:340,390
+// @32f3062): Java leaves it null unless opcode 2 sets it, and the client
+// builds its menu and examine text by concatenation, where null becomes the
+// text "null". Expected strings were taken by RUNNING the Java class (JDK
+// 25): "x" + name is "xnull" for a definition without opcode 2 and after
+// reset(), and "x" when opcode 2 carries an empty string.
+func TestUnsetNameConcatenatesAsNull(t *testing.T) {
+	obj := objtype.NewObjType()
+	if got := "x" + obj.Name; got != "xnull" || !obj.NameNull {
+		t.Errorf("new: %q NameNull=%t, Java \"xnull\" (null)", got, obj.NameNull)
+	}
+	obj.Reset()
+	obj.Decode(io.NewPacket([]byte{0}))
+	if got := "Take @lre@" + obj.Name; got != "Take @lre@null" || !obj.NameNull {
+		t.Errorf("no opcode 2: %q NameNull=%t, Java \"Take @lre@null\" (null)", got, obj.NameNull)
+	}
+	obj.Decode(io.NewPacket([]byte{2, '\n', 0}))
+	if got := "x" + obj.Name; got != "x" || obj.NameNull {
+		t.Errorf("empty opcode 2: %q NameNull=%t, Java \"x\" (non-null)", got, obj.NameNull)
+	}
+	obj.Reset()
+	if got := "x" + obj.Name; got != "xnull" || !obj.NameNull {
+		t.Errorf("after Reset: %q NameNull=%t, Java \"xnull\" (null)", got, obj.NameNull)
+	}
+}

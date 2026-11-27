@@ -5,6 +5,7 @@ import (
 
 	"github.com/zsrv/goscape-client/pkg/jagex2/dash3d/model"
 	"github.com/zsrv/goscape-client/pkg/jagex2/datastruct"
+	"github.com/zsrv/goscape-client/pkg/jagex2/io"
 )
 
 // TestGetTempModelMouseCheckFlagIsSticky covers the useAABBMouseCheck flag
@@ -49,5 +50,22 @@ func TestGetTempModelMouseCheckFlagIsSticky(t *testing.T) {
 		if got.UseAABBMouseCheck != s.want {
 			t.Errorf("%s: UseAABBMouseCheck = %t, Java %t", s.name, got.UseAABBMouseCheck, s.want)
 		}
+	}
+}
+
+// TestUnsetNameConcatenatesAsNull covers NpcType.name (NpcType.java:164
+// @32f3062): null unless opcode 2 sets it, and only ever concatenated by the
+// client (Client.java:10434-10436), where null becomes the text "null".
+// Expected strings were taken by RUNNING the Java class (JDK 25); npc 1211
+// of the 274 cache has an empty, non-null name.
+func TestUnsetNameConcatenatesAsNull(t *testing.T) {
+	npc := NewNpcType()
+	npc.Decode(io.NewPacket([]byte{0}))
+	if got := "x" + npc.Name; got != "xnull" || !npc.NameNull {
+		t.Errorf("no opcode 2: %q NameNull=%t, Java \"xnull\" (null)", got, npc.NameNull)
+	}
+	npc.Decode(io.NewPacket([]byte{2, '\n', 0}))
+	if got := "Talk-to @yel@" + npc.Name; got != "Talk-to @yel@" || npc.NameNull {
+		t.Errorf("empty opcode 2: %q NameNull=%t, Java \"Talk-to @yel@\" (non-null)", got, npc.NameNull)
 	}
 }
