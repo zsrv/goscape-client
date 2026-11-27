@@ -323,7 +323,7 @@ public class FuzzWorld {
 					// cutscene camera can be (its height is an unsigned short),
 					// looking steeply down so that tiles are still in view: the
 					// eye-relative heights times a 16.16 sine pass 2^31.
-					int cy = !extreme ? cy0 : -z.r(1400, 40000);
+					int cy = !extreme ? cy0 : -z.r(1400, 65535);
 					int pitch = !extreme ? pitch0 : z.r(0, 2) == 0 ? z.r(128, 383) : z.r(340, 383);
 					boolean click = z.b(), mc = z.r(0, 3) != 0;
 					int mx = z.r(0, W - 1), my = z.r(0, H - 1);

@@ -98,11 +98,14 @@ occluders and the `minY` of each source afterwards.
 
 `FuzzWorld <cases> <out> <seed> [extreme]`; the seed also fills the colour
 table and the texel buffers, so the Go test has to be given the same one.
-`extreme` puts the camera 1400 to 40000 units above the scene, looking steeply
-down — the range a server-driven cutscene camera can reach, where the
-eye-relative heights times a 16.16 sine no longer fit an `int`
-(`javaref_world_extreme.txt`; most of its frames are blank because the scene
-leaves the view, 19 of 84 are not).
+`extreme` puts the camera 1400 to 65535 units above the scene, looking steeply
+down — the range a server-driven cutscene camera can reach (its height is an
+unsigned short). From 32768 units up the eye-relative heights times a 16.16
+sine no longer fit an `int`, and `renderQuickGround` / `renderGround` project
+the ground from the wrapped products. `javaref_world_extreme.txt` is the 17
+scenes named in `world_extreme_cases.txt` out of a 1000-scene run: the first
+four and the thirteen whose frame a Go `World` without that wrapping gets
+wrong (scenes are independent of each other).
 
 The `FuzzWorld` script, too, keeps the rev-274 argument order on every line;
 the harness reorders the arguments for the 254 signatures (`World(maxTileX,
