@@ -8,7 +8,7 @@ values come from running the Java, not from reading it.
 
 ## Regenerating
 
-    tools/javaref/gfx/run.sh <path to the Client-Java checkout> <scratch dir>
+    tools/javaref/gfx/run.sh <path to the Client-Java checkout> <scratch dir> [<cache dir>]
 
 needs a JDK (`javac`, `java`) on `PATH`. It compiles the reference sources and
 the harnesses into `<scratch dir>/classes`, runs every harness and rewrites the
@@ -26,6 +26,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `createLabelReferences` / `applyFrame` / `applyFrames` / `applyTransform`, `calculateNormals` / `applyLighting`, the bounds, `draw` / `drawSimple` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt` |
 | `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness` | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
 | `FuzzWorld` | `World3D` (every add / remove / query method, the shared-light merge, `setBridge`, `drawMinimapTile`, the occluder set-up and the occlusion tests, `draw` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt`, `javaref_world_extreme.txt` |
+| `MapRun` | `World` (the map loader: `loadGround`, `spreadHeight`, `loadLocations`, `build`, the static `addLoc`), with `World3D`, `LocType`, `FloType`, `Model`, `CollisionMap`, `ClientLocAnim`, over every map square of a real cache | `pkg/jagex2/dash3d/world3d/testdata/javaref_maps.txt` |
 
 ### `FuzzPix3D`
 
@@ -157,3 +158,40 @@ rev-274 methods (the harness passes them to the 245.2 ones: `blockground` is
 dummy flag as false). Edits print the size and a hash of the whole flag grid; the three
 `test*` methods print their boolean. About one position in twenty is on or
 over the map edge, where both sides must throw.
+
+### `MapRun`
+
+`MapRun <cache dir> <out> [mx_mz ...]` builds every square of the cache's map
+index (445 in the rev-245.2 cache) the way `Client.buildScene` builds a scene
+(`Client.java:3303-3373`): the 104x104 area whose middle is the square, with
+the up to eight squares around it — `loadGround`, `spreadHeight` where a
+square is missing, `loadLocations`, `build` — in high memory, and for every
+third square again in low memory on one of the four levels: 593 builds. After
+each it prints hashes of the shade and occlusion maps, the height map, the
+tile flags, the four collision maps and the whole scene graph (`FuzzWorld`'s
+`wdump` at full size, with the contents of every model — vertices, faces,
+colours, bounds — and the fields of every animated loc in place of the
+script's model slots). Then three `frame` lines: the scene drawn by
+`World3D.draw` from a generated camera position over the middle square, with a
+click and the hover test at a generated mouse position (frame hash, picked
+typecodes, clicked tile, `tilesRemaining`, active occluders, free texel
+buffers), the client's cycle counter moved on between them; the first two with
+`Pix3D.jagged` set, as the client draws a scene, the third with it clear.
+Then, on each high-memory scene, forty calls of the static `World.addLoc`
+(what a loc packet does) with generated arguments, and the hashes again
+(`dyn`). The floor types are listed first.
+
+What is random in the client is pinned so that the values it feeds are still
+compared: the colour table is an index-revealing fill (the minimap colours of
+every tile show which entry was read); each floor's hsl is recomputed without
+`FloType`'s jitter; `World.randomHueOffset` / `randomLightnessOffset` start
+far outside their clamp, so that `build`'s random drift ends on one of the
+four corners; every `ClientLocAnim` is put back on frame 0 at cycle 0 after
+the build (it starts on a random frame).
+
+The Go side is `world3d_test.TestMapBuildJavaRef` (an external test package,
+so that it can import the map loader's package). The cache is not in the
+repository: the test needs `ICONDUMP_TEST_CACHE=<cache dir>` and is skipped
+without it; `MAPRUN_DUMP=<file>` writes the Go side's lines for a diff.
+`run.sh` regenerates the fixture when given the cache directory as its third
+argument.

@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# run.sh <Client-Java checkout> <work dir>
+# run.sh <Client-Java checkout> <work dir> [<cache dir>]
 #
 # Compiles the Java reference client and the harnesses in this directory, runs
 # them, and rewrites the javaref_* fixtures under pkg/. See README.md.
 set -euo pipefail
 ref=$1
 work=$2
+cache=${3:-}
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../.." && pwd)
 mkdir -p "$work/classes" "$work/out"
@@ -51,3 +52,9 @@ awk 'NR == FNR { pick[$1] = 1; next } ($1 in pick)' "$here/world_extreme_cases.t
 
 # CollisionMap: 25 maps.
 run FuzzCollision 25 "$root/pkg/jagex2/dash3d/testdata/javaref_collision.txt"
+
+# World (the map loader) / World3D over every map square of the cache: only
+# when a directory with a rev-245.2 main_file_cache.dat / .idx0-4 is given.
+if [ -n "$cache" ]; then
+	run MapRun "$cache" "$root/pkg/jagex2/dash3d/world3d/testdata/javaref_maps.txt"
+fi
