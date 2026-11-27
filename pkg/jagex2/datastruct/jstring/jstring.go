@@ -67,18 +67,23 @@ func FromBase37(username int64) string {
 	}
 }
 
+// ToUpperCase is Java's String.toUpperCase() for Latin-1 text. Java applies
+// the full Unicode case mapping, which turns 'ß' (U+00DF) into "SS";
+// strings.ToUpper maps rune to rune and leaves it alone. 'ß' is the only
+// Latin-1 character the two disagree on, and Packet.GStr only produces
+// Latin-1. Beyond Latin-1 another 108 BMP characters differ (multi-char
+// expansions such as 'ŉ' and 'ﬁ'); no caller can supply them.
+func ToUpperCase(s string) string {
+	return strings.ToUpper(strings.ReplaceAll(s, "ß", "SS"))
+}
+
 func HashCode(s string) int64 {
 	// Java: JString.hashCode walks charAt(i) for i < length() (UTF-16 code
 	// units). Sprite/file names supplied by callers are ASCII-only, but
 	// iterating runes matches Java's semantics for any BMP input.
 	//
-	// Java: arg1.toUpperCase() (JString.java:51 @2e62978) applies the full
-	// Unicode case mapping, which turns 'ß' (U+00DF) into "SS";
-	// strings.ToUpper maps rune to rune and leaves it alone. 'ß' is the only
-	// Latin-1 character the two disagree on, and Packet.GStr only produces
-	// Latin-1. Beyond Latin-1 another 108 BMP characters differ (multi-char
-	// expansions such as 'ŉ' and 'ﬁ'); no caller can supply them.
-	upper := []rune(strings.ToUpper(strings.ReplaceAll(s, "ß", "SS")))
+	// Java: arg1.toUpperCase() (JString.java:51 @2e62978) — see ToUpperCase.
+	upper := []rune(ToUpperCase(s))
 
 	hash := int64(0)
 	for i := range len(upper) {
