@@ -2133,6 +2133,12 @@ func (c *Client) PushPlayers() {
 func (c *Client) GetHeightMapY(arg0, arg1, arg3 int) int {
 	var5 := arg1 >> 7
 	var6 := arg3 >> 7
+	// Java: `if (tileX < 0 || tileZ < 0 || tileX > 103 || tileZ > 103) return
+	// 0;` (Client.java:6490-6492 @01f1608) — new in 244: a point outside the
+	// scene has height 0 instead of indexing past the height map.
+	if var5 < 0 || var6 < 0 || var5 > 103 || var6 > 103 {
+		return 0
+	}
 	var7 := arg0
 	if arg0 < 3 && c.LevelTileFlags[1][var5][var6]&0x2 == 2 {
 		var7 = arg0 + 1
