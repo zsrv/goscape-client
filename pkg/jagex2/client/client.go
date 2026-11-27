@@ -1981,7 +1981,10 @@ func (c *Client) HandleChatSettingsInput() {
 	}
 }
 
-func (c *Client) HandleChatMouseInput(arg0, arg1 int) {
+// Java: handleChatMouseInput(mouseX, mouseY) (Client.java:3802 @176a85f) reads
+// only mouseY, which is arg0 here; the dummy int this port added to
+// PacketSize is gone.
+func (c *Client) HandleChatMouseInput(arg0 int) {
 	var4 := 0
 	for i := range 100 {
 		if c.MessageTextSet[i] { // Java: messageText[i] != null (Client.java:3748, 3806, 6576, 11171 @176a85f)
@@ -2055,7 +2058,6 @@ func (c *Client) HandleChatMouseInput(arg0, arg1 int) {
 			}
 		}
 	}
-	c.PacketSize += arg1
 }
 
 func (c *Client) PushPlayers() {
@@ -4195,7 +4197,7 @@ func (c *Client) UpdateClientPlayer(arg0 *playerentity.ClientPlayer) {
 	if arg0.ForceMoveEndCycle > clientextras.LoopCycle {
 		c.UpdateForceMovement(&arg0.ClientEntity)
 	} else if arg0.ForceMoveStartCycle >= clientextras.LoopCycle {
-		c.StartForceMovement(&arg0.ClientEntity, 0)
+		c.StartForceMovement(&arg0.ClientEntity)
 	} else {
 		c.UpdateMovement(&arg0.ClientEntity)
 	}
@@ -4216,7 +4218,7 @@ func (c *Client) UpdateClientNpc(arg0 *entity.ClientNpc) {
 	if arg0.ForceMoveEndCycle > clientextras.LoopCycle {
 		c.UpdateForceMovement(&arg0.ClientEntity)
 	} else if arg0.ForceMoveStartCycle >= clientextras.LoopCycle {
-		c.StartForceMovement(&arg0.ClientEntity, 0)
+		c.StartForceMovement(&arg0.ClientEntity)
 	} else {
 		c.UpdateMovement(&arg0.ClientEntity)
 	}
@@ -4243,8 +4245,9 @@ func (c *Client) UpdateForceMovement(arg0 *entity.ClientEntity) {
 	}
 }
 
-func (c *Client) StartForceMovement(arg0 *entity.ClientEntity, arg1 int) {
-	c.PacketSize += arg1
+// Java: startForceMovement(ClientEntity) (Client.java:4941 @176a85f) takes the
+// entity only; the dummy int this port added to PacketSize is gone.
+func (c *Client) StartForceMovement(arg0 *entity.ClientEntity) {
 	if arg0.ForceMoveStartCycle == clientextras.LoopCycle || arg0.PrimarySeqID == -1 || arg0.PrimarySeqDelay != 0 || arg0.PrimarySeqCycle+1 > seqtype.Instances[arg0.PrimarySeqID].GetFrameDuration(arg0.PrimarySeqFrame) {
 		var3 := arg0.ForceMoveStartCycle - arg0.ForceMoveEndCycle
 		var4 := clientextras.LoopCycle - arg0.ForceMoveEndCycle
@@ -6478,7 +6481,7 @@ func (c *Client) HandleInput() {
 		if c.ChatInterfaceID != -1 {
 			c.HandleInterfaceInput(c.MouseY, c.MouseX, 357, component.Instances[c.ChatInterfaceID], 17, 0)
 		} else if c.MouseY < 434 && c.MouseX < 426 { // Java: Client.java:3694 @176a85f — message rows only
-			c.HandleChatMouseInput(c.MouseY-357, 0)
+			c.HandleChatMouseInput(c.MouseY - 357)
 		}
 	}
 	if c.ChatInterfaceID != -1 && c.LastHoveredInterfaceID != c.ChatHoveredInterfaceIndex {
@@ -6585,7 +6588,8 @@ func (c *Client) Draw3DEntityElements() {
 	}
 }
 
-func (c *Client) UpdateOrbitCamera(arg0 int) {
+// Java: updateOrbitCamera() (Client.java:4403 @176a85f) takes no argument.
+func (c *Client) UpdateOrbitCamera() {
 	// Java: Client.java:4476-4480 — the catch reports camera state via
 	// signlink.reporterror then rethrows RuntimeException("eek").
 	defer func() {
@@ -6621,7 +6625,6 @@ func (c *Client) UpdateOrbitCamera(arg0 int) {
 		c.OrbitCameraPitchVelocity /= 2
 	}
 	c.OrbitCameraYaw = (c.OrbitCameraYaw + c.OrbitCameraYawVelocity/2) & 0x7FF
-	c.PacketSize += arg0
 	c.OrbitCameraPitch += c.OrbitCameraPitchVelocity / 2
 	if c.OrbitCameraPitch < 128 {
 		c.OrbitCameraPitch = 128
@@ -7990,7 +7993,7 @@ func (c *Client) UpdateGame() {
 		c.DragCycles++
 	}
 	if c.SceneState == 2 {
-		c.UpdateOrbitCamera(0)
+		c.UpdateOrbitCamera()
 	}
 	if c.SceneState == 2 && c.Cutscene {
 		c.ApplyCutscene()

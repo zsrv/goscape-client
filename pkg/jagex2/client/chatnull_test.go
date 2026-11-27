@@ -51,12 +51,12 @@ func TestChatEmptyMessageIsNotNull(t *testing.T) {
 		c.AddMessage(0, "", "") // Java: addMessage("", 0, "")
 		// Row 0 (y 61..74) is the empty line, row 1 (y 47..60) is Bob's.
 		c.MenuSize = 0
-		c.HandleChatMouseInput(50, 0)
+		c.HandleChatMouseInput(50)
 		if got, want := menuTrace(c), "[436 Add ignore @whi@Bob][406 Add friend @whi@Bob]"; got != want {
 			t.Errorf("options at y=50 = %s, want %s", got, want)
 		}
 		c.MenuSize = 0
-		c.HandleChatMouseInput(70, 0)
+		c.HandleChatMouseInput(70)
 		if got, want := menuTrace(c), "(none)"; got != want {
 			t.Errorf("options at y=70 = %s, want %s", got, want)
 		}
@@ -83,7 +83,7 @@ func TestChatEmptyMessageIsNotNull(t *testing.T) {
 	t.Run("slots are absent until filled", func(t *testing.T) {
 		c := newClient()
 		c.MenuSize = 0
-		c.HandleChatMouseInput(70, 0)
+		c.HandleChatMouseInput(70)
 		if got := menuTrace(c); got != "(none)" {
 			t.Errorf("options with an empty history = %s, want (none)", got)
 		}
