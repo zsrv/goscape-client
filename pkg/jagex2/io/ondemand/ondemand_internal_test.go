@@ -97,6 +97,66 @@ func TestUnpack_ParsedCRCValidates(t *testing.T) {
 	}
 }
 
+// memCache is a Cache held in memory, keyed like the file store (archive+1, file).
+type memCache map[[2]int][]byte
+
+func (m memCache) Read(archive, file int) []byte { return m[[2]int{archive, file}] }
+func (m memCache) Write(archive, file int, data []byte) {
+	m[[2]int{archive, file}] = data
+}
+
+// TestCachedFileWithTopBitCRCValidates: the CRC table is read with Packet.g4
+// (OnDemand.java:159 @01f1608), a Java int, and validate compares it with
+// (int) crc32.getValue() (OnDemand.java:784-788), so a file whose CRC has the
+// top bit set validates against a negative table word. Go's G4 used to return
+// the unsigned word, which never equals the narrowed CRC: every such file in
+// the cache failed validation and was fetched again.
+//
+// The expected ints come from RUNNING java.util.zip.CRC32 and the unmodified
+// 244 OnDemand.validate (JDK 25) over the payloads {1,2,3,4,k}:
+// k=6 -> 3724724302 / (int) -570242994, k=7 -> (int) -1459226408,
+// k=5 -> 1191942644 (top bit clear); validate returned true for each.
+func TestCachedFileWithTopBitCRCValidates(t *testing.T) {
+	const version = 7
+	cases := []struct {
+		last    byte
+		wantCRC int
+	}{
+		{5, 1191942644},
+		{6, -570242994},
+		{7, -1459226408},
+	}
+	for _, tc := range cases {
+		payload := []byte{1, 2, 3, 4, tc.last}
+		sum := crc32.ChecksumIEEE(payload)
+		if int(int32(sum)) != tc.wantCRC {
+			t.Fatalf("payload %v: CRC32 = %d, want the Java value %d", payload, int32(sum), tc.wantCRC)
+		}
+		src := append(append([]byte{}, payload...), byte(version>>8), byte(version))
+
+		// The table holds the CRC as the four bytes the server packs.
+		cache := memCache{{1, 0}: src}
+		od := New(buildModelVersionlist(1, version, int(sum)), nil, cache)
+		if got := od.crcs[0][0]; got != tc.wantCRC {
+			t.Errorf("payload %v: crcs[0][0] = %d, want %d (Java int)", payload, got, tc.wantCRC)
+		}
+		if !Validate(src, od.crcs[0][0], od.versions[0][0]) {
+			t.Errorf("payload %v: Validate rejected the cached file", payload)
+		}
+
+		// End to end: a request for the file is served from the cache
+		// instead of being routed to the missing list.
+		od.Request(0, 0)
+		od.handleQueue()
+		if od.missing.Head() != nil {
+			t.Errorf("payload %v: cached file went to the missing list", payload)
+		}
+		if n := od.completed.Head(); n == nil || !bytes.Equal(n.Value.Data, src) {
+			t.Errorf("payload %v: cached file was not completed from the cache", payload)
+		}
+	}
+}
+
 // ---- state-machine tests ----------------------------------------------------
 
 // buildModelVersionlist returns a versionlist with `count` model files, all

@@ -235,9 +235,12 @@ func (p *Packet) G3() int {
 	return ((int(p.Data[p.Pos-3]) & 0xFF) << 16) + ((int(p.Data[p.Pos-2]) & 0xFF) << 8) + (int(p.Data[p.Pos-1]) & 0xFF)
 }
 
+// G4 reads a big-endian 32-bit value as Java's g4() does: the sum is an int,
+// so a set top bit makes the result negative (Packet.java:237-240 @01f1608).
+// Go's int is 64 bits wide; the int32 conversion restores the wrap.
 func (p *Packet) G4() int {
 	p.Pos += 4
-	return ((int(p.Data[p.Pos-4]) & 0xFF) << 24) + ((int(p.Data[p.Pos-3]) & 0xFF) << 16) + ((int(p.Data[p.Pos-2]) & 0xFF) << 8) + (int(p.Data[p.Pos-1]) & 0xFF)
+	return int(int32(((int(p.Data[p.Pos-4]) & 0xFF) << 24) + ((int(p.Data[p.Pos-3]) & 0xFF) << 16) + ((int(p.Data[p.Pos-2]) & 0xFF) << 8) + (int(p.Data[p.Pos-1]) & 0xFF)))
 }
 
 func (p *Packet) G8() int64 {

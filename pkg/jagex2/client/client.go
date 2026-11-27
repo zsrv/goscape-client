@@ -2555,7 +2555,10 @@ func (c *Client) GetJagFile(displayName string, crc int, name string, progress i
 	}
 
 	if data != nil {
-		checksum = int(crc32.ChecksumIEEE(data))
+		// Java: int checksum = (int) this.crc32.getValue() (Client.java:2317
+		// @01f1608) — signed, like the jagChecksum word (Packet.g4) it is
+		// compared with.
+		checksum = int(int32(crc32.ChecksumIEEE(data)))
 		if checksum != crc {
 			data = nil
 		}
@@ -2572,6 +2575,9 @@ func (c *Client) GetJagFile(displayName string, crc int, name string, progress i
 		// backoff (5, 10, 20, 40, 60s).
 		lastDownloaded := 0
 
+		// Java: openUrl(name + crc) (Client.java:2334 @01f1608) — crc is the
+		// signed int checksum word, so an archive whose CRC has the top bit
+		// set is requested as e.g. "title-984309283".
 		reader, err := c.OpenURL(name + strconv.Itoa(crc))
 		if err != nil {
 			log.Printf("client: GetJagFile error: %v", err)
