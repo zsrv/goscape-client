@@ -835,7 +835,7 @@ func (c *Client) Draw2DEntityElements() {
 					}
 				}
 			}
-			if pe.Chat != "" && (i >= c.PlayerCount || c.PublicChatSetting == 0 || c.PublicChatSetting == 3 || c.PublicChatSetting == 1 && c.IsFriendPlayer(var3.(*playerentity.ClientPlayer))) {
+			if pe.ChatSet && (i >= c.PlayerCount || c.PublicChatSetting == 0 || c.PublicChatSetting == 3 || c.PublicChatSetting == 1 && c.IsFriendPlayer(var3.(*playerentity.ClientPlayer))) {
 				c.ProjectFromGround1(pe.Height, pe)
 				if c.ProjectX > -1 && c.ChatCount < c.MAX_CHATS {
 					c.ChatWidth[c.ChatCount] = c.B12.StringWidth(pe.Chat) / 2
@@ -1165,6 +1165,7 @@ func (c *Client) GetNpcPosExtended(arg0 *io.Packet) {
 		}
 		if var7&0x8 == 8 {
 			var6.Chat = arg0.GStr()
+			var6.ChatSet = true // Java: var6.chatMessage = arg2.gjstr() (Client.java:7195 @32f3062)
 			var6.ChatTimer = 100
 		}
 		if var7&0x10 == 16 {
@@ -2504,6 +2505,7 @@ func (c *Client) HandleInputKey() {
 							c.ChatInput = jstring.ToSentenceCase(c.ChatInput)
 							c.ChatInput = wordfilter.Filter(c.ChatInput)
 							c.LocalPlayer.Chat = c.ChatInput
+							c.LocalPlayer.ChatSet = true
 							c.LocalPlayer.ChatColor = var3
 							c.LocalPlayer.ChatStyle = var4
 							c.LocalPlayer.ChatTimer = 150
@@ -10054,6 +10056,7 @@ func (c *Client) UpdateEntityChats() {
 			var4.ChatTimer--
 			if var4.ChatTimer == 0 {
 				var4.Chat = ""
+				var4.ChatSet = false // Java: var4.chatMessage = null (Client.java:9164 @32f3062)
 			}
 		}
 	}
@@ -10064,6 +10067,7 @@ func (c *Client) UpdateEntityChats() {
 			var5.ChatTimer--
 			if var5.ChatTimer == 0 {
 				var5.Chat = ""
+				var5.ChatSet = false // Java: var7.chatMessage = null (Client.java:9174 @32f3062)
 			}
 		}
 	}
@@ -12052,6 +12056,7 @@ func (c *Client) GetPlayerExtended2(arg1 int, arg2 int, arg3 *io.Packet, arg4 *p
 	}
 	if arg2&0x8 == 8 {
 		arg4.Chat = arg3.GStr()
+		arg4.ChatSet = true
 		arg4.ChatColor = 0
 		arg4.ChatStyle = 0
 		arg4.ChatTimer = 150
@@ -12107,6 +12112,7 @@ func (c *Client) GetPlayerExtended2(arg1 int, arg2 int, arg3 *io.Packet, arg4 *p
 					var17 := wordpack.Unpack(arg3, var16)
 					var18 := wordfilter.Filter(var17)
 					arg4.Chat = var18
+					arg4.ChatSet = true
 					arg4.ChatColor = var6 >> 8
 					arg4.ChatStyle = var6 & 0xFF
 					arg4.ChatTimer = 150
