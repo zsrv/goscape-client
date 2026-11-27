@@ -5964,15 +5964,16 @@ func (c *Client) UpdateInterfaceContent(arg1 *iftype.IfType) {
 }
 
 func (c *Client) SaveWave(arg0 []byte, arg1 int) bool {
-	// Java: signlink.wavesave rejects payloads over 2,000,000 bytes
-	// (signlink.java:255-257 @2e62978); the busy-slot (savereq) retry path
-	// is intentionally not reproduced by the in-memory audio seam
-	// (audit signlink-02).
-	if arg1 > 2000000 {
-		return false
-	}
+	// Java: Client.java:1451-1453 @2e62978 — `arg0 == null ? true :
+	// signlink.wavesave(arg0, arg1)`, so the nil check wins before
+	// wavesave's >2,000,000-byte reject (signlink.java:255-257); the
+	// busy-slot (savereq) retry path is intentionally not reproduced by the
+	// in-memory audio seam (audit signlink-02).
 	if arg0 == nil {
 		return true
+	}
+	if arg1 > 2000000 {
+		return false
 	}
 	audio.PlayWave(arg0[:arg1])
 	return true
