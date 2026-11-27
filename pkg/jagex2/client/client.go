@@ -8296,12 +8296,27 @@ func (c *Client) SortObjStacks(arg0, arg1 int) {
 	c.Scene.AddObjStack(var14.GetInterfaceModel(var5.Count), var11, c.GetHeightMapY(c.CurrentLevel, arg0*128+64, arg1*128+64), c.CurrentLevel, var13, arg1, arg0, var12)
 }
 
+// BuildScene ports buildScene (client.java:8519-8599 @cc3781d): the scene
+// assembly runs inside `try { ... } catch (Exception var13) { }`, and the
+// tail after it runs whether or not the assembly threw.
 func (c *Client) BuildScene() {
-	// Java: try { ... } catch (Exception) {} — empty swallow around the entire
-	// build-scene body (BZip2 decode + scene/landscape assembly). The Java
-	// finally-equivalent (LocType.modelCacheStatic.clear() + Pix3D.initPool(20)
-	// at the tail) is preserved unconditionally below. Any panic in Go
-	// propagates naturally.
+	c.buildSceneTry()
+	c.buildSceneTail()
+}
+
+// buildSceneTry is the body of buildScene's try block (client.java:8520-8593
+// @cc3781d). Java's empty catch (8594) swallows any Exception the build
+// throws — an ArrayIndexOutOfBounds on a loc id, level or occluder count
+// that bad map data pushes out of range, a BZip2 stream that runs past the
+// 100000-byte buffer, the NullPointerException of sortObjStacks'
+// addHead(null) — and carries on with the partly built scene. The recover
+// reproduces that; the log line is the only addition (Java is silent).
+func (c *Client) buildSceneTry() {
+	defer func() {
+		if r := recover(); r != nil {
+			log.Printf("client: buildScene: build failed, continuing as Java's empty catch does: %v", r)
+		}
+	}()
 	c.MinimapLevel = -1
 	c.MergedLocations.Clear()
 	c.LocList.Clear()
@@ -8376,6 +8391,11 @@ func (c *Client) BuildScene() {
 		v := var17.Value
 		c.AddLoc(v.Angle, v.X, v.Z, v.Layer, v.LocIndex, v.Shape, v.Plane)
 	}
+}
+
+// buildSceneTail is what buildScene runs after its try block,
+// unconditionally (client.java:8596-8598 @cc3781d).
+func (c *Client) buildSceneTail() {
 	loctype.ModelCacheStatic.Clear()
 	pix3d.InitPool(20)
 }
