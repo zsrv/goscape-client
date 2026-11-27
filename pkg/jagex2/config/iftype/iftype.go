@@ -253,15 +253,18 @@ func Init(arg0 *io.JagFile, arg1 *io.JagFile, arg2 []*pixfont.PixFont) {
 				com.Text = var4.GStr()
 				com.ActiveText = var4.GStr()
 			}
+			// Java: the four colours are g4() values (IfType.java:328-333
+			// @32f3062) — signed ints; Go's Packet.G4 returns the unsigned
+			// 32-bit value.
 			if com.Type == 1 || com.Type == 3 || com.Type == 4 {
-				com.Colour = var4.G4()
+				com.Colour = int(int32(var4.G4()))
 			}
 			if com.Type == 3 || com.Type == 4 {
-				com.ActiveColour = var4.G4()
-				com.OverColour = var4.G4()
+				com.ActiveColour = int(int32(var4.G4()))
+				com.OverColour = int(int32(var4.G4()))
 				// Java: IfType.java:332 @176a85f — new at 245.2; shifts all
 				// later type-3/4 reads by 4 bytes.
-				com.ActiveOverColour = var4.G4()
+				com.ActiveOverColour = int(int32(var4.G4()))
 			}
 			if com.Type == 5 {
 				var16 := var4.GStr()
@@ -319,7 +322,7 @@ func Init(arg0 *io.JagFile, arg1 *io.JagFile, arg2 []*pixfont.PixFont) {
 					com.Font = arg2[var11]
 				}
 				com.Shadowed = var4.G1() == 1
-				com.Colour = var4.G4()
+				com.Colour = int(int32(var4.G4())) // Java: g4(), signed (IfType.java:383 @32f3062)
 				com.MarginX = var4.G2B()
 				com.MarginY = var4.G2B()
 				com.Interactable = var4.G1() == 1
