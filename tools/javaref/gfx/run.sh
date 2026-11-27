@@ -23,3 +23,6 @@ awk '{ k = $1 " " $3; drawn = ($(NF-1) != "h=1475097681")
 
 # World3D.pointInsideTriangle / mulLightness: 60 lines per triangle-size tier.
 run FuzzWorldMath 60 "$root/pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt"
+
+# CollisionMap: 25 maps.
+run FuzzCollision 25 "$root/pkg/jagex2/dash3d/testdata/javaref_collision.txt"

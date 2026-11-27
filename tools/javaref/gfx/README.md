@@ -21,6 +21,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | harness | reference code exercised | fixture |
 |---|---|---|
 | `FuzzPix3D` | `Pix3D.gouraudTriangle` / `flatTriangle` / `textureTriangle` and the three span rasterisers, on a 96x64 frame | `pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt` |
+| `FuzzCollision` | `CollisionMap` (every edit and reach test) | `pkg/jagex2/dash3d/testdata/javaref_collision.txt` |
 | `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness` | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
 
 ### `FuzzPix3D`
@@ -40,3 +41,13 @@ Coordinate tiers: 0 on or just off the frame; 1 within ±600; 2 x within
 ±16000 with y up to ±100000; 3 everything within ±200000; 4 everything within
 ±2^30; 5 x within ±40000 with y within ±300. In tiers 3-5 the horizontal extent
 of an edge reaches 32768 px, where `(xB - xA) << 16` overflows a Java `int`.
+
+### `FuzzCollision`
+
+One line per operation, `<case> <operation> <arguments...> => <result>`. One
+map per case (`new sizeX sizeZ`, never square, so a transposed argument
+shows), then 30-80 operations with their arguments in the Java methods' own
+order (the Go methods keep that order at this revision). Edits print the size
+and a hash of the whole flag grid; the three `test*` methods print their
+boolean. About one position in twenty is on or over the map edge, where both
+sides must throw (`EXC:IDX`, which ends the case).
