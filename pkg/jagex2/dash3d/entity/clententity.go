@@ -21,9 +21,13 @@ type ClientEntity struct {
 	SeqTurnRightId  int
 	SeqRunID        int
 	Chat            string
-	ChatTimer       int
-	ChatColor       int
-	ChatStyle       int
+	// ChatSet is Java's `chatMessage != null` (ClientEntity.java:47,
+	// Client.java:6241 @176a85f): an EMPTY overhead line is still a line —
+	// it takes an overlay slot and pushes overlapping lines up.
+	ChatSet   bool
+	ChatTimer int
+	ChatColor int
+	ChatStyle int
 	// Java: ClientEntity damage/damageType/damageCycle = new int[4]
 	// (ClientEntity.java:98-104, new in 244) — up to four simultaneous
 	// hitsplats, each expiring 70 cycles after Hit() records it.
