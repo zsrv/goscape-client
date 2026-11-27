@@ -4,6 +4,7 @@ import (
 	"math/big"
 	"strings"
 	"sync"
+	"unicode/utf16"
 )
 
 // Packet buffer sizes selected by Alloc's typ argument; mirror Java's
@@ -173,14 +174,22 @@ func (p *Packet) P8(n int64) {
 
 // PJStr writes a Latin-1 (CP-1252-ish) encoded null-line-terminated string on
 // the wire. Java's `arg0.getBytes(0, arg0.length(), this.data, this.pos)`
-// (Packet.java:171) copies the low byte of each Java `char` (UTF-16 code unit)
+// (Packet.java:179) copies the low byte of each Java `char` (UTF-16 code unit)
 // into the byte array — i.e. Latin-1 encoding for any character < 256.
 //
-// In this port, Go strings hold UTF-8. We iterate runes and write a single
-// byte per rune (the low byte of the code point). Game strings are bounded to
-// Latin-1 in practice (only known non-ASCII glyph is '£' = U+00A3, which fits).
+// In this port, Go strings hold UTF-8. We iterate runes and write the low
+// byte of the code point. Game strings are bounded to Latin-1 in practice
+// (only known non-ASCII glyph is '£' = U+00A3, which fits). A character
+// outside the BMP is two Java chars (a surrogate pair), so Java writes two
+// bytes for it — the low byte of each half (Packet.java:178-182 @2e62978).
 func (p *Packet) PJStr(s string) {
 	for _, r := range s {
+		if r >= 0x10000 {
+			hi, lo := utf16.EncodeRune(r)
+			p.Data[p.Pos] = byte(hi)
+			p.Pos++
+			r = lo
+		}
 		p.Data[p.Pos] = byte(r)
 		p.Pos++
 	}
