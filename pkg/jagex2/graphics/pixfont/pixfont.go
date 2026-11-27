@@ -2,11 +2,30 @@ package pixfont
 
 import (
 	"math"
-	"math/rand"
 
 	"github.com/zsrv/goscape-client/pkg/jagex2/graphics/pix2d"
 	"github.com/zsrv/goscape-client/pkg/jagex2/io"
 )
+
+// javaRandom is java.util.Random's 48-bit linear congruential generator, the
+// setSeed / nextInt subset PixFont uses. The tooltip routine reseeds it on
+// every call and takes the glyph alpha and the extra spacing from its stream
+// (PixFont.java:185-186, 201 @cc3781d), so the sequence must be Java's:
+// math/rand is an unrelated generator.
+type javaRandom struct {
+	seed int64
+}
+
+func (r *javaRandom) SetSeed(seed int64) {
+	r.seed = (seed ^ 0x5DEECE66D) & (1<<48 - 1)
+}
+
+// NextInt is java.util.Random.nextInt(): the top 32 bits of the next state as
+// a signed int.
+func (r *javaRandom) NextInt() int {
+	r.seed = (r.seed*0x5DEECE66D + 0xB) & (1<<48 - 1)
+	return int(int32(r.seed >> 16))
+}
 
 // CHAR_LOOKUP maps a Latin-1 codepoint (0..255) to a glyph table index.
 // Index 94 is the "no glyph" sentinel; index 74 is the catch-all/default
@@ -43,7 +62,7 @@ type PixFont struct {
 	CharOffsetY    []int
 	CharAdvance    []int
 	DrawWidth      []int
-	Random         *rand.Rand
+	Random         javaRandom
 	Height         int
 }
 
@@ -253,12 +272,10 @@ func (p *PixFont) DrawStringTooltip(arg0 int, arg1 bool, arg3 int, arg4 int, arg
 	if arg5 == "" {
 		return
 	}
-	if p.Random == nil {
-		p.Random = rand.New(rand.NewSource(int64(arg0)))
-	} else {
-		p.Random.Seed(int64(arg0))
-	}
-	var8 := (p.Random.Int() & 0x1F) + 192
+	// Java: this.random.setSeed((long) arg0); (this.random.nextInt() & 0x1F) + 192
+	// (PixFont.java:185-186 @cc3781d)
+	p.Random.SetSeed(int64(arg0))
+	var8 := (p.Random.NextInt() & 0x1F) + 192
 	var11 := arg3 - p.Height
 	runes := []rune(arg5)
 	// C-style loop required: `i += 4` below must skip a `@xxx@` tag.
@@ -275,7 +292,7 @@ func (p *PixFont) DrawStringTooltip(arg0 int, arg1 bool, arg3 int, arg4 int, arg
 				p.DrawCharAlpha(p.CharMask[var10], arg6+p.CharOffsetX[var10], p.CharMaskHeight[var10], arg4, var11+p.CharOffsetY[var10], var8, p.CharMaskWidth[var10])
 			}
 			arg6 += p.CharAdvance[var10]
-			if p.Random.Int()&0x3 == 0 {
+			if p.Random.NextInt()&0x3 == 0 {
 				arg6++
 			}
 		}

@@ -1,7 +1,6 @@
 package pixfont
 
 import (
-	"math/rand"
 	"testing"
 )
 
@@ -84,18 +83,28 @@ func TestStringWidthTagSkip(t *testing.T) {
 	}
 }
 
-func TestRandReseedMatchesFreshSource(t *testing.T) {
-	// The DrawStringTooltip optimization reseeds a reused *rand.Rand instead of
-	// allocating a new source each call. This pins the stdlib guarantee that
-	// makes that behavior-preserving: Seed(seed) yields the same stream as
-	// New(NewSource(seed)).
-	const seed = int64(0x5eed)
-	fresh := rand.New(rand.NewSource(seed))
-	reused := rand.New(rand.NewSource(1))
-	reused.Seed(seed)
-	for i := range 10 {
-		if a, b := fresh.Int(), reused.Int(); a != b {
-			t.Fatalf("draw %d: fresh=%d reused=%d (reseed diverges from fresh source)", i, a, b)
+// TestJavaRandomMatchesJavaUtilRandom pins javaRandom against values printed
+// by java.util.Random (setSeed, then five nextInt). drawStringTooltip
+// (PixFont.java:181-206 @cc3781d) takes the glyph alpha and the extra spacing
+// from this stream; the frames themselves are replayed against the Java in
+// pix32.TestGraphics2DJavaRef (the "fanti" operations).
+func TestJavaRandomMatchesJavaUtilRandom(t *testing.T) {
+	cases := []struct {
+		seed int64
+		want []int
+	}{
+		{0, []int{-1155484576, -723955400, 1033096058, -1690734402, -1557280266}},
+		{42, []int{-1170105035, 234785527, -1360544799, 205897768, 1325939940}},
+		{-1, []int{1155099827, 1887904451, 52699159, -1941176418, -1451336087}},
+		{2147483647, []int{-1631654733, -398548285, -649748457, -779124834, -868491671}},
+	}
+	var r javaRandom
+	for _, tc := range cases {
+		r.SetSeed(tc.seed)
+		for i, want := range tc.want {
+			if got := r.NextInt(); got != want {
+				t.Fatalf("seed %d draw %d: NextInt() = %d, want %d", tc.seed, i, got, want)
+			}
 		}
 	}
 }
