@@ -37,3 +37,6 @@ run FuzzWorldMath 60 "$root/pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath
 
 # World3D: ten scenes of three frames each.
 run FuzzWorld 10 "$root/pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt" 204
+
+# CollisionMap: 25 maps.
+run FuzzCollision 25 "$root/pkg/jagex2/dash3d/testdata/javaref_collision.txt"

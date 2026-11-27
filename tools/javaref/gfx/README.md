@@ -21,6 +21,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | harness | reference code exercised | fixture |
 |---|---|---|
 | `FuzzPix3D` | `Pix3D.gouraudTriangle` / `flatTriangle` / `textureTriangle` and the three span rasterisers, on a 96x64 frame | `pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt` |
+| `FuzzCollision` | `CollisionMap` (every edit and reach test) | `pkg/jagex2/dash3d/testdata/javaref_collision.txt` |
 | `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `createLabelReferences` / `applyFrame` / `applyFrames` / `applyTransform`, `calculateNormals` / `applyLighting`, the bounds, `draw` / `drawSimple` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt` |
 | `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness` | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
 | `FuzzWorld` | `World3D` (every add / remove / query method, the shared-light merge, `setBridge`, `drawMinimapTile`, the occluder set-up and the occlusion tests, `draw` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt` |
@@ -114,3 +115,13 @@ rev-274 fixtures byte for byte.
 
 `FuzzWorld <cases> <out> <seed>`; the seed also fills the colour table and the
 texel buffers, so the Go test has to be given the same one.
+
+### `FuzzCollision`
+
+One map per case (`new sizeZ sizeX`, never square, so a transposed argument
+shows), then 30-80 operations in the argument order of the
+rev-274 methods (the harness passes them to the 245.2 ones: `blockground` is
+`setBlocked`, `unblockground` `removeBlocked`; `addloc` takes 245.2's extra
+dummy flag as false). Edits print the size and a hash of the whole flag grid; the three
+`test*` methods print their boolean. About one position in twenty is on or
+over the map edge, where both sides must throw.
