@@ -1,11 +1,13 @@
 import jagex2.dash3d.Occlude;
 import jagex2.dash3d.World3D;
+import jagex2.graphics.Pix3D;
 import java.io.*;
 
 // World3D.pointInsideTriangle (the ground click test) and World3D.mulLightness
 // on generated arguments: "tri <tier> mx my yA yB yC xA xB xC => true|false",
 // "tab hsl light => v" (mulLightness takes the light first); then
-// updateActiveOccluders and occluded ("occ", see below).
+// updateActiveOccluders and occluded ("occ", see below), and the visibility
+// maps World3D.init builds ("vis").
 public class FuzzWorldMath {
 	public static void main(String[] a) throws Exception {
 		int n = Integer.parseInt(a[0]);
@@ -79,6 +81,22 @@ public class FuzzWorldMath {
 				out.println(sb + " => " + World3D.activeOccluderCount + " " + o.mode + " " + o.minDeltaX + "," + o.maxDeltaX + "," + o.minDeltaZ + "," + o.maxDeltaZ + "," + o.minDeltaY + "," + o.maxDeltaY + " " + res);
 			}
 		}
+		// World3D.init with the client's own arguments (client.java:6211-6218):
+		// the 8 x 32 visibility maps draw() picks from, one hash per pitch step.
+		// "vis <far> <width> <height> <near> => <h0>,...,<h7>"
+		int[] dist = new int[9];
+		for (int i = 0; i < 9; i++) {
+			int angle = i * 32 + 128 + 15;
+			dist[i] = (angle * 3 + 600) * Pix3D.sinTable[angle] >> 16;
+		}
+		World3D.init(dist, 800, 512, 334, 500);
+		StringBuilder vis = new StringBuilder();
+		for (int p = 0; p < 8; p++) {
+			int h = 17;
+			for (int y = 0; y < 32; y++) for (int x = 0; x < 51; x++) for (int zz = 0; zz < 51; zz++) h = h * 31 + (World3D.visibilityMatrix[p][y][x][zz] ? 1 : 0);
+			vis.append(p > 0 ? "," : "").append(h);
+		}
+		out.println("vis 800 512 334 500 => " + vis);
 		out.close();
 	}
 }

@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/zsrv/goscape-client/pkg/jagex2/graphics/pix3d"
 )
 
 // TestWorldMathJavaRef replays testdata/javaref_worldmath.txt, recorded by
@@ -26,6 +28,9 @@ import (
 // largest there (a height difference of tens of thousands over a distance of
 // a few dozen units), but slope times distance stays inside an int for every
 // point within the 25 tiles that are drawn.
+//
+// The "vis" line is World3D.init with the client's own arguments: a hash of
+// each of the eight pitch steps' 32 visibility maps.
 func TestWorldMathJavaRef(t *testing.T) {
 	f, err := os.Open("testdata/javaref_worldmath.txt")
 	if err != nil {
@@ -56,6 +61,29 @@ func TestWorldMathJavaRef(t *testing.T) {
 			got = strconv.Itoa(w.MulLightness(a[1], a[0]))
 		case "occ":
 			got = refOcclude(w, a)
+		case "vis": // far, width, height, near; the client's call (client.java:6211-6218)
+			dist := make([]int, 9)
+			for i := range dist {
+				angle := i*32 + 128 + 15
+				dist[i] = ((angle*3 + 600) * pix3d.SinTable[angle]) >> 16
+			}
+			Init(dist, a[0], a[1], a[2], a[3])
+			var hs []string
+			for p := range 8 {
+				h := int32(17)
+				for y := range 32 {
+					for x := range 51 {
+						for z := range 51 {
+							h *= 31
+							if VisibilityMatrix[p][y][x][z] {
+								h++
+							}
+						}
+					}
+				}
+				hs = append(hs, strconv.Itoa(int(h)))
+			}
+			got = strings.Join(hs, ",")
 		default:
 			t.Fatalf("bad fixture line %q", line)
 		}
@@ -67,8 +95,8 @@ func TestWorldMathJavaRef(t *testing.T) {
 	if err := sc.Err(); err != nil {
 		t.Fatal(err)
 	}
-	if n != 660 {
-		t.Fatalf("replayed %d fixture lines, want 660", n)
+	if n != 661 {
+		t.Fatalf("replayed %d fixture lines, want 661", n)
 	}
 }
 

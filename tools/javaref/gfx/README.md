@@ -26,7 +26,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | `FuzzModel` | `Model` (both merges, the copy constructors, the transforms, `createLabelReferences` / `applyTransform` / `applyTransforms`, `calculateNormals` / `applyLighting`, the bounds, `draw` / `drawSimple` with mouse picking) | `pkg/jagex2/graphics/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
 | `FuzzWorld` | `World3D` (every add / remove / set / query method, `buildModels` with `mergeLocNormals` / `mergeGroundDecorationNormals` / `mergeNormals`, `setBridge`, `drawMinimapTile`, `updateActiveOccluders` and the occlusion tests, `draw` / `drawTile` / `drawTileUnderlay` / `drawTileOverlay` with mouse picking and ground clicks) and the scene types | `pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt`, `javaref_world_extreme.txt` |
 | `MapRun` | `World` (`loadGround`, `clearLandscape`, `loadLocations`, both `addLoc`s, `build`) with `World3D`, `LocType`, `FloType`, `Model` and `CollisionMap` behind it, over every map square of the packed cache | `pkg/jagex2/dash3d/world/testdata/javaref_maps.txt` (only with the third argument) |
-| `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness`, `World3D.updateActiveOccluders` / `occluded` for one occluder on a full-size scene | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
+| `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness`, `World3D.updateActiveOccluders` / `occluded` for one occluder on a full-size scene, the visibility maps of `World3D.init` | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
 
 ### `FuzzPix3D`
 
