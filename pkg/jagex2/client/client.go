@@ -5810,6 +5810,13 @@ func (c *Client) SaveWave(arg0 []byte, arg1 int) bool {
 	if arg0 == nil {
 		return true
 	}
+	// Java: signlink.wavesave rejects a length over 2,000,000 with false
+	// (signlink.java:255-257, reached from Client.java:1458 @176a85f); the
+	// caller then retries the wave once. Its busy-slot (savereq) reject is
+	// intentionally not reproduced by the in-memory audio seam.
+	if arg1 > 2000000 {
+		return false
+	}
 	audio.PlayWave(arg0[:arg1])
 	return true
 }
