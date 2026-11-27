@@ -13,7 +13,7 @@ import (
 	"github.com/zsrv/goscape-client/pkg/jagex2/client/clientextras"
 )
 
-// TestFindCacheDir walks findcachedir's candidates (signlink.java:180-203
+// TestFindCacheDir walks findcachedir's candidates (signlink.java:180-201
 // @cc3781d): roots that do not exist are skipped, the store directory is
 // created under the first one that does, and getuid then persists a uid there.
 // The search is pointed at a temp dir so nothing is left behind.

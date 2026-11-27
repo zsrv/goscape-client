@@ -53,8 +53,14 @@ var cond = sync.NewCond(&mu)
 var slotMu sync.Mutex
 
 var (
-	DNSReq        string
-	DNS           string
+	DNSReq string
+	// DNS is Java's `dns`, null until the first dnslookup (signlink.java:24,
+	// 307-310 @cc3781d). Its one reader concatenates it — "You last logged in
+	// ... from: " + signlink.dns (client.java:5717) — which Java renders as
+	// "null" when the last-login packet arrived while a viewport interface
+	// was open and no lookup was made (client.java:9835). Nothing tests it
+	// for null, so the text Java prints is held here.
+	DNS           string = "null"
 	LoadReq       string
 	LoadBuf       []byte
 	SaveReq       string
