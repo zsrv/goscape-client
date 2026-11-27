@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# run.sh <Client-Java checkout> <work dir>
+#
+# Compiles the Java reference client and the harnesses in this directory, runs
+# them, and rewrites the javaref_* fixtures under pkg/. See README.md.
+set -euo pipefail
+ref=$1
+work=$2
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$here/../../.." && pwd)
+mkdir -p "$work/classes" "$work/out"
+find "$ref/src/main/java" -name '*.java' >"$work/sources.txt"
+javac -nowarn -d "$work/classes" @"$work/sources.txt"
+javac -nowarn -cp "$work/classes" -d "$work/classes" "$here"/*.java
+run() { java -cp "$work/classes" "$@"; }
+
+# Pix3D triangles: 20 drawn cases and 4 throwing cases per (tier, routine).
+run FuzzPix3D 20000 "$work/out/pix3d.txt"
+awk '{ k = $1 " " $3; drawn = ($(NF-1) != "h=1475097681")
+       if ($NF == "e=" && drawn) { if (n[k]++ < 20) print }
+       else if ($NF != "e=") { if (m[k]++ < 4) print } }' "$work/out/pix3d.txt" \
+	>"$root/pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt"
