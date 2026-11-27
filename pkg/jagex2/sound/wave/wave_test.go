@@ -278,3 +278,41 @@ func TestGenerateWrapsLikeJavaInt(t *testing.T) {
 		},
 	})
 }
+
+// TestEnvelopeStartEndAreSigned covers Envelope.unpack (Envelope.java:43-47
+// @176a85f): start and end are g4() values, signed in Java. A descending or
+// negative frequency range is read back as a value above 2^31 if the sign is
+// dropped.
+func TestEnvelopeStartEndAreSigned(t *testing.T) {
+	runParity(t, []parityCase{
+		{
+			name: "negative frequency start",
+			tone: toneDef{
+				frequencyBase: env{form: 2, start: -3000, end: 4000, points: [][2]int{{0, 10000}, {65535, 50000}}},
+				amplitudeBase: env{form: 1, points: flat(30000)},
+				harmonics:     []harmonic{{100, 0, 0}},
+				reverbVolume:  100, length: 200,
+			},
+			n: 4410, bufHash: -7052143945470373108, waveLen: 4454, waveHash: -191014841263445009,
+		},
+		{
+			name: "negative modulation rate and release bounds",
+			tone: toneDef{
+				frequencyBase:    env{form: 3, start: 600, end: 100, points: flat(32768)},
+				amplitudeBase:    env{form: 1, points: flat(30000)},
+				frequencyModRate: &env{form: 2, start: -40, end: -5, points: flat(40000)},
+				frequencyModRng:  &env{form: 1, points: flat(9000)},
+				amplitudeModRate: &env{form: 1, start: -2, end: 30, points: flat(20000)},
+				amplitudeModRng:  &env{form: 1, points: flat(8000)},
+				release:          &env{form: 1, start: -500, end: 6000, points: [][2]int{{0, 3000}, {65535, 60000}}},
+				attack:           &env{form: 1, points: [][2]int{{0, 60000}, {65535, 2000}}},
+				harmonics:        []harmonic{{100, 0, 0}},
+				reverbVolume:     100, length: 300,
+			},
+			n: 6615, bufHash: -5124447763169677901, waveLen: 6659, waveHash: 4431217083184994770,
+		},
+	})
+	if got := Tracks[0].Tones[0].FrequencyBase.Start; got != -3000 {
+		t.Errorf("FrequencyBase.Start = %d, Java -3000", got)
+	}
+}
