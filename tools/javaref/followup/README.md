@@ -32,6 +32,7 @@ directory.
 | `ProjRun <flights> [full]` | `ClientProj` constructor, `updateVelocity`, `update`; `Math.tan` of the 256 launch angles | `entity.TestClientProjJavaRef`, `entity/testdata/javaref_proj.txt` (`ProjRun 60`) |
 | `EntityRun <rounds>` | `ClientEntity.move` / `step` / `hit` / `clearRoute`, `ClientPlayer.read`, `MapSpotAnim` | `playerentity.TestEntityJavaRef`, `playerentity/testdata/javaref_entity.txt` (`EntityRun 25`) |
 | `StructRun <ops>` | `LinkList`, `DoublyLinkList`, `HashTable`, `LruCache` | `datastruct.TestStructJavaRef`, `hashtable.TestHashTableJavaRef`, `datastruct/testdata/javaref_struct.txt` (`StructRun 3000`) |
+| `CacheModels <cache dir> <out> [blocks]` | `ObjType.getIcon` for every obj (stack counts, outlines, cert link) and every model the config classes build: `ObjType` (lit / inventory / worn / head), `NpcType` (plain, head, animated, walk-merged), `IdkType`, `SpotAnimType`, `LocType` (shapes x rotations, hill-skewed, animated), `Component` (plain, animated, npc head / obj / player head model types) | `config_test.TestCacheModelsJavaRef`, `config/testdata/javaref_cachemodels.txt` (`CacheModels <cache> <out> blocks`; needs `ICONDUMP_TEST_CACHE`) |
 | `ProgressBar <width> <height> <percent>...` | the rectangles of `GameShell.drawProgress` on an off-screen AWT image | `client.TestDrawProgressGameShell_BarGeometry` (`ProgressBar 789 532 0 25 100`) |
 | `FlameCatch` | `Client.runFlames` with no flame buffers: the catch-all around the flame loop | `client.TestRunFlamesSwallowsLoopFailure` |
 
