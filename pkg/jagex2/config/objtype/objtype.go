@@ -298,7 +298,16 @@ func (t *ObjType) ToCertificate() {
 	if var5 == 'A' || var5 == 'E' || var5 == 'I' || var5 == 'O' || var5 == 'U' {
 		var4 = "an"
 	}
-	t.Desc = []byte("Swap this note at any bank for " + var4 + " " + var3.Name + ".")
+	// Java: (...).getBytes() (ObjType.java:355 @cc3781d) emits ONE byte per
+	// char in the client's Latin-1 charset; []byte(string) would emit two
+	// UTF-8 bytes for a char like '£', which the Desc reader (Latin-1 -> UTF-8)
+	// would then show as two characters.
+	var6 := "Swap this note at any bank for " + var4 + " " + var3.Name + "."
+	desc := make([]byte, 0, len(var6))
+	for _, r := range var6 {
+		desc = append(desc, byte(r))
+	}
+	t.Desc = desc
 	t.Stackable = true
 }
 

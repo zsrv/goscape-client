@@ -56,3 +56,30 @@ func TestUnsetNameConcatenatesAsNull(t *testing.T) {
 		t.Errorf("after Reset: %q NameNull=%t, Java \"xnull\" (null)", got, obj.NameNull)
 	}
 }
+
+// TestToCertificateDescIsOneBytePerChar covers the note description
+// (ObjType.java:355 @cc3781d): Java's String.getBytes() writes one byte per
+// char. Expected bytes from RUNNING ObjType.get on the same two definitions
+// (tools/javaref/followup/CertDesc.java, JDK 25, -Dfile.encoding=ISO-8859-1):
+// obj 0 is named "£ coin", obj 1 is its certificate.
+func TestToCertificateDescIsOneBytePerChar(t *testing.T) {
+	prevDat, prevCount, prevOffsets, prevCache := objtype.Dat, objtype.Count, objtype.Offsets, objtype.Cache
+	t.Cleanup(func() {
+		objtype.Dat, objtype.Count, objtype.Offsets, objtype.Cache = prevDat, prevCount, prevOffsets, prevCache
+	})
+	objtype.Dat = io.NewPacket([]byte{2, 0xA3, ' ', 'c', 'o', 'i', 'n', 10, 0, 97, 0, 0, 98, 0, 0, 0})
+	objtype.Count = 2
+	objtype.Offsets = []int{0, 9}
+	objtype.Cache = make([]*objtype.ObjType, 10)
+	for i := range objtype.Cache {
+		objtype.Cache[i] = objtype.NewObjType()
+	}
+	obj := objtype.Get(1)
+	if obj.Name != "\u00a3 coin" {
+		t.Fatalf("name = %q, Java \"\u00a3 coin\"", obj.Name)
+	}
+	want := "Swap this note at any bank for a \xa3 coin."
+	if string(obj.Desc) != want {
+		t.Errorf("desc = % x\nJava   % x", obj.Desc, want)
+	}
+}

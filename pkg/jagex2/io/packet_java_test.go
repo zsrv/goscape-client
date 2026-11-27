@@ -220,3 +220,15 @@ func TestPacketMatchesJavaVectors(t *testing.T) {
 		}
 	}
 }
+
+// TestAllocOtherTypeIsMax: Packet.alloc gives every type other than 0 and 1
+// the 30000-byte buffer (Packet.java:72-78 @cc3781d; READ, not run — the
+// client only ever asks for type 1).
+func TestAllocOtherTypeIsMax(t *testing.T) {
+	for typ, want := range map[int]int{0: 100, 1: 5000, 2: 30000, 3: 30000, -1: 30000} {
+		p := Alloc(typ)
+		if p == nil || len(p.Data) != want {
+			t.Errorf("Alloc(%d): %v, Java allocates %d bytes", typ, p, want)
+		}
+	}
+}

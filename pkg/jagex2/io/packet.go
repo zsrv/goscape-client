@@ -73,7 +73,9 @@ func packetPool(typ int) *sync.Pool {
 	case 2:
 		return &CacheMax
 	default:
-		return nil
+		// Java: Packet.alloc's catch-all else — any type other than 0 or 1
+		// gets the 30000-byte buffer (Packet.java:76-78 @cc3781d).
+		return &CacheMax
 	}
 }
 
