@@ -1,0 +1,3000 @@
+dl pop => -
+lru get 5 => miss 0
+ll removehead => -
+ht get -11 => -
+ll iter => 
+dl pop => -
+lru get 5 => hit 0
+lru get 12 => miss 1
+dl pop => -
+dl push 15
+ll removehead => -
+lru get 11 => miss 2
+lru get 7 => miss 3
+ht put 42 10
+ht put 31 9
+dl pop => 15
+dl push 11
+ll addtail 10
+ll iter => 10,
+ll addhead 0
+ll unlink 12
+ll clear
+dl pop => 11
+dl uncache 3
+dl push 14
+ht put 46 15
+ht get 35 => -
+ll removehead => -
+ll riter => 
+ht get 0 => -
+dl push 9
+lru get 13 => miss 4
+dl pop => 14
+ht put -3 32
+ll riter => 
+dl pop => 9
+ll addtail 15
+dl pop => -
+ht put -9 6
+ll addhead 7
+ll addhead 13
+ll addhead 2
+ll addtail 4
+lru get 6 => miss 5
+ll addhead 13
+lru clear
+ll addtail 1
+dl push 1
+ll addtail 6
+ll addhead 19
+dl push 18
+dl pop => 1
+dl pop => 18
+lru get 0 => miss 6
+ll clear
+ht put 12 36
+lru get 13 => miss 7
+lru get 5 => miss 8
+ll removehead => -
+ll riter => 
+ll removehead => -
+dl pop => -
+ll addhead 14
+ll removehead => 14
+dl push 16
+lru get 3 => miss 9
+lru get 4 => miss 10
+ll addhead 14
+ht get 4 => -
+ll removehead => 14
+ht put 23 15
+lru get 10 => miss 11
+dl uncache 18
+ll addhead 9
+dl uncache 0
+ht put 19 21
+lru get 4 => hit 10
+lru get 9 => miss 12
+lru get 6 => miss 13
+ll removehead => 9
+ll addhead 2
+ll addhead 7
+lru get 6 => hit 13
+ll iter => 7,2,
+lru get 5 => hit 8
+lru get 6 => hit 13
+dl uncache 17
+ll addhead 2
+ll iter => 2,7,
+dl uncache 2
+ll addtail 8
+ll iter => 2,7,8,
+ht put 35 12
+ll iter => 2,7,8,
+ht put 34 28
+ll addtail 15
+ll unlink 3
+lru get 7 => miss 14
+ht put 14 8
+dl push 15
+ht put 18 8
+ll addtail 3
+lru get 13 => miss 15
+ll removehead => 2
+ht get 5 => -
+ht get 27 => -
+ll addhead 16
+dl pop => 16
+ll addtail 14
+ll riter => 14,3,15,8,7,16,
+ht get 38 => -
+dl uncache 2
+lru get 5 => hit 8
+dl push 8
+ll unlink 5
+dl push 9
+lru get 6 => hit 13
+ll addhead 11
+dl uncache 15
+lru get 5 => hit 8
+ll riter => 14,3,15,8,7,16,11,
+ll clear
+ll clear
+dl uncache 9
+ll riter => 
+dl pop => 8
+ll addtail 18
+ll iter => 18,
+lru get 2 => miss 16
+ht get 18 => 8
+dl push 17
+ht put 25 2
+lru get 3 => miss 17
+ll unlink 16
+ll addtail 19
+lru get 0 => miss 18
+dl pop => 17
+ht put 40 10
+lru clear
+dl push 0
+ll addtail 9
+dl uncache 7
+ht put -3 7
+ll addtail 15
+lru get 8 => miss 19
+ll riter => 15,9,19,18,
+dl push 7
+lru get 3 => miss 20
+dl push 15
+dl push 7
+dl push 13
+ll removehead => 18
+lru get 13 => miss 21
+ll iter => 19,9,15,
+ll addtail 12
+ht get -2 => -
+dl push 14
+dl push 6
+ht put 27 9
+ll riter => 12,15,9,19,
+ll iter => 19,9,15,12,
+lru get 6 => miss 22
+dl uncache 19
+dl uncache 17
+ll unlink 14
+ht put 2 28
+dl pop => 0
+ll addhead 16
+dl pop => 15
+ll addtail 14
+dl push 3
+dl push 13
+ll addhead 16
+ll addhead 16
+dl push 19
+lru get 13 => hit 21
+ht put 24 7
+lru get 13 => hit 21
+ll addtail 10
+dl uncache 19
+ll unlink 18
+dl push 5
+ll addhead 8
+ll iter => 8,16,19,9,15,12,14,10,
+ht put 10 24
+ll unlink 17
+lru get 1 => miss 23
+dl push 7
+ht put 3 1
+dl uncache 0
+lru get 3 => hit 20
+ll iter => 8,16,19,9,15,12,14,10,
+dl pop => 14
+dl pop => 6
+dl uncache 1
+ll riter => 10,14,12,15,9,19,16,8,
+lru get 6 => hit 22
+lru get 3 => hit 20
+ll addtail 10
+ll riter => 10,14,12,15,9,19,16,8,
+dl pop => 3
+dl push 7
+dl push 17
+dl push 4
+ll addhead 18
+dl push 1
+ht put 40 2
+dl pop => 13
+dl push 3
+dl push 16
+ll addtail 6
+ht get -9 => 6
+ll iter => 18,8,16,19,9,15,12,14,10,6,
+ll iter => 18,8,16,19,9,15,12,14,10,6,
+ll addtail 7
+ht get 40 => 10
+dl push 2
+ll iter => 18,8,16,19,9,15,12,14,10,6,7,
+ll unlink 19
+ll addhead 10
+ll addhead 15
+ll addtail 15
+ll addtail 3
+lru get 4 => miss 24
+dl push 15
+dl push 16
+ll addtail 16
+dl push 2
+dl push 6
+ll addhead 5
+dl push 15
+ll riter => 16,3,15,7,6,14,12,9,8,18,10,5,
+ll clear
+ll iter => 
+ll riter => 
+ll removehead => -
+dl push 2
+ll addtail 7
+lru get 8 => hit 19
+ll unlink 12
+dl pop => 5
+dl uncache 8
+ll riter => 7,
+ll riter => 7,
+ll iter => 7,
+ll addtail 4
+ll iter => 7,4,
+ll unlink 3
+dl pop => 7
+dl uncache 16
+lru get 3 => hit 20
+lru get 9 => miss 25
+dl push 4
+ll iter => 7,4,
+dl push 13
+dl push 3
+ll addtail 11
+ht put 33 6
+ll addtail 16
+lru clear
+lru get 12 => miss 26
+dl push 1
+ll riter => 16,11,4,7,
+ll iter => 7,4,11,16,
+ll iter => 7,4,11,16,
+lru get 0 => miss 27
+dl push 9
+ll removehead => 7
+lru get 10 => miss 28
+lru get 1 => miss 29
+ht put 6 39
+lru get 0 => hit 27
+dl pop => 17
+ll addtail 17
+dl pop => 6
+ll iter => 4,11,16,17,
+ll removehead => 4
+lru get 8 => miss 30
+dl pop => 15
+dl push 13
+ll addhead 5
+ht put 33 37
+ll addtail 4
+dl pop => 2
+ll addhead 17
+ll addhead 4
+ll addtail 5
+lru get 11 => miss 31
+ll addhead 8
+lru get 12 => hit 26
+ll addtail 11
+ht put 12 3
+ht get 27 => 9
+dl pop => 4
+lru get 10 => hit 28
+dl push 9
+ll addtail 1
+dl pop => 3
+ht get 17 => -
+ll iter => 8,4,17,16,5,11,1,
+ll unlink 15
+lru get 11 => hit 31
+dl push 19
+dl push 5
+ht put -14 7
+ll addtail 9
+ht get 27 => 9
+ll addtail 13
+dl push 4
+dl push 4
+ht get -9 => -
+ht put -5 17
+lru get 12 => hit 26
+dl uncache 2
+ll addhead 4
+ll addhead 13
+dl push 6
+ll unlink 10
+ll iter => 13,4,8,17,16,5,11,1,9,
+ll riter => 9,1,11,5,16,17,8,4,13,
+dl push 9
+ht get 24 => -
+ll addtail 18
+lru get 5 => miss 32
+ll unlink 16
+ll unlink 13
+lru get 1 => miss 33
+lru get 12 => hit 26
+ht get 34 => -
+ll removehead => 4
+lru get 10 => hit 28
+ll unlink 15
+ll addtail 14
+ht put 1 19
+ll addtail 4
+lru get 6 => miss 34
+dl pop => 1
+ht put 18 31
+ll clear
+lru get 11 => hit 31
+ht put 23 1
+ht get 45 => -
+ll addhead 4
+dl push 8
+lru get 2 => miss 35
+lru get 4 => miss 36
+dl push 10
+ll riter => 4,
+ll addtail 11
+ll riter => 11,4,
+ll addtail 14
+ll addhead 7
+ht put 0 2
+ll addhead 14
+ll addtail 0
+dl pop => 13
+ll addhead 0
+dl push 2
+lru get 8 => miss 37
+dl push 5
+ll unlink 19
+ll iter => 0,14,7,4,11,
+ll iter => 0,14,7,4,11,
+ll unlink 9
+dl push 10
+ll removehead => 0
+ll iter => 14,7,4,11,
+ll iter => 14,7,4,11,
+ll addhead 14
+ht put 5 14
+ll removehead => 14
+ll unlink 9
+ll addhead 1
+ll iter => 1,7,4,11,
+lru get 7 => miss 38
+ht get 4 => -
+ll addtail 3
+dl pop => 19
+ll removehead => 1
+ll addhead 12
+dl push 5
+ht get 47 => -
+ht get -2 => -
+dl push 0
+lru get 9 => miss 39
+ll addtail 8
+lru get 4 => hit 36
+ll addtail 16
+ll addhead 11
+dl pop => 4
+ll addtail 9
+dl pop => 6
+ll riter => 9,16,8,3,4,7,12,11,
+dl push 14
+lru get 8 => hit 37
+ll addtail 2
+ll iter => 11,12,7,4,3,8,16,9,2,
+ht put -16 31
+dl uncache 13
+dl push 7
+lru get 1 => miss 40
+lru get 8 => hit 37
+ll removehead => 11
+dl push 6
+dl push 18
+dl pop => 9
+dl pop => 8
+dl push 13
+ht put -12 4
+ht put 31 3
+lru get 13 => miss 41
+ll addtail 6
+ll clear
+ll unlink 0
+ll removehead => -
+dl push 0
+ht put -9 10
+lru get 7 => hit 38
+dl pop => 2
+ll addhead 8
+dl pop => 10
+ht get 42 => -
+ht get 12 => 36
+ll addhead 17
+ll unlink 19
+dl push 18
+ht put -3 18
+dl push 16
+dl push 11
+ll riter => 8,17,
+lru get 13 => hit 41
+ll addtail 19
+ll unlink 8
+ll addtail 11
+dl push 1
+lru get 12 => miss 42
+dl uncache 1
+dl pop => 5
+ll iter => 17,19,11,
+ll addtail 6
+ll removehead => 17
+lru get 7 => hit 38
+dl pop => 14
+lru get 11 => miss 43
+dl push 8
+dl push 1
+ll addtail 9
+ll iter => 19,11,6,9,
+ll addtail 0
+lru get 3 => miss 44
+ll unlink 6
+dl push 0
+ht get 43 => -
+dl push 7
+ll addhead 16
+ll addtail 19
+dl push 19
+ht put 10 28
+ll removehead => 16
+lru get 1 => miss 45
+lru get 6 => miss 46
+ll unlink 6
+lru clear
+lru get 3 => miss 47
+dl pop => 6
+ht get -13 => -
+dl uncache 1
+lru get 8 => miss 48
+lru get 7 => miss 49
+dl push 5
+dl push 16
+dl push 17
+lru clear
+lru get 7 => miss 50
+lru get 8 => miss 51
+ht get 24 => -
+ll iter => 11,9,0,19,
+lru get 11 => miss 52
+ll unlink 9
+dl push 6
+ll addtail 1
+dl pop => 13
+ll addtail 10
+ht get 1 => 19
+ll iter => 11,0,19,1,10,
+dl uncache 17
+ht put -15 31
+dl pop => 18
+ll addtail 1
+ht get -6 => -
+lru clear
+lru get 13 => miss 53
+ll removehead => 11
+ht get -7 => -
+ht put 10 28
+dl push 1
+ll iter => 0,19,10,1,
+dl pop => 11
+dl push 19
+ll addtail 4
+ht get -1 => -
+ll unlink 1
+lru get 6 => miss 54
+dl uncache 18
+dl push 15
+dl pop => 8
+ll clear
+lru get 3 => miss 55
+ll addtail 13
+lru get 8 => miss 56
+dl uncache 18
+dl pop => 0
+dl push 3
+ht put -15 3
+dl pop => 7
+ht get 35 => 12
+dl uncache 18
+ll addtail 9
+ll addtail 17
+dl pop => 5
+ll addtail 7
+ll addhead 8
+lru get 3 => hit 55
+ll addtail 14
+lru get 13 => hit 53
+ll riter => 14,7,17,9,13,8,
+ll iter => 8,13,9,17,7,14,
+ll addtail 1
+ll removehead => 8
+dl push 7
+ll riter => 1,14,7,17,9,13,
+ll addtail 15
+ht get 29 => -
+dl uncache 9
+ht get 44 => -
+dl pop => 16
+lru get 5 => miss 57
+lru get 8 => hit 56
+ht put 14 28
+ht get 22 => -
+dl pop => 6
+dl push 17
+ht put 40 17
+ll removehead => 13
+lru get 10 => miss 58
+ll riter => 15,1,14,7,17,9,
+ll addtail 5
+ll addtail 1
+ll addhead 11
+ll riter => 1,5,15,14,7,17,9,11,
+lru get 6 => hit 54
+ll addhead 8
+ht put 28 7
+ll addhead 14
+ll removehead => 14
+dl pop => 1
+lru get 13 => hit 53
+ll addtail 19
+ht get 9 => -
+dl pop => 19
+ll addtail 9
+ll unlink 11
+dl push 15
+ll unlink 5
+ht put 17 22
+ht get 20 => -
+lru get 11 => miss 59
+ll addhead 8
+ll removehead => 8
+lru get 8 => hit 56
+lru get 2 => miss 60
+dl push 1
+lru get 0 => miss 61
+ll addtail 9
+dl push 8
+ll addhead 11
+ll addhead 16
+ll addhead 13
+lru get 8 => hit 56
+ll addhead 7
+ll unlink 18
+lru get 10 => miss 62
+ll riter => 9,19,1,15,17,11,16,13,7,
+ht get 22 => -
+dl pop => 3
+ht put 24 22
+ll unlink 1
+dl uncache 16
+lru get 4 => miss 63
+ht put -13 21
+ll iter => 7,13,16,11,17,15,19,9,
+lru get 13 => miss 64
+ll unlink 6
+ll removehead => 7
+ll removehead => 13
+lru get 5 => miss 65
+ll removehead => 16
+dl push 2
+dl pop => 7
+ht put 17 7
+ll riter => 9,19,15,17,11,
+dl pop => 17
+ht put 9 32
+dl uncache 10
+ll addtail 17
+dl uncache 11
+ll unlink 17
+lru get 1 => miss 66
+ll removehead => 11
+ll unlink 0
+lru get 10 => hit 62
+ht get 35 => 12
+ll addtail 17
+ll iter => 15,19,9,17,
+ll iter => 15,19,9,17,
+dl push 12
+ll addtail 10
+ll addtail 15
+ll unlink 6
+ll riter => 15,10,17,9,19,
+ll unlink 15
+ll iter => 19,9,17,10,
+ht get 27 => 9
+dl uncache 13
+ll addhead 13
+dl push 11
+ll unlink 5
+ll riter => 10,17,9,19,13,
+lru get 12 => miss 67
+ll riter => 10,17,9,19,13,
+dl push 16
+ll unlink 16
+ll addtail 9
+dl pop => 15
+ht put 13 28
+ht put 14 37
+dl pop => 1
+ll addtail 16
+ll addtail 5
+ll addtail 12
+dl pop => 8
+ll addhead 9
+dl uncache 18
+ll unlink 2
+lru get 5 => hit 65
+ll addhead 0
+ht get 19 => -
+ll removehead => 0
+ll addtail 10
+ll addtail 8
+lru get 3 => miss 68
+lru get 12 => hit 67
+ht put 1 37
+ll addtail 15
+ll iter => 9,13,19,17,16,5,12,10,8,15,
+ht put 40 23
+lru clear
+dl push 15
+dl push 16
+ll unlink 0
+dl pop => 2
+ll addhead 13
+ll removehead => 13
+dl push 15
+ht get -15 => 31
+lru get 0 => miss 69
+ll iter => 9,19,17,16,5,12,10,8,15,
+lru get 3 => miss 70
+ll addhead 18
+dl pop => 12
+dl uncache 5
+dl push 18
+lru get 5 => miss 71
+ll riter => 15,8,10,12,5,16,17,19,9,18,
+ht get 33 => 6
+ht get 43 => -
+ll addtail 4
+ll unlink 17
+ll removehead => 18
+ll unlink 10
+ll removehead => 9
+ll unlink 14
+dl pop => 11
+ll addtail 11
+lru get 3 => hit 70
+ll addhead 16
+dl uncache 3
+lru get 11 => miss 72
+ht put -5 7
+ll iter => 16,19,5,12,8,15,4,11,
+dl push 0
+lru get 1 => miss 73
+ll riter => 11,4,15,8,12,5,19,16,
+ll addhead 17
+ll addhead 13
+lru get 7 => miss 74
+dl push 7
+dl pop => 16
+ll iter => 13,17,16,19,5,12,8,15,4,11,
+lru get 8 => miss 75
+ll iter => 13,17,16,19,5,12,8,15,4,11,
+lru get 1 => hit 73
+ht get 28 => -
+dl push 7
+ll addtail 3
+ll addtail 6
+ll addtail 16
+lru get 12 => miss 76
+ll riter => 16,6,3,11,4,15,8,12,5,19,17,13,
+ht put 17 36
+dl pop => 15
+dl pop => 18
+ll iter => 13,17,19,5,12,8,15,4,11,3,6,16,
+lru get 5 => miss 77
+ll riter => 16,6,3,11,4,15,8,12,5,19,17,13,
+dl uncache 8
+ll addtail 10
+dl pop => 0
+ll addtail 13
+ll unlink 9
+ht put -7 26
+lru get 11 => hit 72
+ht get 32 => -
+dl pop => 7
+ht put 5 24
+ht get 13 => 28
+dl uncache 1
+lru get 13 => miss 78
+ht put 31 9
+ll addhead 9
+dl push 9
+ht put 5 36
+ht put 2 8
+ll removehead => 9
+ll addtail 1
+ht put -5 30
+lru get 12 => hit 76
+ht get 31 => 9
+ll clear
+ll unlink 18
+lru get 11 => hit 72
+ll addhead 13
+ll addtail 1
+lru get 6 => miss 79
+dl push 0
+dl pop => 9
+ll iter => 13,1,
+dl push 10
+dl push 1
+lru get 4 => miss 80
+dl uncache 1
+lru get 13 => hit 78
+ll addtail 17
+lru get 10 => miss 81
+ll addtail 3
+lru get 13 => hit 78
+ll addhead 3
+ht get 28 => -
+ht put -2 4
+ll addhead 17
+ll unlink 3
+dl push 2
+ht get 45 => -
+ll addtail 2
+lru get 9 => miss 82
+dl pop => 0
+ll iter => 17,13,1,2,
+dl uncache 3
+lru get 11 => hit 72
+ll addtail 9
+ll addtail 7
+ll addtail 9
+lru get 8 => miss 83
+ll unlink 9
+ht put 36 30
+ll iter => 17,13,1,2,7,
+lru get 5 => miss 84
+lru get 1 => miss 85
+ll addhead 18
+lru get 12 => miss 86
+ll addhead 7
+ht put 1 17
+lru get 3 => miss 87
+lru get 3 => hit 87
+ht put 32 34
+dl push 10
+dl push 1
+ht get 29 => -
+dl uncache 0
+ll addhead 13
+ll unlink 10
+lru get 7 => miss 88
+lru get 3 => hit 87
+lru get 1 => hit 85
+lru get 9 => miss 89
+ll addtail 1
+ll addtail 15
+ll addtail 6
+ll addhead 4
+ll addtail 7
+ht get 47 => -
+ll removehead => 4
+ll unlink 11
+ht get -3 => 18
+ll riter => 7,6,15,1,2,17,18,13,
+dl uncache 14
+ll addhead 0
+dl uncache 12
+ht put 44 16
+dl uncache 1
+ht get 14 => -
+ll unlink 4
+ht get 3 => -
+ll unlink 18
+dl push 4
+ht put 9 10
+lru get 11 => miss 90
+ll addtail 5
+dl push 5
+dl push 13
+ll addhead 11
+ll addtail 18
+lru get 13 => miss 91
+ll addtail 18
+ht put -1 19
+ll removehead => 11
+lru get 5 => miss 92
+ll removehead => 0
+lru get 11 => hit 90
+dl push 10
+lru get 4 => miss 93
+ll addtail 12
+dl push 11
+ll addhead 17
+dl uncache 15
+ll unlink 2
+ht put 16 1
+ll riter => 12,18,5,7,6,15,1,13,17,
+dl uncache 3
+ll addtail 3
+dl push 13
+ll unlink 0
+lru get 9 => hit 89
+ll addtail 0
+ll unlink 15
+dl push 12
+dl pop => 2
+dl push 16
+ht put -15 4
+lru get 7 => miss 94
+dl uncache 15
+ll addtail 8
+dl uncache 8
+ht get -9 => -
+ll addhead 13
+ll addtail 19
+dl push 19
+lru get 8 => miss 95
+ll addtail 17
+dl push 7
+ll addtail 15
+ll iter => 13,1,6,7,5,18,12,3,0,8,19,17,15,
+ll removehead => 13
+ll addtail 16
+ll iter => 1,6,7,5,18,12,3,0,8,19,17,15,16,
+ht put 27 31
+dl pop => 4
+ll addtail 1
+lru get 6 => miss 96
+ht put 13 36
+dl pop => 5
+dl pop => 10
+lru get 3 => miss 97
+dl push 4
+lru get 0 => miss 98
+ll addhead 5
+ht get 18 => -
+ht put 41 11
+dl push 0
+ll riter => 1,16,15,17,19,8,0,3,12,18,7,6,5,
+ll addhead 11
+dl push 16
+dl push 18
+ht get 6 => 39
+ll removehead => 11
+dl uncache 13
+ht put 6 32
+lru get 12 => miss 99
+ll addhead 15
+ht get 36 => 30
+ll unlink 7
+ll addtail 17
+ll removehead => 15
+lru get 10 => miss 100
+dl push 3
+ht get 33 => 6
+ht get 18 => -
+dl pop => 11
+dl push 4
+lru get 11 => miss 101
+ll addhead 15
+dl uncache 6
+dl uncache 8
+ll unlink 1
+ll iter => 15,5,6,18,12,3,0,8,19,16,17,
+dl push 7
+lru get 8 => miss 102
+ll iter => 15,5,6,18,12,3,0,8,19,16,17,
+ll unlink 1
+dl pop => 12
+lru get 6 => miss 103
+dl push 1
+ll addhead 1
+ll riter => 17,16,19,8,0,3,12,18,6,5,15,1,
+ll riter => 17,16,19,8,0,3,12,18,6,5,15,1,
+dl push 3
+dl uncache 8
+dl pop => 19
+dl pop => 0
+lru get 4 => miss 104
+ll addtail 8
+ll riter => 8,17,16,19,0,3,12,18,6,5,15,1,
+ll unlink 19
+ll clear
+dl push 18
+ll addtail 16
+lru get 4 => hit 104
+dl push 8
+ll iter => 16,
+dl pop => 16
+ll removehead => 16
+lru get 4 => hit 104
+ll iter => 
+ll riter => 
+dl push 3
+lru get 9 => miss 105
+ht get 41 => 11
+ht get -14 => -
+dl push 8
+lru get 7 => miss 106
+ll iter => 
+ht get 36 => 30
+dl uncache 2
+ht put 47 9
+ll addtail 3
+ll riter => 3,
+dl push 7
+ht put 27 7
+lru get 9 => hit 105
+ll iter => 3,
+lru get 13 => miss 107
+lru get 1 => miss 108
+ll unlink 4
+ll removehead => 3
+ll addhead 18
+ll addtail 13
+ll addtail 8
+dl pop => 4
+ll addtail 4
+ll addtail 12
+dl uncache 3
+lru get 0 => miss 109
+lru get 4 => hit 104
+dl push 9
+ll addtail 13
+ll iter => 18,8,4,12,13,
+lru get 13 => hit 107
+ll addtail 12
+ht get 38 => -
+lru get 5 => miss 110
+ll removehead => 18
+dl uncache 15
+dl uncache 2
+ht put 12 29
+ht put 45 19
+lru get 12 => miss 111
+ht put 7 16
+dl pop => 1
+ll iter => 8,4,13,12,
+ll iter => 8,4,13,12,
+dl pop => 18
+ht put 17 11
+ht put 39 26
+ll addtail 19
+dl push 9
+ht get 6 => 39
+ll addtail 14
+ll removehead => 8
+ll addtail 16
+lru get 11 => miss 112
+ll removehead => 4
+ll addtail 13
+ll riter => 13,16,14,19,12,
+ll addtail 10
+ll iter => 12,19,14,16,13,10,
+ll unlink 1
+ll addhead 0
+dl pop => 8
+dl push 7
+ll iter => 0,12,19,14,16,13,10,
+ll addtail 12
+lru get 9 => miss 113
+ht put 25 21
+ll iter => 0,19,14,16,13,10,12,
+lru get 6 => miss 114
+ll clear
+ll unlink 12
+lru clear
+ll clear
+dl uncache 10
+ht put 19 18
+ll unlink 9
+ht put 26 26
+ht get 37 => -
+ll addhead 0
+ht get -16 => -
+dl pop => 9
+ll iter => 0,
+dl push 13
+ht put 32 5
+lru get 3 => miss 115
+lru get 2 => miss 116
+lru get 8 => miss 117
+dl push 3
+lru get 5 => miss 118
+ll removehead => 0
+lru get 11 => miss 119
+dl pop => 7
+dl push 18
+dl pop => 13
+ll addtail 19
+ll addtail 5
+lru get 8 => hit 117
+ll unlink 11
+ht put 33 28
+ll unlink 13
+ll riter => 5,19,
+ll removehead => 19
+dl push 5
+ht put 47 18
+ll addtail 14
+ht get 19 => -
+ht get 30 => -
+ll unlink 13
+dl uncache 2
+ll addtail 1
+ll addtail 13
+lru get 6 => miss 120
+ht get 24 => 22
+ll iter => 5,14,1,13,
+dl push 17
+dl push 18
+ht put 2 12
+ll addtail 9
+lru get 10 => miss 121
+lru get 6 => hit 120
+lru clear
+ht put -4 11
+dl pop => 3
+ll clear
+ll addhead 19
+dl pop => 5
+ll addhead 4
+dl uncache 10
+ll addtail 18
+ht get 5 => 14
+ll iter => 4,19,18,
+ht get 46 => -
+lru get 0 => miss 122
+ll riter => 18,19,4,
+lru get 0 => hit 122
+dl push 2
+dl pop => 17
+ht get 24 => 22
+ll riter => 18,19,4,
+ll addhead 6
+dl push 14
+ll addtail 7
+ll addtail 7
+lru get 11 => miss 123
+ll removehead => 6
+lru get 12 => miss 124
+ll addtail 10
+ll addhead 0
+ll addhead 19
+ll addtail 17
+lru get 12 => hit 124
+ll iter => 19,0,4,18,7,10,17,
+ht get 9 => 10
+dl push 4
+ll iter => 19,0,4,18,7,10,17,
+ll addhead 18
+ll addtail 6
+dl push 3
+dl uncache 5
+lru get 0 => hit 122
+dl pop => 18
+ll addhead 17
+ll unlink 11
+ht put -1 28
+dl push 1
+ll iter => 17,18,19,0,4,7,10,6,
+dl pop => 2
+dl push 7
+ht get 28 => -
+ll removehead => 17
+dl push 12
+ll addhead 1
+ht put 41 12
+ll addtail 5
+ll removehead => 1
+dl push 7
+ll addtail 14
+ll addhead 8
+ht get 7 => 16
+ll iter => 8,18,19,0,4,7,10,6,5,14,
+lru get 12 => hit 124
+ll addhead 1
+ll iter => 1,8,18,19,0,4,7,10,6,5,14,
+dl pop => 14
+ht get 47 => 9
+ht get 32 => 34
+dl pop => 4
+ll iter => 1,8,18,19,0,4,7,10,6,5,14,
+ht put -2 5
+ll removehead => 1
+dl pop => 3
+ht put 42 2
+ht put 21 21
+lru get 9 => miss 125
+dl push 12
+ll riter => 14,5,6,10,7,4,0,19,18,8,
+ll iter => 8,18,19,0,4,7,10,6,5,14,
+ht get 41 => 12
+lru get 2 => miss 126
+ht get -7 => -
+lru get 9 => hit 125
+dl uncache 6
+dl push 19
+ll addhead 13
+dl push 7
+ll riter => 14,5,6,10,7,4,0,19,18,8,13,
+dl uncache 0
+ll iter => 13,8,18,19,0,4,7,10,6,5,14,
+ll addhead 3
+lru get 6 => miss 127
+lru get 0 => hit 122
+dl push 12
+dl push 10
+ht put 39 1
+ll addtail 3
+dl pop => 1
+dl push 5
+ll unlink 15
+dl push 10
+dl pop => 19
+ll riter => 3,14,5,6,10,7,4,0,19,18,8,13,
+ll addtail 5
+lru get 7 => miss 128
+ll removehead => 13
+ll unlink 13
+lru get 12 => hit 124
+dl push 9
+dl uncache 0
+dl push 0
+ll addtail 9
+ll riter => 9,5,3,14,6,10,7,4,0,19,18,8,
+dl push 17
+dl pop => 7
+ht put 19 33
+ht get 29 => -
+ht put 22 20
+ll riter => 9,5,3,14,6,10,7,4,0,19,18,8,
+lru get 3 => miss 129
+lru get 11 => miss 130
+ll addtail 16
+ll addhead 5
+ll addtail 13
+ll addtail 10
+ll removehead => 5
+dl uncache 2
+dl uncache 11
+ll riter => 10,13,16,9,3,14,6,7,4,0,19,18,8,
+ht get 22 => 20
+lru get 1 => miss 131
+dl pop => 12
+dl push 6
+ht get 1 => 37
+ht put 41 30
+ht get 8 => -
+ll riter => 10,13,16,9,3,14,6,7,4,0,19,18,8,
+dl uncache 2
+ht put 21 32
+ll addtail 10
+lru get 5 => miss 132
+ll addhead 3
+ht put 43 22
+dl uncache 0
+dl pop => 5
+dl pop => 10
+dl push 13
+ll riter => 10,13,16,9,14,6,7,4,0,19,18,8,3,
+ll iter => 3,8,18,19,0,4,7,6,14,9,16,13,10,
+dl pop => 9
+dl pop => 17
+ht put 44 38
+ll iter => 3,8,18,19,0,4,7,6,14,9,16,13,10,
+ll addtail 7
+ll iter => 3,8,18,19,0,4,6,14,9,16,13,10,7,
+lru get 1 => hit 131
+ht get 2 => 8
+dl push 8
+dl push 1
+ll addtail 9
+lru get 6 => miss 133
+ll addtail 2
+dl push 6
+dl push 15
+ht get -7 => -
+ll addhead 7
+dl push 15
+dl uncache 19
+lru get 11 => hit 130
+lru get 12 => hit 124
+ll riter => 2,9,10,13,16,14,6,4,0,19,18,8,3,7,
+lru clear
+ll riter => 2,9,10,13,16,14,6,4,0,19,18,8,3,7,
+ll removehead => 7
+dl pop => 13
+ll riter => 2,9,10,13,16,14,6,4,0,19,18,8,3,
+lru get 2 => miss 134
+ht put 42 31
+lru get 11 => miss 135
+lru get 10 => miss 136
+ll addhead 4
+ht get 40 => 23
+dl push 14
+ll removehead => 4
+dl pop => 8
+dl uncache 19
+dl pop => 1
+ll iter => 3,8,18,19,0,6,14,16,13,10,9,2,
+dl push 16
+ll addtail 2
+lru get 7 => miss 137
+ht put 41 3
+ll unlink 4
+ht get 14 => -
+ll addtail 9
+ll addtail 13
+ht put 12 22
+ll removehead => 3
+dl uncache 17
+ll iter => 8,18,19,0,6,14,16,10,2,9,13,
+ht get -14 => -
+ll addhead 4
+lru get 9 => miss 138
+ll riter => 13,9,2,10,16,14,6,0,19,18,8,4,
+ht put 8 11
+dl uncache 1
+dl uncache 5
+ll addhead 18
+ht get -2 => 5
+ht get -2 => 5
+ll iter => 18,4,8,19,0,6,14,16,10,2,9,13,
+dl uncache 8
+dl uncache 9
+dl pop => 6
+ht get 32 => 34
+ll addtail 10
+ll addtail 12
+lru get 4 => miss 139
+lru get 13 => miss 140
+lru get 11 => hit 135
+ll iter => 18,4,8,19,0,6,14,16,2,9,13,10,12,
+ll addtail 1
+dl pop => 15
+ll addtail 18
+dl uncache 18
+lru get 11 => hit 135
+ht put 3 0
+lru get 7 => hit 137
+dl pop => 14
+ll addtail 5
+lru get 10 => hit 136
+ll iter => 4,8,19,0,6,14,16,2,9,13,10,12,1,18,5,
+dl pop => 16
+dl uncache 1
+dl pop => -
+dl push 17
+dl pop => 17
+ll addhead 19
+ll clear
+lru get 3 => miss 141
+dl push 8
+ll addtail 3
+ht put 8 26
+ht get -3 => -
+ht get 4 => -
+dl pop => 8
+ll removehead => 3
+dl push 2
+ht get 15 => -
+dl pop => 2
+ll addhead 5
+dl push 2
+dl push 3
+ll addtail 9
+ll removehead => 5
+ll addhead 11
+dl push 6
+ll addtail 11
+dl pop => 2
+ht get 47 => 9
+lru get 9 => miss 142
+dl uncache 0
+dl uncache 7
+dl push 9
+dl uncache 11
+ll unlink 14
+ll addhead 4
+ll addhead 13
+dl push 10
+lru get 4 => miss 143
+dl push 14
+dl uncache 13
+ht put 23 17
+ll addtail 18
+ll addhead 14
+lru get 7 => hit 137
+dl push 14
+ll addhead 6
+dl push 18
+ll iter => 6,14,13,4,9,11,18,
+ll removehead => 6
+ll riter => 18,11,9,4,13,14,
+dl push 4
+dl pop => 3
+dl pop => 6
+ll addtail 10
+ll unlink 16
+ht put -12 26
+dl pop => 9
+lru get 13 => miss 144
+ht put 17 13
+lru get 0 => miss 145
+ll riter => 10,18,11,9,4,13,14,
+ht put -14 30
+ll riter => 10,18,11,9,4,13,14,
+dl uncache 10
+ht put 18 36
+ll removehead => 14
+ht put 2 35
+ll removehead => 13
+lru get 1 => miss 146
+dl pop => 14
+ht put -14 28
+ll unlink 14
+dl uncache 11
+ht put 13 22
+lru get 2 => miss 147
+ht put 29 10
+ll addhead 7
+ht get -14 => 30
+ht put 40 4
+ll addtail 5
+lru get 12 => miss 148
+dl uncache 9
+dl uncache 6
+lru get 1 => hit 146
+dl uncache 10
+dl push 15
+lru get 2 => hit 147
+dl push 8
+ll addtail 16
+ll removehead => 7
+dl pop => 18
+lru get 13 => hit 144
+dl push 16
+ll addtail 14
+ht get 1 => 37
+dl push 17
+dl pop => 4
+ht put 18 11
+ht get -10 => -
+lru get 10 => miss 149
+ht get 27 => 7
+dl push 16
+ll iter => 4,9,11,18,10,5,16,14,
+ll addhead 7
+ht put 9 37
+lru get 8 => miss 150
+dl uncache 12
+dl push 12
+ll addtail 11
+ll iter => 7,4,9,18,10,5,16,14,11,
+ht put -3 33
+lru get 7 => miss 151
+ll addhead 9
+dl push 11
+lru get 12 => miss 152
+ht get -14 => 30
+ht put -7 8
+ll iter => 9,7,4,18,10,5,16,14,11,
+ll unlink 0
+lru get 9 => miss 153
+ll addtail 16
+ht get -10 => -
+ht get 29 => 10
+dl pop => 15
+ll iter => 9,7,4,18,10,5,14,11,16,
+ll addhead 12
+ll riter => 16,11,14,5,10,18,4,7,9,12,
+ll riter => 16,11,14,5,10,18,4,7,9,12,
+lru get 6 => miss 154
+ll unlink 3
+ll clear
+lru get 7 => hit 151
+ll addtail 6
+dl push 2
+lru get 9 => hit 153
+dl uncache 16
+ll addhead 5
+ll addtail 14
+ll iter => 5,6,14,
+lru get 6 => hit 154
+ht put 24 22
+lru get 13 => miss 155
+ll iter => 5,6,14,
+ll iter => 5,6,14,
+dl pop => 8
+lru get 9 => hit 153
+ht put -10 27
+ll iter => 5,6,14,
+ht get 14 => -
+ll addtail 8
+ll removehead => 5
+ll addhead 13
+ll clear
+dl push 14
+dl pop => 17
+dl push 10
+ht get 8 => -
+ll unlink 4
+dl uncache 1
+ht get 11 => -
+ll addtail 8
+lru get 13 => hit 155
+lru get 3 => miss 156
+lru get 0 => miss 157
+ll riter => 8,
+dl push 15
+lru get 7 => hit 151
+ll clear
+lru get 5 => miss 158
+lru get 12 => miss 159
+ll addtail 8
+ht get 23 => 15
+lru clear
+ht put 43 22
+ll addtail 5
+lru get 8 => miss 160
+ll addtail 12
+ll unlink 12
+ht put 30 34
+ht put -5 33
+dl pop => 12
+dl push 5
+lru get 8 => hit 160
+ht put 8 38
+ht put -9 24
+lru clear
+ht put 18 9
+ll iter => 8,5,
+dl uncache 9
+ll iter => 8,5,
+dl pop => 11
+lru get 4 => miss 161
+dl pop => 2
+ll addhead 5
+lru clear
+dl pop => 14
+ll iter => 5,8,
+dl push 9
+ll iter => 5,8,
+ll addhead 6
+lru get 6 => miss 162
+lru get 9 => miss 163
+dl push 7
+ll unlink 18
+dl push 16
+ll addhead 11
+dl pop => 10
+ht get 1 => -
+ht put 45 35
+ll addtail 6
+ll addhead 17
+ll removehead => 17
+dl push 18
+ll clear
+ht put 39 10
+ll removehead => -
+ll addhead 4
+dl pop => 15
+dl push 15
+dl pop => 5
+ll addhead 6
+ll addhead 6
+dl pop => 9
+ht get 29 => -
+ll addhead 11
+dl push 15
+lru get 7 => miss 164
+ht get 20 => -
+dl push 9
+ht put -7 19
+ll unlink 14
+dl push 7
+dl pop => 16
+lru get 3 => miss 165
+dl push 13
+ll addhead 0
+ll addtail 1
+lru get 11 => miss 166
+lru get 5 => miss 167
+ll addtail 2
+lru get 2 => miss 168
+ll addtail 3
+ll iter => 0,11,6,4,1,2,3,
+ll addtail 14
+ll addtail 12
+lru get 3 => hit 165
+ht get 14 => -
+ll addtail 17
+dl push 14
+ll unlink 17
+dl pop => 18
+ll addhead 5
+ht put 27 34
+dl pop => 15
+ll addtail 18
+ht put 40 15
+ll addhead 10
+lru get 10 => miss 169
+dl pop => 9
+ll clear
+ll clear
+dl uncache 10
+ll addhead 9
+ll iter => 9,
+ll unlink 16
+ht put 43 13
+ll removehead => 9
+ll addtail 0
+lru get 12 => miss 170
+ll removehead => 0
+ll riter => 
+lru get 1 => miss 171
+ll addtail 13
+ht get -3 => -
+ll removehead => 13
+ll addtail 19
+dl push 1
+ll unlink 11
+ll removehead => 19
+dl pop => 7
+lru get 3 => hit 165
+ht put -13 6
+ht put 41 26
+ll addhead 1
+lru get 2 => hit 168
+ll addhead 3
+dl push 8
+lru get 13 => miss 172
+ht put 21 25
+ht put 15 2
+dl push 18
+dl uncache 17
+ll addtail 8
+lru get 13 => hit 172
+ll addtail 5
+ll addtail 2
+ll removehead => 3
+dl pop => 13
+dl pop => 14
+dl uncache 3
+lru get 1 => hit 171
+ll removehead => 1
+dl push 0
+ht put -6 36
+ht put 10 18
+dl push 8
+ht get 16 => -
+dl push 17
+ll addtail 16
+ll unlink 4
+dl push 16
+ll addtail 2
+lru get 11 => miss 173
+ll addtail 6
+ht put 33 19
+ll iter => 8,5,16,2,6,
+ll addhead 12
+dl push 9
+ht get 4 => -
+dl push 2
+ll removehead => 12
+ll unlink 15
+ht get 20 => -
+ht get 11 => -
+dl pop => 1
+dl pop => 18
+dl push 14
+lru get 13 => hit 172
+ht put 24 30
+ll addhead 7
+ll addtail 2
+ll addtail 19
+ll iter => 7,8,5,16,6,2,19,
+ll riter => 19,2,6,16,5,8,7,
+lru get 1 => hit 171
+ht put 11 9
+lru get 0 => miss 174
+lru get 8 => miss 175
+lru get 10 => miss 176
+ll iter => 7,8,5,16,6,2,19,
+ll iter => 7,8,5,16,6,2,19,
+dl pop => 0
+lru clear
+lru get 8 => miss 177
+ll addhead 7
+ll riter => 19,2,6,16,5,8,7,
+ht get 0 => -
+ll addtail 12
+ll riter => 12,19,2,6,16,5,8,7,
+ll unlink 9
+ll unlink 0
+ll addtail 6
+ll addhead 15
+dl pop => 8
+ll unlink 7
+lru get 1 => miss 178
+dl uncache 6
+ll removehead => 15
+dl push 4
+ll riter => 6,12,19,2,16,5,8,
+lru get 10 => miss 179
+ll unlink 3
+lru get 10 => hit 179
+ll addtail 3
+ll addtail 4
+lru get 6 => miss 180
+ll addhead 14
+ht get 35 => -
+dl push 13
+ll addtail 3
+ht put 28 21
+lru get 4 => miss 181
+lru get 7 => miss 182
+dl uncache 0
+ll addhead 1
+ll removehead => 1
+ll addhead 13
+ll addtail 15
+ht get 14 => -
+lru get 8 => hit 177
+dl push 10
+lru get 1 => hit 178
+ht put 44 34
+ll removehead => 13
+ll addhead 1
+ll riter => 15,3,4,6,12,19,2,16,5,8,14,1,
+ht get 6 => 39
+ll removehead => 1
+ht put 12 26
+ll addhead 15
+lru get 4 => hit 181
+dl pop => 17
+lru get 8 => hit 177
+ll addtail 7
+lru get 1 => hit 178
+ll removehead => 15
+lru get 11 => miss 183
+dl pop => 16
+lru get 11 => hit 183
+lru get 13 => miss 184
+ll addhead 9
+ll addtail 1
+ht get -10 => 27
+dl uncache 12
+lru get 11 => hit 183
+ht put 45 0
+ll addtail 11
+ll riter => 11,1,7,3,4,6,12,19,2,16,5,8,14,9,
+dl pop => 9
+dl pop => 2
+lru get 8 => hit 177
+ht put -9 14
+ll iter => 9,14,8,5,16,2,19,12,6,4,3,7,1,11,
+lru get 12 => miss 185
+ll removehead => 9
+lru get 12 => hit 185
+dl pop => 14
+ll addhead 11
+dl pop => 4
+dl push 6
+ht get 30 => -
+dl pop => 13
+lru get 6 => miss 186
+dl push 4
+ll riter => 1,7,3,4,6,12,19,2,16,5,8,14,11,
+ll addtail 18
+dl uncache 16
+dl uncache 0
+dl push 1
+ll addhead 7
+dl pop => 10
+dl pop => 6
+dl pop => 4
+dl uncache 14
+dl push 15
+lru get 9 => miss 187
+dl push 7
+ll addhead 8
+ht get -6 => 36
+dl pop => 1
+ll addhead 18
+lru get 4 => miss 188
+dl uncache 19
+lru get 0 => miss 189
+dl pop => 15
+ll iter => 18,8,7,11,14,5,16,2,19,12,6,4,3,1,
+lru get 6 => hit 186
+ll clear
+ht get 3 => -
+dl pop => 7
+ll removehead => -
+ll removehead => -
+dl pop => -
+ll iter => 
+dl push 3
+ll addtail 10
+dl push 0
+ll removehead => 10
+lru get 6 => hit 186
+dl pop => 3
+lru get 5 => miss 190
+ll addhead 8
+ll removehead => 8
+dl push 15
+lru clear
+dl push 15
+dl uncache 1
+ll removehead => -
+ll unlink 1
+lru get 10 => miss 191
+dl uncache 5
+ll removehead => -
+dl pop => 0
+ht put 38 30
+ll clear
+lru get 5 => miss 192
+lru get 9 => miss 193
+ll riter => 
+lru get 13 => miss 194
+ht put 27 1
+ll unlink 3
+dl push 11
+lru get 8 => miss 195
+ht get 6 => 39
+ll removehead => -
+ll removehead => -
+dl uncache 2
+lru get 5 => hit 192
+dl uncache 4
+ht get 18 => 11
+ll riter => 
+ll addtail 7
+ll addhead 9
+ll riter => 7,9,
+ll removehead => 9
+ll unlink 7
+dl push 3
+lru get 7 => miss 196
+ht get -2 => 5
+ht get 4 => -
+ll addhead 9
+dl uncache 19
+ll addtail 8
+dl uncache 15
+dl push 12
+ll unlink 14
+ll unlink 15
+ll riter => 8,9,
+ll addtail 3
+lru get 4 => miss 197
+ll unlink 13
+dl uncache 9
+dl push 5
+ll removehead => 9
+dl push 11
+ll iter => 8,3,
+dl push 10
+ll addtail 9
+ll iter => 8,3,9,
+dl pop => 3
+dl push 3
+ll addtail 4
+ht get -13 => 6
+lru get 0 => miss 198
+dl uncache 11
+ll addtail 15
+ll addhead 0
+lru get 6 => miss 199
+ll addhead 14
+ht put 26 4
+dl uncache 16
+ll removehead => 14
+dl push 0
+ht put 24 37
+ll addhead 15
+ll clear
+ht put 27 23
+ll addtail 11
+ll riter => 11,
+ht get -14 => 28
+dl uncache 11
+ll iter => 11,
+dl push 6
+dl pop => 12
+ll removehead => 11
+dl push 2
+ht get 33 => 19
+lru get 12 => miss 200
+dl push 12
+dl pop => 5
+ht get 14 => -
+lru get 12 => hit 200
+dl pop => 10
+lru get 10 => miss 201
+ll removehead => -
+ll unlink 18
+ll addhead 7
+ll addtail 18
+dl uncache 19
+lru get 10 => hit 201
+ll addtail 5
+ll addtail 16
+dl push 14
+dl uncache 1
+dl pop => 3
+ll addtail 7
+dl uncache 6
+lru get 9 => miss 202
+dl push 8
+ht get 41 => 12
+lru get 11 => miss 203
+dl pop => 0
+ll addtail 6
+ht get -4 => -
+lru clear
+lru get 9 => miss 204
+ll addtail 17
+ht get 25 => -
+dl uncache 10
+ll removehead => 18
+lru get 9 => hit 204
+dl pop => 2
+lru get 5 => miss 205
+ht put 22 7
+ll unlink 12
+ht get 1 => -
+lru get 1 => miss 206
+ll addtail 19
+ll addhead 13
+ll addhead 2
+dl push 0
+ll addtail 11
+ll iter => 2,13,5,16,7,6,17,19,11,
+ll iter => 2,13,5,16,7,6,17,19,11,
+ht put 11 16
+ll addtail 19
+ll unlink 3
+ht get 17 => -
+ll addhead 5
+ht get -12 => -
+dl pop => 12
+ht put 3 20
+ht put -10 16
+dl push 7
+dl uncache 5
+dl push 18
+dl push 19
+lru get 7 => miss 207
+ll unlink 1
+lru get 0 => miss 208
+dl uncache 9
+lru get 9 => hit 204
+ht put 39 32
+ht get -5 => 33
+ht put 17 33
+ll addtail 8
+ht get 8 => 38
+lru get 12 => miss 209
+lru get 1 => hit 206
+ht get 47 => -
+dl push 8
+ll unlink 5
+ht put -11 5
+dl pop => 14
+ll addtail 15
+lru get 6 => miss 210
+lru get 8 => miss 211
+ll addhead 14
+dl pop => 0
+ll iter => 14,2,13,16,7,6,17,11,19,8,15,
+ll unlink 16
+lru get 6 => hit 210
+dl pop => 7
+dl push 5
+ll removehead => 14
+dl uncache 12
+dl push 17
+dl push 1
+ll addtail 13
+ht get 40 => 15
+dl push 12
+dl uncache 0
+ll addhead 3
+lru get 10 => miss 212
+ht put 12 19
+ht get 5 => -
+ll unlink 18
+dl uncache 9
+lru get 8 => hit 211
+ht put -16 13
+ll unlink 7
+dl push 9
+lru get 4 => miss 213
+ll removehead => 3
+lru get 13 => miss 214
+ll addtail 5
+lru get 13 => hit 214
+lru get 9 => miss 215
+dl push 12
+lru get 5 => miss 216
+ll removehead => 2
+ll removehead => 6
+ht get 16 => -
+ll addtail 5
+ll iter => 17,11,19,8,15,13,5,
+ll removehead => 17
+ll riter => 5,13,15,8,19,11,
+ll addhead 5
+lru get 4 => hit 213
+lru get 5 => hit 216
+ll addhead 13
+dl pop => 18
+ll removehead => 13
+ll iter => 5,11,19,8,15,
+dl uncache 3
+ll removehead => 5
+ll addhead 7
+ht put 28 19
+ht get 11 => 9
+lru get 9 => hit 215
+lru get 0 => miss 217
+ht put -3 29
+ll removehead => 7
+dl push 13
+ll unlink 12
+ll addtail 11
+lru get 1 => miss 218
+ll unlink 1
+ht put -9 31
+ht get -14 => 28
+lru get 13 => hit 214
+dl pop => 19
+ht put -1 8
+ll removehead => 19
+dl push 1
+ht get -6 => 36
+ll addtail 5
+ll addtail 19
+ll riter => 19,5,11,15,8,
+ll riter => 19,5,11,15,8,
+dl pop => 8
+ll addtail 16
+dl uncache 19
+ll addhead 5
+ll removehead => 5
+dl pop => 5
+ll addhead 0
+dl push 19
+lru get 12 => miss 219
+ll addtail 19
+dl pop => 17
+ll addtail 0
+ll addtail 7
+ll removehead => 8
+dl pop => 9
+ll addhead 0
+ll iter => 0,15,11,16,19,7,
+ht put -9 0
+ll addhead 17
+lru get 11 => miss 220
+ll removehead => 17
+lru get 7 => miss 221
+dl uncache 8
+lru get 9 => miss 222
+dl push 6
+ht get 42 => -
+dl uncache 5
+ll addtail 4
+ll unlink 17
+ll iter => 0,15,11,16,19,7,4,
+lru get 6 => miss 223
+ll addtail 1
+ll removehead => 0
+lru get 3 => miss 224
+dl pop => 12
+dl push 17
+ht put 26 23
+ll addtail 6
+lru get 5 => miss 225
+dl pop => 13
+ht put 42 28
+lru get 12 => miss 226
+ll addhead 7
+dl pop => 1
+dl push 4
+ll removehead => 7
+dl push 16
+dl uncache 9
+ll iter => 15,11,16,19,4,1,6,
+dl pop => 19
+ht get 27 => 1
+ll removehead => 15
+ht put 16 38
+ll iter => 11,16,19,4,1,6,
+ll addhead 7
+lru get 12 => hit 226
+ll removehead => 7
+ll removehead => 11
+lru get 13 => miss 227
+lru clear
+ll riter => 6,1,4,19,16,
+dl push 19
+ll addtail 1
+ll addhead 2
+ll addtail 3
+lru get 1 => miss 228
+ll addtail 9
+ll addhead 2
+ll addhead 7
+dl push 5
+ht get 32 => -
+ll addhead 17
+ll addtail 7
+ll removehead => 17
+ll removehead => 2
+ht get 40 => 15
+dl push 18
+ll unlink 18
+ll riter => 7,9,3,1,6,4,19,16,
+ll iter => 16,19,4,6,1,3,9,7,
+dl pop => 6
+ll removehead => 16
+dl push 6
+ll addtail 15
+dl pop => 17
+dl push 6
+lru get 8 => miss 229
+ll addtail 14
+ll addhead 2
+lru clear
+ll unlink 14
+ll removehead => 2
+ll addtail 19
+dl push 6
+ll addtail 10
+ll addtail 7
+ll addhead 5
+dl push 17
+ll unlink 17
+ll riter => 7,10,19,15,9,3,1,6,4,5,
+dl pop => 4
+ht put 27 35
+lru get 1 => miss 230
+ll addhead 2
+lru get 0 => miss 231
+dl push 16
+ll addtail 11
+dl uncache 1
+lru get 2 => miss 232
+ll riter => 11,7,10,19,15,9,3,1,6,4,5,2,
+ht put 47 9
+dl uncache 19
+ll iter => 2,5,4,6,1,3,9,15,19,10,7,11,
+ht get 17 => 33
+dl push 11
+dl push 11
+ll addtail 16
+dl push 13
+lru get 10 => miss 233
+ll riter => 16,11,7,10,19,15,9,3,1,6,4,5,2,
+dl push 5
+dl uncache 16
+ll removehead => 2
+ll removehead => 5
+ll addtail 16
+ll addtail 15
+ll addtail 18
+ll removehead => 4
+ll removehead => 6
+ll removehead => 1
+ht put 28 36
+lru get 10 => hit 233
+dl pop => 18
+dl push 5
+ll addtail 2
+ht put 32 30
+dl push 15
+ll removehead => 3
+ht put 35 35
+dl push 2
+lru get 3 => miss 234
+ht get 12 => 26
+ll addhead 17
+ll iter => 17,9,19,10,7,11,16,15,18,2,
+lru clear
+ll addhead 7
+dl uncache 13
+ht put 40 22
+dl push 13
+lru get 4 => miss 235
+ll addtail 19
+dl pop => 6
+ll riter => 19,2,18,15,16,11,10,9,17,7,
+ht put 11 39
+ll unlink 16
+lru get 11 => miss 236
+ht put -1 36
+ll unlink 1
+ll addhead 8
+ll removehead => 8
+ll addhead 9
+ht put 40 10
+dl push 16
+ll removehead => 9
+ht get 18 => 11
+ll iter => 7,17,10,11,15,18,2,19,
+lru clear
+ht put -9 32
+ht get -15 => -
+ll removehead => 7
+ht get -9 => 24
+ll iter => 17,10,11,15,18,2,19,
+dl push 8
+ht get 4 => -
+ll riter => 19,2,18,15,11,10,17,
+lru get 1 => miss 237
+dl push 10
+lru get 11 => miss 238
+ll removehead => 17
+dl pop => 17
+ht get -4 => -
+dl pop => 11
+dl uncache 0
+dl pop => 5
+dl push 6
+lru get 12 => miss 239
+ll addhead 10
+ht get -11 => 5
+dl push 14
+dl push 2
+lru clear
+ll riter => 19,2,18,15,11,10,
+ll addhead 13
+ll iter => 13,10,11,15,18,2,19,
+ll removehead => 13
+ll removehead => 10
+dl push 17
+dl push 1
+lru get 6 => miss 240
+ll riter => 19,2,18,15,11,
+ht put 31 16
+dl push 9
+lru get 7 => miss 241
+ll removehead => 11
+ll addtail 13
+dl pop => 15
+ll unlink 11
+ht get 1 => -
+ll riter => 13,19,2,18,15,
+ll removehead => 15
+ll unlink 9
+ll unlink 4
+lru get 7 => hit 241
+lru get 11 => miss 242
+ll addtail 13
+ll riter => 13,19,2,18,
+ll removehead => 18
+ll unlink 11
+dl uncache 3
+lru get 7 => hit 241
+ht get 17 => 33
+ll riter => 13,19,2,
+ll riter => 13,19,2,
+ll addtail 13
+ll addtail 14
+ll iter => 2,19,13,14,
+dl push 2
+ht get 10 => 18
+dl push 19
+lru get 3 => miss 243
+ht put 31 27
+ht get -7 => -
+ll riter => 14,13,19,2,
+ll removehead => 2
+ht get 27 => 1
+dl pop => 13
+ll riter => 14,13,19,
+dl uncache 3
+dl push 14
+lru get 10 => miss 244
+ht put -12 34
+lru get 13 => miss 245
+dl uncache 7
+dl push 2
+dl uncache 8
+lru get 6 => hit 240
+ll removehead => 19
+dl push 7
+ht get 7 => -
+dl push 4
+ll removehead => 13
+dl pop => 16
+ll removehead => 14
+ht put -12 23
+ll addtail 13
+lru get 1 => miss 246
+ll addhead 9
+ll riter => 13,9,
+dl push 2
+ll iter => 9,13,
+dl push 19
+dl push 19
+lru get 6 => hit 240
+ht get 23 => 17
+ll unlink 6
+ll addhead 19
+lru get 0 => miss 247
+dl push 4
+ll addtail 9
+lru get 6 => hit 240
+dl push 12
+ll removehead => 19
+dl pop => 10
+dl uncache 5
+ht get 0 => -
+ht get 32 => 30
+ll removehead => 13
+dl push 13
+ll addtail 14
+ll removehead => 9
+ll unlink 10
+lru get 2 => miss 248
+dl push 8
+ll iter => 14,
+ht put 34 31
+ll removehead => 14
+dl push 11
+ll addtail 7
+lru get 12 => miss 249
+ll clear
+ll addhead 3
+lru get 7 => miss 250
+lru get 6 => hit 240
+dl push 3
+ht get 29 => -
+ht put 19 9
+ll addtail 10
+ll iter => 3,10,
+ht get -11 => 5
+lru get 5 => miss 251
+ht get 0 => -
+ll removehead => 3
+ll addtail 19
+ll iter => 10,19,
+lru get 8 => miss 252
+lru get 3 => miss 253
+dl uncache 11
+ll addtail 2
+ll removehead => 10
+ll riter => 2,19,
+dl push 0
+ht get 11 => 39
+dl uncache 2
+ll addtail 3
+lru get 7 => hit 250
+dl uncache 0
+ht get 3 => 20
+lru get 7 => hit 250
+dl push 14
+dl push 5
+lru get 8 => hit 252
+ll riter => 3,2,19,
+lru get 3 => hit 253
+ll addtail 18
+ll iter => 19,2,3,18,
+dl pop => 6
+ht put 21 0
+ht put 32 35
+ll iter => 19,2,3,18,
+ll addtail 18
+dl push 18
+ht put 38 32
+ll unlink 8
+dl push 6
+ht get 40 => 15
+ll addtail 15
+lru get 3 => hit 253
+ht put 5 4
+ll addtail 15
+ll addtail 3
+ll addtail 0
+ht put 6 24
+lru get 5 => hit 251
+ll addhead 15
+dl pop => 17
+dl uncache 3
+ll unlink 0
+lru get 11 => miss 254
+ht get -11 => 5
+dl push 14
+dl pop => 1
+ll addtail 9
+ll iter => 15,19,2,18,3,9,
+dl push 0
+ht get -1 => 8
+lru get 7 => hit 250
+lru get 9 => miss 255
+dl pop => 9
+lru get 11 => hit 254
+ht put 42 31
+lru get 4 => miss 256
+dl uncache 11
+ll riter => 9,3,18,2,19,15,
+ll addtail 8
+lru get 0 => miss 257
+dl push 10
+dl push 12
+ll addhead 5
+lru get 8 => miss 258
+dl push 6
+ll addtail 17
+ll clear
+lru get 3 => miss 259
+ll addtail 5
+lru get 2 => miss 260
+dl push 16
+ll addtail 14
+ll removehead => 5
+lru get 6 => miss 261
+ll addhead 6
+dl push 14
+dl push 4
+dl push 13
+ll removehead => 6
+dl uncache 6
+ht put 22 2
+ll addtail 3
+lru get 12 => miss 262
+dl push 6
+ht put 31 5
+lru get 4 => miss 263
+ht get 23 => 17
+dl push 9
+dl pop => 7
+dl uncache 16
+ht get 9 => -
+lru get 10 => miss 264
+lru get 11 => miss 265
+ht get 41 => 12
+ht put 43 27
+ll riter => 3,14,
+ht get 21 => 25
+ll addtail 6
+ht get 41 => 12
+ht put -16 33
+dl push 11
+lru get 1 => miss 266
+ll unlink 19
+ll addtail 4
+dl push 9
+ll unlink 15
+ll addtail 15
+ht get 47 => -
+dl push 14
+lru get 10 => hit 264
+dl push 12
+ll iter => 14,3,6,4,15,
+dl push 15
+ll addtail 7
+lru clear
+ll addtail 7
+ll removehead => 14
+ll addhead 6
+dl pop => 19
+ht put 9 11
+ht put 46 35
+dl push 10
+ll addtail 14
+dl pop => 8
+dl pop => 5
+ll unlink 6
+ht put 25 18
+ht put 35 0
+ll addhead 1
+dl push 18
+ll addhead 7
+ll addtail 4
+ll riter => 4,14,15,3,1,7,
+ll removehead => 7
+lru get 9 => miss 267
+ll addhead 4
+dl uncache 1
+dl push 3
+dl pop => 0
+ll riter => 14,15,3,1,4,
+ll addhead 9
+lru get 4 => miss 268
+lru get 1 => miss 269
+ht get 9 => 11
+dl push 10
+ll addhead 16
+ll addhead 13
+dl pop => 4
+ll addhead 2
+ht get 46 => 35
+ll addtail 14
+ht put 27 2
+ll addtail 3
+ht put 21 15
+ll riter => 3,14,15,1,4,9,16,13,2,
+dl push 19
+lru get 12 => miss 270
+ll riter => 3,14,15,1,4,9,16,13,2,
+lru clear
+ll iter => 2,13,16,9,4,1,15,14,3,
+dl pop => 13
+dl push 18
+dl uncache 3
+ht get 36 => -
+ll removehead => 2
+ht put 35 11
+dl push 18
+dl push 19
+dl push 18
+lru get 5 => miss 271
+ll riter => 3,14,15,1,4,9,16,13,
+dl pop => 6
+ll removehead => 13
+ll addhead 16
+dl pop => 11
+lru get 6 => miss 272
+ht put -9 15
+ll addhead 13
+dl push 15
+ht get 24 => 37
+dl push 11
+ht get 1 => -
+ll unlink 12
+ll removehead => 13
+ll removehead => 16
+ll riter => 3,14,15,1,4,9,
+ll iter => 9,4,1,15,14,3,
+lru get 7 => miss 273
+dl push 4
+ll iter => 9,4,1,15,14,3,
+dl uncache 13
+ll addhead 0
+ll addtail 4
+ll addtail 10
+lru get 8 => miss 274
+ht put 28 21
+dl push 8
+dl push 16
+ll addhead 8
+ll unlink 3
+ll unlink 13
+dl push 16
+lru get 4 => miss 275
+ll addhead 3
+ll removehead => 3
+ll removehead => 8
+dl pop => 9
+ll addtail 17
+dl push 11
+dl push 3
+ll addtail 19
+ll riter => 19,17,10,4,14,15,1,9,0,
+ll addtail 0
+dl pop => 14
+dl pop => 12
+ll riter => 0,19,17,10,4,14,15,1,9,
+ht put 26 19
+ll addtail 11
+dl push 16
+lru get 0 => miss 276
+lru get 5 => hit 271
+ll riter => 11,0,19,17,10,4,14,15,1,9,
+dl push 8
+lru get 3 => miss 277
+dl push 8
+lru get 9 => miss 278
+dl pop => 10
+ht put 29 24
+lru get 5 => hit 271
+lru get 6 => miss 279
+dl uncache 11
+lru get 5 => hit 271
+ll addtail 18
+dl pop => 19
+dl push 3
+ll riter => 18,11,0,19,17,10,4,14,15,1,9,
+dl uncache 0
+ht put 11 19
+lru get 6 => hit 279
+ht put 36 38
+lru get 13 => miss 280
+lru get 5 => hit 271
+lru get 8 => miss 281
+dl uncache 14
+dl pop => 18
+dl pop => 15
+ll unlink 0
+ll iter => 9,1,15,14,4,10,17,19,11,18,
+ll addtail 10
+ll addtail 8
+ht put 11 18
+ll addtail 2
+ll addhead 6
+dl pop => 4
+ll unlink 13
+ht get -2 => -
+dl pop => 16
+ht get 14 => -
+ht put 5 18
+dl push 6
+dl push 5
+dl pop => 8
+ll addhead 17
+dl push 6
+ht put -6 25
+dl push 15
+lru get 2 => miss 282
+ll removehead => 17
+ll addtail 6
+dl pop => 3
+ht put 16 5
+dl push 2
+lru get 0 => miss 283
+lru get 10 => miss 284
+ll addtail 3
+dl pop => 5
+ht get 40 => 22
+ll addhead 13
+dl pop => 6
+ll iter => 13,9,1,15,14,4,19,11,18,10,8,2,6,3,
+ll addtail 7
+ll addhead 2
+ll riter => 7,3,6,8,10,18,11,19,4,14,15,1,9,13,2,
+ll addtail 8
+dl push 16
+lru get 4 => miss 285
+ll removehead => 2
+dl uncache 1
+lru get 6 => miss 286
+dl pop => 15
+dl push 2
+dl pop => 16
+dl push 9
+dl uncache 3
+ll addtail 18
+ll unlink 12
+dl uncache 7
+dl push 11
+ht put -14 12
+dl pop => 2
+dl uncache 0
+ht put 42 12
+ll addtail 12
+ll addhead 18
+ll addtail 0
+ll addtail 5
+dl pop => 9
+dl pop => 11
+dl push 1
+dl pop => 1
+ll addtail 11
+dl uncache 5
+ll addtail 6
+lru get 9 => miss 287
+dl push 10
+ll unlink 9
+ll removehead => 18
+ht put -2 36
+ht get -1 => 8
+ll unlink 5
+ll iter => 13,1,15,14,4,19,10,3,7,8,12,0,11,6,
+ll addhead 19
+ll riter => 6,11,0,12,8,7,3,10,4,14,15,1,13,19,
+ll addhead 5
+ll addhead 6
+ll riter => 11,0,12,8,7,3,10,4,14,15,1,13,19,5,6,
+ll addhead 14
+dl pop => 10
+lru get 5 => miss 288
+ll addhead 9
+ll addtail 12
+dl push 10
+ll removehead => 9
+ht get 4 => -
+ht get 6 => -
+lru get 1 => miss 289
+dl uncache 0
+ll addhead 3
+dl pop => 10
+ht put 6 9
+dl push 8
+dl push 2
+dl push 4
+dl uncache 15
+ht put 11 37
+ll iter => 3,14,6,5,19,13,1,15,4,10,7,8,0,11,12,
+ll addtail 18
+ll addtail 5
+ll addhead 12
+dl uncache 16
+ll removehead => 12
+lru get 5 => hit 288
+ll addtail 9
+dl pop => 8
+dl pop => 2
+dl pop => 4
+ll removehead => 3
+ll addhead 3
+lru get 11 => miss 290
+ht get -16 => 13
+ht put 1 32
+ll clear
+ht put -10 32
+ll iter => 
+ll addtail 6
+ll addhead 14
+ll removehead => 14
+ll addhead 5
+ll addhead 10
+ht get 2 => -
+ll addtail 3
+ht get -11 => -
+ll addtail 11
+ll removehead => 10
+lru get 12 => miss 291
+lru clear
+ll addhead 14
+ht get 21 => -
+dl uncache 2
+dl uncache 4
+lru get 7 => miss 292
+ht get -3 => 29
+dl push 7
+dl push 11
+dl pop => 7
+ll addtail 17
+ht get 41 => 3
+ll addtail 8
+ll riter => 8,17,11,3,6,5,14,
+dl pop => 11
+dl uncache 11
+dl push 18
+ht put 7 0
+ll removehead => 14
+ll addtail 14
+dl pop => 18
+ht put -6 14
+ll addtail 12
+dl push 13
+dl push 3
+lru get 10 => miss 293
+ll addhead 2
+ht put -9 7
+ll removehead => 2
+ll addtail 2
+lru get 0 => miss 294
+ll riter => 2,12,14,8,17,11,3,6,5,
+ll addtail 18
+lru get 12 => miss 295
+ll addhead 0
+ll riter => 18,2,12,14,8,17,11,3,6,5,0,
+dl uncache 10
+lru get 0 => hit 294
+ll addtail 13
+dl pop => 13
+dl push 6
+dl push 13
+ht get 46 => 35
+dl push 11
+ll removehead => 0
+ll addtail 18
+lru get 1 => miss 296
+ll addtail 18
+dl push 13
+ll riter => 18,13,2,12,14,8,17,11,3,6,5,
+ll addtail 19
+ht put 47 7
+ll removehead => 5
+ll addtail 15
+lru get 6 => miss 297
+dl push 16
+ll removehead => 6
+dl push 8
+ll addtail 14
+dl uncache 7
+dl uncache 0
+ll removehead => 3
+ll unlink 7
+ht get 34 => -
+ll removehead => 11
+lru get 8 => miss 298
+ht put 39 18
+dl push 11
+ll addhead 14
+dl pop => 3
+dl push 12
+ll addtail 19
+ll addtail 3
+dl push 10
+ll unlink 10
+lru get 2 => miss 299
+dl push 15
+ll addhead 17
+ll addtail 15
+ht put 41 6
+lru get 7 => miss 300
+dl uncache 11
+dl push 12
+ll addhead 19
+lru get 8 => hit 298
+dl pop => 6
+ll clear
+lru get 2 => hit 299
+dl pop => 13
+dl pop => 16
+ht put 25 25
+dl uncache 16
+ll iter => 
+ll addhead 14
+dl pop => 8
+lru get 10 => miss 301
+dl pop => 10
+dl pop => 15
+dl push 7
+ht get 37 => -
+ll addtail 19
+ll addtail 2
+ll addhead 2
+ll addtail 15
+dl uncache 7
+ll addtail 9
+ll clear
+ll unlink 11
+ll removehead => -
+ll riter => 
+lru get 10 => hit 301
+ht get 30 => -
+dl uncache 14
+ht get -7 => -
+ll addtail 5
+ll addtail 8
+ll iter => 5,8,
+lru get 4 => miss 302
+ll addtail 3
+ll iter => 5,8,3,
+ht get 34 => -
+ll iter => 5,8,3,
+ll addhead 2
+ll addhead 8
+ll addtail 12
+ht get -10 => 32
+ll removehead => 8
+ht get 46 => 35
+lru get 5 => miss 303
+ll removehead => 2
+dl push 8
+ht get 35 => 11
+ll unlink 12
+dl push 10
+dl push 18
+ht get 3 => 20
+ll unlink 17
+ht get -16 => 13
+lru get 2 => hit 299
+ht get 3 => 20
+ll addtail 14
+ll addtail 19
+ll unlink 9
+dl push 12
+ht put -4 35
+dl push 5
+lru get 13 => miss 304
+ht get 34 => -
+lru get 11 => miss 305
+ll addtail 0
+dl push 3
+ll addtail 4
+dl push 12
+ll addtail 8
+lru get 12 => miss 306
+dl pop => 8
+ll addtail 13
+ll addtail 16
+ht get 47 => 7
+lru get 8 => miss 307
+ht get -5 => -
+ht put 29 13
+ll unlink 3
+lru get 6 => miss 308
+ll removehead => 5
+dl push 10
+ll addhead 5
+dl push 12
+ll addtail 3
+lru get 2 => hit 299
+ll iter => 5,14,19,0,4,8,13,16,3,
+ll addhead 13
+ll iter => 13,5,14,19,0,4,8,16,3,
+ll addhead 8
+lru get 5 => miss 309
+ll iter => 8,13,5,14,19,0,4,16,3,
+ll clear
+ll addtail 19
+dl uncache 0
+lru get 5 => hit 309
+ht put 4 17
+ll addhead 5
+ll addtail 10
+ll addtail 7
+ll addhead 16
+ll iter => 16,5,19,10,7,
+ll iter => 16,5,19,10,7,
+ht put 4 36
+ht put 40 33
+lru clear
+ll unlink 1
+ht get -16 => -
+dl uncache 10
+ll removehead => 16
+ll addtail 17
+dl pop => 18
+dl uncache 11
+ll riter => 17,7,10,19,5,
+lru get 10 => miss 310
+ll addtail 16
+ht put -12 30
+dl pop => 5
+lru get 2 => miss 311
+lru get 8 => miss 312
+ht put 12 39
+ht put -5 30
+ll addtail 0
+dl push 1
+lru get 12 => miss 313
+lru get 9 => miss 314
+dl uncache 9
+ll addhead 17
+ll addhead 11
+ll removehead => 11
+dl push 2
+dl push 10
+ll removehead => 17
+ll iter => 5,19,10,7,16,0,
+ll unlink 13
+ht get 6 => 9
+ll addtail 4
+ht get 9 => -
+ll unlink 9
+lru get 10 => hit 310
+ht put -3 11
+lru clear
+dl pop => 3
+ll riter => 4,0,16,7,10,19,5,
+dl pop => 12
+ll unlink 10
+ht get -14 => -
+dl push 15
+lru get 0 => miss 315
+dl push 0
+ll unlink 7
+dl uncache 13
+ht put -14 30
+ll removehead => 5
+ll addtail 0
+lru get 1 => miss 316
+lru get 2 => miss 317
+ht put 27 39
+lru get 11 => miss 318
+ht get -15 => -
+lru get 8 => miss 319
+lru get 10 => miss 320
+dl push 6
+ll removehead => 19
+dl push 19
+lru get 0 => hit 315
+ll addtail 18
+dl uncache 1
+ll addtail 12
+ht put 25 39
+ll removehead => 16
+ht put 14 18
+ht get 34 => -
+dl push 12
+ll addtail 1
+dl pop => 2
+ll addtail 12
+lru get 9 => miss 321
+ll addhead 16
+ll unlink 10
+ll addhead 10
+ll addtail 4
+ll iter => 10,16,0,18,1,12,4,
+ll addtail 9
+lru get 8 => hit 319
+lru get 3 => miss 322
+ll removehead => 10
+ll addtail 9
+dl pop => 10
+dl pop => 15
+ll addtail 0
+dl push 1
+ht put 46 33
+dl pop => 0
+lru get 2 => miss 323
+dl push 1
+dl pop => 6
+ht put 38 18
+dl push 6
+ll unlink 15
+dl push 17
+ht get 44 => -
+ll unlink 7
+ll riter => 0,9,4,12,1,18,16,
+ll addtail 5
+ht put 11 13
+dl push 8
+lru get 1 => miss 324
+ll iter => 16,18,1,12,4,9,0,5,
+dl pop => 19
+ht get 5 => 4
+dl pop => 12
+ll removehead => 16
+ll addtail 13
+dl pop => 1
+ll clear
+ll iter => 
+ll addtail 4
+lru get 12 => miss 325
+ll addtail 0
+dl push 10
+dl push 13
+ll unlink 13
+ll unlink 1
+ll riter => 0,4,
+ll riter => 0,4,
+ll iter => 4,0,
+lru get 9 => hit 321
+ll addtail 11
+ll iter => 4,0,11,
+lru get 0 => miss 326
+ll riter => 11,0,4,
+ll addhead 8
+lru get 11 => miss 327
+dl push 18
+dl uncache 4
+lru get 5 => miss 328
+lru get 5 => hit 328
+ll addhead 11
+ll iter => 11,8,4,0,
+ht get -4 => 35
+dl push 13
+ll removehead => 11
+ll addtail 2
+ht put 6 10
+ll addtail 18
+ll addhead 15
+ll removehead => 15
+ll iter => 8,4,0,2,18,
+ll addtail 0
