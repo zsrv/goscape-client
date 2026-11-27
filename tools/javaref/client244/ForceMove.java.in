@@ -1,0 +1,30 @@
+// Harness: Client.java:4942-4989 @01f1608 (updateForceMovement, startForceMovement) verbatim.
+// SeqType.types is never reached: primarySeqId is -1 in every case.
+public class ForceMove {
+	static class ClientEntity {
+		int x, z, size = 1, forceMoveEndCycle, forceMoveStartCycle, forceMoveStartSceneTileX, forceMoveStartSceneTileZ, forceMoveEndSceneTileX, forceMoveEndSceneTileZ, forceMoveFaceDirection;
+		int seqDelayMove = 7, dstYaw, yaw, primarySeqId = -1, primarySeqDelay, primarySeqCycle, primarySeqFrame;
+	}
+	static class SeqType { static SeqType[] types = new SeqType[0]; int getFrameDuration(int f) { return 0; } }
+	static int loopCycle;
+	int psize = 1234;
+//@LIFTM updateForceMovement
+//@LIFTM startForceMovement
+	static ClientEntity mk(int facing) {
+		ClientEntity e = new ClientEntity();
+		e.x = 6400; e.z = 6500;
+		e.forceMoveEndCycle = 100; e.forceMoveStartCycle = 130;
+		e.forceMoveStartSceneTileX = 50; e.forceMoveStartSceneTileZ = 50;
+		e.forceMoveEndSceneTileX = 53; e.forceMoveEndSceneTileZ = 48;
+		e.forceMoveFaceDirection = facing;
+		return e;
+	}
+	static String s(ClientEntity e) { return "x=" + e.x + " z=" + e.z + " dstYaw=" + e.dstYaw + " yaw=" + e.yaw + " seqDelayMove=" + e.seqDelayMove; }
+	public static void main(String[] a) {
+		ForceMove c = new ForceMove();
+		loopCycle = 110;
+		for (int f = 0; f < 4; f++) { ClientEntity e = mk(f); c.startForceMovement(e); System.out.println("start facing " + f + " " + s(e)); }
+		loopCycle = 93;
+		ClientEntity e = mk(1); c.updateForceMovement(e); System.out.println("update " + s(e) + " psize=" + c.psize);
+	}
+}

@@ -1,0 +1,60 @@
+// Harness: Client.java @01f1608 handlePrivateChatInput (3723-3779), handleChatMouseInput
+// (3782-3863), addMessage (12110-12129), verbatim.
+public class ChatNull {
+	static class ClientPlayer { String name; }
+	int[] messageType = new int[100];
+	String[] messageSender = new String[100];
+	String[] messageText = new String[100];
+	String modalMessage;
+	int stickyChatInterfaceId = -1, chatInterfaceId = -1, mouseClickButton, chatScrollOffset;
+	boolean redrawChatback;
+	int staffmodlevel, chatPublicMode, chatPrivateMode, chatTradeMode, splitPrivateChat, systemUpdateTimer;
+	int mouseX, mouseY;
+	static ClientPlayer localPlayer = new ClientPlayer();
+	String[] menuOption = new String[500];
+	int[] menuAction = new int[500];
+	int menuSize;
+	boolean isFriend(String s) { return false; }
+//@LIFT 3723-3779
+//@LIFT 3782-3863
+//@LIFT 12110-12129
+	String menu() {
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < menuSize; i++) sb.append('[').append(menuAction[i]).append(' ').append(menuOption[i]).append(']');
+		return sb.length() == 0 ? "(none)" : sb.toString();
+	}
+	static ChatNull mk() { ChatNull c = new ChatNull(); localPlayer.name = "Me"; return c; }
+	public static void main(String[] a) {
+		ChatNull c = mk();
+		c.addMessage("hello", "Bob", 1);
+		c.addMessage("", "", 0);
+		c.menuSize = 0; c.handleChatMouseInput(0, 50);
+		System.out.println("chat-options y=50 " + c.menu());
+		c.menuSize = 0; c.handleChatMouseInput(0, 70);
+		System.out.println("chat-options y=70 " + c.menu());
+		c = mk();
+		c.splitPrivateChat = 1;
+		c.addMessage("pm", "Bob", 3);
+		c.addMessage("", "", 5);
+		c.mouseX = 10;
+		c.menuSize = 0; c.mouseY = 329 - 13 + 4; c.handlePrivateChatInput();
+		System.out.println("private-options row2 " + c.menu());
+		c.menuSize = 0; c.mouseY = 329 + 4; c.handlePrivateChatInput();
+		System.out.println("private-options row1 " + c.menu());
+		c = mk();
+		c.handleChatMouseInput(0, 70);
+		System.out.println("empty-history " + c.menu());
+		c.addMessage("", "", 0);
+		System.out.println("slot0!=null " + (c.messageText[0] != null) + " slot1!=null " + (c.messageText[1] != null));
+		c = mk();
+		c.stickyChatInterfaceId = 5; c.mouseClickButton = 1;
+		c.addMessage("", "", 0);
+		System.out.println("modalMessage!=null " + (c.modalMessage != null) + " mouseClickButton=" + c.mouseClickButton);
+		c = mk();
+		c.staffmodlevel = 1;
+		c.addMessage("hi", "@cr1@Bob", 2);
+		c.addMessage("", "", 0);
+		c.handleChatMouseInput(0, 50);
+		System.out.println("mod y=50 " + c.menu());
+	}
+}

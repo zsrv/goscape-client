@@ -1,0 +1,32 @@
+// Harness: Client.java @01f1608 — the overhead-chat collection of draw2DEntityElements (6283-6306),
+// its stacking loop head (6345-6361) and the timer loop of updateEntityChats (4365-4373), verbatim.
+public class EmptyChat {
+	static class ClientEntity { String chatMessage; int chatColour, chatEffect, chatTimer, height; }
+	static class ClientPlayer extends ClientEntity { String name; }
+	static class Font { int height = 12; int stringWid(String s) { return s == null ? 0 : s.length() * 6; } }
+	Font fontBold12 = new Font();
+	int MAX_CHATS = 50;
+	int[] chatX = new int[MAX_CHATS], chatY = new int[MAX_CHATS], chatHeight = new int[MAX_CHATS], chatWidth = new int[MAX_CHATS];
+	int[] chatColour = new int[MAX_CHATS], chatEffect = new int[MAX_CHATS], chatTimer = new int[MAX_CHATS];
+	String[] chatMessage = new String[MAX_CHATS];
+	int chatCount, chatEffects = 0, projectX = 100, projectY = 100, playerCount = 0, chatPublicMode = 0;
+	boolean isFriend(String s) { return false; }
+	void projectFromEntity(int h, ClientEntity e) { }
+	void collect(int index, ClientEntity entity) {
+//@LIFT 6283-6306
+	}
+	void stack() {
+//@LIFT 6345-6360
+			System.out.println("  line " + i + " \"" + this.chatMessage[i] + "\" x=" + x + " y=" + y + " w=" + this.chatWidth[i] + " h=" + this.chatHeight[i]);
+		}
+	}
+	public static void main(String[] a) {
+		EmptyChat c = new EmptyChat();
+		ClientEntity e = new ClientEntity(); e.chatMessage = ""; e.chatTimer = 2;
+		ClientEntity f = new ClientEntity(); f.chatMessage = "hello"; f.chatTimer = 100;
+		ClientEntity g = new ClientEntity(); // chatMessage null
+		c.collect(5, e); c.collect(6, f); c.collect(7, g);
+		System.out.println("chatCount=" + c.chatCount + " width[0]=" + c.chatWidth[0] + " msg[0]=\"" + c.chatMessage[0] + "\"");
+		c.stack();
+	}
+}

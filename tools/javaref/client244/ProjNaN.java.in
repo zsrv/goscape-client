@@ -1,0 +1,27 @@
+// Harness: jagex2/dash3d/ClientProj.java:103-133 @01f1608 (updateVelocity, update up to the seq
+// test) verbatim, then the three (int) casts of Client.java:6060 (pushProjectiles).
+public class ProjNaN {
+	static class SpotAnimType { Object seq = null; }
+	SpotAnimType field504 = new SpotAnimType();
+	int field506, field507, field508, endCycle, field512, field513;
+	double field516, field517, field518, field519, field520, field521, field522, field523;
+	boolean field515 = false;
+	int field524, field525;
+//@LIFT jagex2/dash3d/ClientProj.java 103-133
+	}
+	static void run(String name, int srcX, int srcZ, int dstX, int dstZ) {
+		ProjNaN proj = new ProjNaN();
+		proj.field506 = srcX; proj.field507 = srcZ; proj.field508 = -160;
+		proj.endCycle = 130; proj.field512 = 16; proj.field513 = 64;
+		proj.updateVelocity(dstZ, -200, dstX, 100);
+		proj.update(1);
+		// Client.java:6060: (int) proj.field518, proj.field524, (int) proj.field517, proj, (int) proj.field516
+		System.out.println(name + " x=" + proj.field516 + " y=" + proj.field518 + " z=" + proj.field517 + " (int)x=" + (int) proj.field516 + " (int)y=" + (int) proj.field518 + " (int)z=" + (int) proj.field517 + " yaw=" + proj.field524 + " pitch=" + proj.field525);
+	}
+	public static void main(String[] a) {
+		run("src==dst", 6464, 6464, 6464, 6464);
+		run("src!=dst", 6464, 6464, 6720, 6592);
+		double[] vs = { Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, 1e10, -1e10, 2147483647.5, -2147483648.5, 2.9, -2.9, 0.0, -0.0 };
+		for (double v : vs) System.out.println("d2i " + v + " -> " + (int) v);
+	}
+}

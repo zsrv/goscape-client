@@ -1,0 +1,53 @@
+// Harness: Client.java:2529-2578 @01f1608 (titleScreenLoop key loop), body verbatim.
+public class TitleKeys {
+	public static String CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!\"£$%^&*()-_=+[{]};:'@#~,<.>/?\\| ";
+	String username = "";
+	String password = "";
+	int titleLoginField = 0;
+	int[] keys; int kp;
+	int pollKey() { return kp < keys.length ? keys[kp++] : -1; }
+
+	void loop() {
+//@LIFT 2529-2576
+	}
+
+	static String cps(String s) {
+		StringBuilder sb = new StringBuilder("[");
+		for (int i = 0; i < s.length(); i++) {
+			if (i > 0) sb.append(' ');
+			sb.append((int) s.charAt(i));
+		}
+		return sb.append("]").toString();
+	}
+
+	static void run(String name, int[] keys) {
+		TitleKeys t = new TitleKeys();
+		t.keys = keys;
+		t.loop();
+		System.out.println(name + " user=" + cps(t.username) + " pass=" + cps(t.password) + " select=" + t.titleLoginField);
+	}
+
+	static int[] rep(int k, int n, int... tail) {
+		int[] out = new int[n + tail.length];
+		for (int i = 0; i < n; i++) out[i] = k;
+		System.arraycopy(tail, 0, out, n, tail.length);
+		return out;
+	}
+	static int[] tab(int[] keys) {
+		int[] k2 = new int[keys.length + 1];
+		k2[0] = 9;
+		System.arraycopy(keys, 0, k2, 1, keys.length);
+		return k2;
+	}
+
+	public static void main(String[] a) {
+		run("pound-then-backspace", new int[] { 163, 8 });
+		run("a-pound-b-backspace", new int[] { 'a', 163, 'b', 8 });
+		run("a-pound-backspace", new int[] { 'a', 163, 8 });
+		run("user-cap-12-pounds", rep(163, 12, 'x'));
+		run("user-cap-11a-pound-z", rep('a', 11, 163, 'z'));
+		run("pass-cap-19p-pound-q", tab(rep('p', 19, 163, 'q')));
+		run("pass-pound-backspace", new int[] { 9, 'p', 163, 163, 8 });
+		run("undefined-char-65535", new int[] { 'a', 65535, 'b' });
+	}
+}

@@ -1,0 +1,26 @@
+// Harness: Client.java:8896-8911 @01f1608 (sortObjStacks top-of-pile selection), verbatim.
+import java.util.*;
+public class ShowObject {
+	static class ClientObj { int index, count; ClientObj(int i, int c) { index = i; count = c; } }
+	static class ObjType { int cost; boolean stackable; static Map<Integer, ObjType> m = new HashMap<>(); static ObjType get(int id) { return m.get(id); } }
+	static class LinkList { List<ClientObj> l = new ArrayList<>(); int p; Object head() { p = 0; return next(); } Object next() { return p < l.size() ? l.get(p++) : null; }
+		void addHead(ClientObj o) { if (o == null) throw new NullPointerException(); l.remove(o); l.add(0, o); } }
+	String run(LinkList objStacks) {
+//@LIFT 8896-8911
+		return "top=" + topObj.index + " value=" + topCost;
+	}
+	static String top(int[][] objs) {
+		ObjType.m.clear();
+		LinkList ll = new LinkList();
+		for (int[] o : objs) { ObjType t = new ObjType(); t.cost = o[1]; t.stackable = o[2] == 1; ObjType.m.put(o[0], t); ll.l.add(new ClientObj(o[0], o[3])); }
+		try { return new ShowObject().run(ll); } catch (NullPointerException e) { return "NPE(addHead(null))"; }
+	}
+	public static void main(String[] a) {
+		System.out.println("normal " + top(new int[][] { { 1, 10, 1, 100 }, { 2, 500, 0, 1 } }));
+		System.out.println("wrap-negative-vs-cheap " + top(new int[][] { { 1, 65000, 1, 33040 }, { 2, 1, 0, 1 } }));
+		System.out.println("wrap-g2max " + top(new int[][] { { 1, 40000, 1, 65535 }, { 2, 1, 0, 1 } }));
+		System.out.println("wrap-positive " + top(new int[][] { { 1, 131073, 1, 32767 }, { 2, 40000, 0, 1 } }));
+		System.out.println("no-wrap-just-below " + top(new int[][] { { 1, 65000, 1, 33037 }, { 2, 1, 0, 1 } }));
+		System.out.println("wrap-negative-alone " + top(new int[][] { { 1, 65000, 1, 33040 } }));
+	}
+}

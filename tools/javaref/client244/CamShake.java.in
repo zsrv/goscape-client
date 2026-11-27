@@ -1,0 +1,86 @@
+// CamShake (rev 244)
+//
+// The camera-shake displacement of Client.drawScene (Client.java:5901 @01f1608), the line lifted
+// verbatim; `Math` is shadowed so that Math.random() returns the draw under test (sin, pow and
+// fma go to java.lang.Math). Searches for inputs on a rounding boundary: ones where the reference
+// result differs from the same sum taken in rev-274's order, or with one of the products fused
+// into the addition (FMA), and prints them as
+//   <kind> <r bits, hex> <jitter> <cycle> <wobbleSpeed> <wobbleScale> <reference result> sin=<bits>
+// Then the level-experience table of the static initialiser (1267-1273), the flame line offset
+// (12399) for a few cycles.
+public class CamShake {
+	static class Math {
+		static double r;
+		static double random() { return r; }
+		static double sin(double x) { return java.lang.Math.sin(x); }
+		static double pow(double x, double y) { return java.lang.Math.pow(x, y); }
+	}
+	int[] cameraModifierJitter = new int[1], cameraModifierCycle = new int[1], cameraModifierWobbleSpeed = new int[1], cameraModifierWobbleScale = new int[1];
+	int ref(double r, int j, int cycle, int speed, int scale) {
+		Math.r = r; int type = 0;
+		cameraModifierJitter[0] = j; cameraModifierCycle[0] = cycle; cameraModifierWobbleSpeed[0] = speed; cameraModifierWobbleScale[0] = scale;
+//@LIFT 5901-5901
+		return jitter;
+	}
+	static double sn(int cycle, int speed) { return java.lang.Math.sin((double) speed / 100.0D * (double) cycle); }
+	// rev-274's order: (random*A + sin*scale) - jitter
+	static int order274(double r, int j, int cycle, int speed, int scale) {
+		return (int) (r * (double) (j * 2 + 1) + sn(cycle, speed) * (double) scale - (double) j);
+	}
+	static int fmaA(double r, int j, int cycle, int speed, int scale) {
+		return (int) (java.lang.Math.fma(r, (double) (j * 2 + 1), -(double) j) + sn(cycle, speed) * (double) scale);
+	}
+	static int fmaB(double r, int j, int cycle, int speed, int scale) {
+		return (int) java.lang.Math.fma(sn(cycle, speed), (double) scale, r * (double) (j * 2 + 1) - (double) j);
+	}
+	static int fmaAB(double r, int j, int cycle, int speed, int scale) {
+		return (int) java.lang.Math.fma(sn(cycle, speed), (double) scale, java.lang.Math.fma(r, (double) (j * 2 + 1), -(double) j));
+	}
+	static int[] levelExperience = new int[99];
+	static int loopCycle;
+	int[] flameLineOffset = new int[256];
+	static void levels() {
+//@LIFT 1267-1273
+	}
+	void flame() {
+		int height = 256;
+//@LIFT 12399-12399
+	}
+	public static void main(String[] a) {
+		CamShake c = new CamShake();
+		int[][] params = { { 3, 7, 25, 12 }, { 10, 31, 40, 5 }, { 1, 5, 100, 3 }, { 25, 113, 7, 40 }, { 6, 2, 250, 9 }, { 2, 19, 60, 2 } };
+		int[] found = new int[4];
+		for (int[] p : params) {
+			int axis = p[0], cycle = p[1], amp = p[2], ran = p[3];
+			double A = axis * 2 + 1;
+			double s = sn(cycle, amp) * (double) ran;
+			int[] per = new int[4];
+			for (int n = -axis - 2; n <= axis + 3; n++) {
+				double rc = ((double) n + (double) axis - s) / A;
+				double r = rc;
+				for (int k = 0; k < 4000; k++) r = java.lang.Math.nextDown(r);
+				for (int k = 0; k < 8000; k++, r = java.lang.Math.nextUp(r)) {
+					if (r < 0.0 || r >= 1.0) continue;
+					int want = c.ref(r, axis, cycle, amp, ran);
+					int[] alt = { order274(r, axis, cycle, amp, ran), fmaA(r, axis, cycle, amp, ran), fmaB(r, axis, cycle, amp, ran), fmaAB(r, axis, cycle, amp, ran) };
+					String[] names = { "order274", "fmaA", "fmaB", "fmaAB" };
+					for (int i = 0; i < 4; i++) {
+						if (alt[i] != want && per[i] < 2) {
+							per[i]++;
+							found[i]++;
+							System.out.println(names[i] + " " + Long.toHexString(Double.doubleToRawLongBits(r)) + " " + axis + " " + cycle + " " + amp + " " + ran + " " + want + " sin=" + Long.toHexString(Double.doubleToRawLongBits(sn(cycle, amp))));
+						}
+					}
+				}
+			}
+		}
+		System.out.println("# found order274=" + found[0] + " fmaA=" + found[1] + " fmaB=" + found[2] + " fmaAB=" + found[3]);
+		levels();
+		StringBuilder sb = new StringBuilder("levels");
+		for (int i = 0; i < 99; i++) sb.append(' ').append(levelExperience[i]);
+		System.out.println(sb);
+		sb = new StringBuilder("flame");
+		for (int cyc : new int[] { 0, 1, 7, 100, 1234, 99999, 123456789 }) { loopCycle = cyc; c.flame(); sb.append(' ').append(cyc).append(':').append(c.flameLineOffset[255]); }
+		System.out.println(sb);
+	}
+}

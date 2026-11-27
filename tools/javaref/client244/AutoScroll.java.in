@@ -1,0 +1,23 @@
+// Harness: Client.java:10602-10628 @01f1608 (drawInterface: drag-to-edge autoscroll of the PARENT
+// component `com` while an inventory item of its child is dragged), verbatim.
+public class AutoScroll {
+	static class Pix2D { static int top, bottom; }
+	static class Component { int scrollPosition, scroll, height; }
+	int sceneDelta, objGrabY;
+	void frag(Component com, Component child, int slotY, int dy) {
+//@LIFT 10602-10628
+	}
+	public static void main(String[] a) {
+		// {top, bottom, slotY, dy, sceneDelta, com.scrollPosition, com.scroll, com.height}
+		int[][] cases = { { 100, 300, 90, -20, 1, 50, 500, 200 }, { 100, 300, 90, -20, 4, 50, 500, 200 }, { 100, 300, 90, -200, 2, 7, 500, 200 },
+			{ 100, 300, 280, 30, 1, 50, 500, 200 }, { 100, 300, 280, 300, 3, 290, 500, 200 }, { 100, 300, 150, 0, 1, 50, 500, 200 }, { 100, 300, 90, -20, 1, 0, 500, 200 } };
+		for (int[] k : cases) {
+			AutoScroll s = new AutoScroll();
+			Pix2D.top = k[0]; Pix2D.bottom = k[1]; s.sceneDelta = k[4]; s.objGrabY = 1000;
+			Component com = new Component(); com.scrollPosition = k[5]; com.scroll = k[6]; com.height = k[7];
+			Component child = new Component(); child.scrollPosition = 0; child.scroll = 0; child.height = 32;
+			s.frag(com, child, k[2], k[3]);
+			System.out.println("top=" + k[0] + " bottom=" + k[1] + " slotY=" + k[2] + " dy=" + k[3] + " delta=" + k[4] + " parentScroll " + k[5] + "->" + com.scrollPosition + " childScroll " + child.scrollPosition + " objGrabY=" + s.objGrabY);
+		}
+	}
+}
