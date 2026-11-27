@@ -12,8 +12,8 @@ import (
 
 	"github.com/zsrv/goscape-client/pkg/jagex2/dash3d/entity"
 	"github.com/zsrv/goscape-client/pkg/jagex2/dash3d/model"
-	"github.com/zsrv/goscape-client/pkg/jagex2/dash3d/vertexnormal"
 	"github.com/zsrv/goscape-client/pkg/jagex2/dash3d/typ"
+	"github.com/zsrv/goscape-client/pkg/jagex2/dash3d/vertexnormal"
 	"github.com/zsrv/goscape-client/pkg/jagex2/graphics/pix2d"
 	"github.com/zsrv/goscape-client/pkg/jagex2/graphics/pix3d"
 )
@@ -712,5 +712,25 @@ func TestSourceMinY(t *testing.T) {
 	}
 	if got := sourceMinY(nil); got != 1000 {
 		t.Fatalf("nil source minY = %d, want 1000", got)
+	}
+}
+
+// TestWorldScriptExtremeJavaRef replays testdata/javaref_world_extreme.txt:
+// the same harness run with its "extreme" argument, which puts the camera
+// 1400 to 40000 units above the scene and looks steeply down — where a
+// server-driven cutscene camera can be (its height is an unsigned short). At
+// those heights World's eye-relative products pass 2^31 and Java's int
+// arithmetic wraps; the audit of the normal camera range had only argued that
+// World cannot overflow. 30 scenes, 84 frames, 19 of them not blank.
+func TestWorldScriptExtremeJavaRef(t *testing.T) {
+	in := newRefInterp(t, 204)
+	total, bad := in.replay("testdata/javaref_world_extreme.txt", func(line, got string) {
+		if len(line) > 400 {
+			line = line[:100] + " ... " + line[len(line)-250:]
+		}
+		t.Errorf("Go differs from Java\n  script: %s\n  Go:     %s", line, got)
+	})
+	if total["render"] != 84 || len(bad) != 0 {
+		t.Fatalf("replayed %d renders (want 84), %d kinds differ", total["render"], len(bad))
 	}
 }

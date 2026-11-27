@@ -37,3 +37,6 @@ run FuzzWorldMath 60 "$root/pkg/jagex2/dash3d/world/testdata/javaref_worldmath.t
 
 # World: ten scenes of three frames each.
 run FuzzWorld 10 "$root/pkg/jagex2/dash3d/world/testdata/javaref_world.txt" 204
+
+# World, camera 1400-40000 units above the scene: thirty scenes.
+run FuzzWorld 30 "$root/pkg/jagex2/dash3d/world/testdata/javaref_world_extreme.txt" 204 extreme
