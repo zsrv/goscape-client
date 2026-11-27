@@ -18,12 +18,17 @@ var (
 )
 
 type NpcType struct {
-	Index  int64
-	Name   string
-	Desc   []byte
-	Size   int8
-	Models []int
-	Heads  []int
+	Index int64
+	// Name is what Java's string conversion of NpcType.name yields: an
+	// unset (null) name is the text "null" with NameNull set, because the
+	// client only concatenates it (Client.java:9752-9757 @176a85f). See
+	// objtype.ObjType.Name.
+	Name     string
+	NameNull bool
+	Desc     []byte
+	Size     int8
+	Models   []int
+	Heads    []int
 	// Java: 245.2 renames readyanim→runanim and swaps the walkanim_l/walkanim_r
 	// declaration + opcode-17 read order (NpcType.java:46-58 @176a85f). COUPLED
 	// with the direct (non-swapped) assignments in Client getNpcPos* — net
@@ -57,6 +62,8 @@ type NpcType struct {
 func NewNpcType() *NpcType {
 	return &NpcType{
 		Index:        -1,
+		Name:         "null", // Java: name is null until opcode 2
+		NameNull:     true,
 		Size:         1,
 		RunAnim:      -1,
 		WalkAnim:     -1,
@@ -125,7 +132,7 @@ func (t *NpcType) Decode(arg1 *io.Packet) {
 				t.Models[i] = arg1.G2()
 			}
 		case 2:
-			t.Name = arg1.GJStr()
+			t.Name, t.NameNull = arg1.GJStr(), false
 		case 3:
 			t.Desc = arg1.GStrByte()
 		case 12:
