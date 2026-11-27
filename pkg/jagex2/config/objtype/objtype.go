@@ -383,9 +383,15 @@ func GetSprite(id int, outlineRgb int, count int) *pix32.Pix32 {
 	if outlineRgb == 0 {
 		var3 := SpriteCache.Find(int64(id))
 		if var3 != nil && var3.OHi != count && var3.OHi != -1 {
-			// Java: var3.unlink() — Linkable2's unlink() removes the node
-			// from both the hashtable bucket and the history list. The Go port
-			// of LruCache exposes Delete(key) for the same effect.
+			// Java: var4.unlink() (ObjType.java:212 @32f3062) — Linkable's
+			// unlink() takes the sprite out of its hash bucket ONLY. It stays
+			// in the LruCache's order list (next2/prev2) and `available` is
+			// not given back, so the stale sprite keeps occupying one of the
+			// cache's slots until the order list evicts it. The Go LruCache
+			// has no bucket chains; its Delete(key) drops the entry from the
+			// map and from the order list and returns the slot — a documented
+			// DEVIATION (see LruCache.Delete) that only changes when icons
+			// are evicted and re-rendered, never which pixels they have.
 			SpriteCache.Delete(int64(id))
 			var3 = nil
 		}

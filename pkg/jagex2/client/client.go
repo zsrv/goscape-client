@@ -7299,11 +7299,14 @@ var jaggrabReadTimeout = 10 * time.Second
 func (c *Client) OpenURL(arg0 string) (*bytes.Reader, error) {
 	// JAGGRAB fallback (NEW in 274): a one-shot socket protocol on port
 	// 43595 — write "JAGGRAB /<path>\n\n", read the response, the server
-	// closes. Java: openUrl (Client.java:6504-6518 @32f3062) returns a
-	// stream over the socket and closes it on the NEXT openUrl call; the Go
-	// shape slurps and closes eagerly to keep OpenURL's *bytes.Reader
+	// closes.
+	// DEVIATION: Java's openUrl (Client.java:6504-6518 @32f3062) returns a
+	// stream over the socket — the caller reads only as many bytes as it
+	// wants — and closes it on the NEXT openUrl call. Go reads to
+	// end-of-stream and closes at once to keep OpenURL's *bytes.Reader
 	// contract (jaggrabSocket field not ported, see the JaggrabEnabled
-	// declaration). Dialing goes through OpenSocket → signlink.OpenSocket so
+	// declaration): a server that answered without closing the connection
+	// would satisfy Java and time out here. Dialing goes through OpenSocket → signlink.OpenSocket so
 	// the TCP/WebSocket transport seam is preserved. The port is the Java
 	// literal 43595, NOT derived from -world-server: Java's port-offset
 	// applies only to the game socket.

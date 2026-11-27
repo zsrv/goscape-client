@@ -1208,6 +1208,14 @@ func (m *Model) MaskAnimate(arg0 int, arg2 int, arg3 []int) {
 	}
 }
 
+// DEVIATION: on a model without vertex labels (labelVertices == null — a model
+// file with no label data) Java's animate2 throws a NullPointerException at
+// `labelVertices.length` (Model.java:1163, 1186, 1199, 1239 @32f3062). animate()
+// returns early for such a model (Model.java:1085), but maskAnimate does not
+// (Model.java:1103-1150), so in Java a two-animation blend of a label-less
+// model throws out of the draw call on the game thread. Here len(nil) is 0 and
+// every label group is skipped: the model is drawn unanimated. Kept — the
+// reference behaviour is a crash.
 func (m *Model) Animate2(arg0 int, arg1 []int, arg2 int, arg3 int, arg4 int) {
 	var6 := len(arg1)
 	if arg0 == 0 {

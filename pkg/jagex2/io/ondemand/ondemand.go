@@ -496,6 +496,12 @@ func (od *OnDemand) Message() string {
 // Client-TS slices off the last 2 bytes before gunzipSync; we do the same. Java
 // gzip-decodes the whole buffer (GZIPInputStream stops at the gzip trailer and
 // ignores the extra 2 bytes), which yields the same payload.
+//
+// DEVIATION: Java inflates into a fixed byte[65000] and throws
+// RuntimeException("buffer overflow!") once 65000 bytes have been produced,
+// and RuntimeException("error unzipping") on a corrupt stream
+// (OnDemand.java:319-333 @32f3062) — both uncaught on the game thread. Go has
+// no size cap and hands a corrupt entry on with nil data.
 func (od *OnDemand) Cycle() *OnDemandRequest {
 	n := od.completed.PopFront()
 	if n == nil {
@@ -656,11 +662,13 @@ func (od *OnDemand) Run() {
 			resent = true
 			n.Value.Cycle++
 			if n.Value.Cycle > 50 {
-				// Java resets cycle unconditionally (OnDemand.java:410-411)
-				// because its send() reopens synchronously and always writes.
-				// Our async send() may write nothing while a dial is in flight;
-				// reset only on a real write so an unwritten request retries
-				// next frame instead of waiting another 50.
+				// DEVIATION: Java resets cycle unconditionally
+				// (OnDemand.java:410-411) because its send() opens the socket
+				// synchronously on the worker thread and always writes. Our
+				// send() dials on a goroutine and may write nothing while the
+				// dial is in flight; cycle is reset only on a real write, so
+				// an unwritten request retries next pass instead of waiting
+				// another 50.
 				if od.send(n.Value) {
 					n.Value.Cycle = 0
 				}
@@ -1038,10 +1046,13 @@ func (od *OnDemand) closeStream() {
 // send transmits one 4-byte request frame, lazily (re)opening the ondemand
 // socket. Java: send(OnDemandRequest) (OnDemand.java:692-733 @32f3062).
 // Java's single IOException catch (close + failCount++) maps onto the
-// per-call error paths below; the dial+handshake runs on a one-shot
-// goroutine instead of inline (see the connecting field), during which
-// send() returns early — the request stays pending and the Run() resend
-// walk retries it once the connection lands.
+// per-call error paths below.
+//
+// DEVIATION: Java dials and handshakes inline, blocking its worker thread
+// until the request is written (OnDemand.java:696-707). Here the
+// dial+handshake runs on a one-shot goroutine (see the connecting field),
+// during which send() returns early — the request stays pending and the Run()
+// resend walk retries it once the connection lands.
 //
 // Note clientstream.Write is asynchronous (ring buffer + writer goroutine):
 // a wire failure surfaces on a LATER Write call, exactly like Java's
