@@ -28,9 +28,9 @@ from a scratch directory.
 | `ProjRun <flights> [full]` | `ProjectileEntity` constructor, `updateVelocity`, `update`; `Math.tan` of the 256 launch angles | `entity.TestProjectileEntityJavaRef`, `entity/testdata/javaref_proj.txt` (`ProjRun 60`) |
 | `StructRun <ops>` | `LinkList`, `DoublyLinkList`, `HashTable`, `LruCache` | `datastruct.TestStructJavaRef`, `hashtable.TestHashTableJavaRef`, `datastruct/testdata/javaref_struct.txt` (`StructRun 3000`) |
 | `BlendRun` | `Pix32.copyPixelsAlpha`, `PixFont.drawMaskAlpha` on single pixels; `WordFilter.firstFragmentId` | `pix32.TestTransPlotJavaRef` (`testdata/javaref_alpha.txt`: the `alpha` lines), `pixfont.TestDrawMaskAlphaJavaRef` (`testdata/javaref_mask.txt`: the `mask` lines), `wordfilter.TestFirstFragmentIDJavaRef` |
+| `EntityRun <rounds>` | `PathingEntity.teleport` / `moveAlongRoute`, `PlayerEntity.read` (fields, name, appearance hash), `SpotAnimEntity` constructor and `update`, the `LocEntity` (non-random branch) and `LocMergeEntity` constructors; `client.field1307` / `field1438` | `playerentity.TestEntityJavaRef`, `playerentity/testdata/javaref_entity.txt` (`EntityRun 25`) |
 | `CertDesc` | `ObjType.get` / `toCertificate` for a linked name outside ASCII | `objtype.TestToCertificateDescIsOneBytePerChar` |
 
 Not carried over from rev-274's directory, because the code they run does not
 exist at this revision or belongs to the client class: `TempModelFlag`,
-`OdCadence`, `NullStrings`, `MouseFlush`, `CamShake`, `EntityRun`,
-`callargs.py`.
+`OdCadence`, `NullStrings`, `MouseFlush`, `CamShake`, `callargs.py`.
