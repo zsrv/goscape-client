@@ -102,7 +102,11 @@ func init() {
 	var0 := 0
 	for i := range 99 {
 		var2 := i + 1
-		var3 := int(float64(var2) + math.Pow(2.0, float64(var2)/7.0)*300.0)
+		// Java: (int) ((double) var2 + Math.pow(2.0D, (double) var2 / 7.0D) * 300.0D)
+		// (client.java:10632 @cc3781d). The float64 conversion rounds the
+		// product before the addition, as Java does; without it the
+		// compiler may fuse the two (FMA on arm64, GOAMD64=v3).
+		var3 := int(float64(var2) + float64(math.Pow(2.0, float64(var2)/7.0)*300.0))
 		var0 += var3
 		LevelExperience[i] = var0 / 4
 	}
@@ -1469,6 +1473,24 @@ func (c *Client) GetTopLevelCutscene(arg0 int) int {
 	return c.CurrentLevel
 }
 
+// camShakeOffset is one axis's camera-shake displacement for this frame; r is
+// the Math.random() draw. Java (client.java:2075 @cc3781d):
+//
+//	(int) (Math.random() * (double) (cameraModifierJitter[i] * 2 + 1)
+//	     - (double) cameraModifierJitter[i]
+//	     + Math.sin((double) cameraModifierCycle[i] * ((double) cameraModifierWobbleSpeed[i] / 100.0D)) * (double) cameraModifierWobbleScale[i])
+//
+// i.e. (random*A - jitter) + sin*scale, each product rounded to a double
+// before the subtraction and the addition. (rev-274's Java adds the sine term
+// before subtracting the jitter; this revision's does not, and the two orders
+// truncate differently on rounding boundaries.) Each product is wrapped in an
+// explicit float64 conversion: without it the Go compiler may fuse a product
+// into the following addition or subtraction (FMA on arm64, GOAMD64=v3, ...),
+// which skips the product's rounding (Go spec, "Floating-point operators").
+func camShakeOffset(r float64, jitter, cycle, wobbleSpeed, wobbleScale int) int {
+	return int(float64(r*float64(jitter*2+1)) - float64(jitter) + float64(math.Sin(float64(cycle)*(float64(wobbleSpeed)/100.0))*float64(wobbleScale)))
+}
+
 func (c *Client) DrawScene(arg0 int) {
 	c.SceneCycle++
 	c.PushPlayers()
@@ -1524,7 +1546,7 @@ func (c *Client) DrawScene(arg0 int) {
 	var9 := 0
 	for i := range 5 {
 		if c.CameraModifierEnabled[i] {
-			var9 = int(rand.Float64()*float64(c.CameraModifierJitter[i]*2+1) - float64(c.CameraModifierJitter[i]) + math.Sin(float64(c.CameraModifierCycle[i])*(float64(c.CameraModifierWobbleSpeed[i])/100.0))*float64(c.CameraModifierWobbleScale[i]))
+			var9 = camShakeOffset(rand.Float64(), c.CameraModifierJitter[i], c.CameraModifierCycle[i], c.CameraModifierWobbleSpeed[i], c.CameraModifierWobbleScale[i])
 			if i == 0 {
 				c.CameraX += var9
 			}
@@ -2776,7 +2798,9 @@ func (c *Client) UpdateFlames() {
 	for i := range var2 - 1 {
 		c.FlameLineOffset[i] = c.FlameLineOffset[i+1]
 	}
-	c.FlameLineOffset[var2-1] = int(math.Sin(float64(clientextras.LoopCycle)/14.0)*16.0 + math.Sin(float64(clientextras.LoopCycle)/15.0)*14.0 + math.Sin(float64(clientextras.LoopCycle)/16.0)*12.0)
+	// Java: client.java:3263 @cc3781d. Each product is rounded before the
+	// sum (float64 conversions: no FMA fusion on arm64 / GOAMD64=v3).
+	c.FlameLineOffset[var2-1] = int(float64(math.Sin(float64(clientextras.LoopCycle)/14.0)*16.0) + float64(math.Sin(float64(clientextras.LoopCycle)/15.0)*14.0) + float64(math.Sin(float64(clientextras.LoopCycle)/16.0)*12.0))
 	if c.FlameGradientCycle0 > 0 {
 		c.FlameGradientCycle0 -= 4
 	}
