@@ -55,13 +55,20 @@ func NewClientProj(offsetY, peakPitch, srcZ, lastCycle, level, target, startCycl
 	}
 }
 
+// The float64(...) conversions around products in UpdateVelocity and Update
+// are deliberate: Java rounds every product to a double before adding it
+// (ClientProj.java:97-136 @2e62978), while the Go compiler may fuse x*y + z
+// into one FMA instruction (arm64, GOAMD64=v3, ...), which skips that
+// rounding; an explicit conversion forbids the fusion (Go spec,
+// "Floating-point operators"). The state is carried from frame to frame and
+// truncated to ints for drawing, so the low bits matter.
 func (e *ClientProj) UpdateVelocity(arg0, arg1, arg2, arg4 int) {
 	if !e.Mobile {
 		// Java: double var6 = arg2 - srcX — a double, so var6*var6 is a double
 		// multiply. Kept as float64 to match Java's arithmetic exactly.
 		var6 := float64(arg2 - e.SrcX)
 		var8 := float64(arg1 - e.SrcZ)
-		var10 := math.Sqrt(var6*var6 + var8*var8)
+		var10 := math.Sqrt(float64(var6*var6) + float64(var8*var8))
 		e.X = float64(e.SrcX) + var6*float64(e.Arc)/var10
 		e.Z = float64(e.SrcZ) + var8*float64(e.Arc)/var10
 		e.Y = float64(e.SrcY)
@@ -70,19 +77,19 @@ func (e *ClientProj) UpdateVelocity(arg0, arg1, arg2, arg4 int) {
 	var6 := float64(e.LastCycle + 1 - arg4)
 	e.VelocityX = (float64(arg2) - e.X) / var6
 	e.VelocityZ = (float64(arg1) - e.Z) / var6
-	e.Velocity = math.Sqrt(e.VelocityX*e.VelocityX + e.VelocityZ*e.VelocityZ)
+	e.Velocity = math.Sqrt(float64(e.VelocityX*e.VelocityX) + float64(e.VelocityZ*e.VelocityZ))
 	if !e.Mobile {
 		e.VelocityY = -e.Velocity * math.Tan(float64(e.PeakPitch)*0.02454369)
 	}
-	e.AccelerationY = (float64(arg0) - e.Y - e.VelocityY*var6) * 2.0 / (var6 * var6)
+	e.AccelerationY = (float64(arg0) - e.Y - float64(e.VelocityY*var6)) * 2.0 / (var6 * var6)
 }
 
 func (e *ClientProj) Update(arg1 int) {
 	e.Mobile = true
-	e.X += e.VelocityX * float64(arg1)
-	e.Z += e.VelocityZ * float64(arg1)
-	e.Y += e.VelocityY*float64(arg1) + e.AccelerationY*0.5*float64(arg1)*float64(arg1)
-	e.VelocityY += e.AccelerationY * float64(arg1)
+	e.X += float64(e.VelocityX * float64(arg1))
+	e.Z += float64(e.VelocityZ * float64(arg1))
+	e.Y += float64(float64(e.VelocityY*float64(arg1)) + float64(e.AccelerationY*0.5*float64(arg1)*float64(arg1)))
+	e.VelocityY += float64(e.AccelerationY * float64(arg1))
 	e.Yaw = (int(math.Atan2(e.VelocityX, e.VelocityZ)*325.949) + 0x400) & 0x7FF
 	e.Pitch = int(math.Atan2(e.VelocityY, e.Velocity)*325.949) & 0x7FF
 	if e.SpotAnim.Seq == nil {
