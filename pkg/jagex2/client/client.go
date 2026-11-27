@@ -7014,11 +7014,29 @@ func (c *Client) LoadTitle() {
 	c.RedrawFrame = true
 }
 
+// RunFlames ports runFlames (Client.java:12308-12346 @01f1608): the flame
+// thread's loop runs inside `try { ... } catch (Exception ignore) { }`, and
+// flameThread is cleared after it whether or not the loop threw.
 func (c *Client) RunFlames() {
 	c.FlameThread = true
-	// Java: try { ... } catch (Exception) {} — empty swallow around the flame
-	// animation loop. In Go we let any panic propagate naturally; no equivalent
-	// handler is needed.
+	c.runFlamesTry()
+	c.FlameThread = false
+}
+
+// runFlamesTry is the body of runFlames's try block (Client.java:12311-12341
+// @01f1608). Java's empty catch (12342) swallows any Exception updateFlames
+// or drawFlames throws — an ArrayIndexOutOfBounds on a flame buffer, a
+// NullPointerException on a buffer or title image that is not there — and
+// the thread ends: the flames stop and the client runs on. flameActive stays
+// set, so nothing starts them again until something clears it. The recover
+// reproduces that; without it the panic would end the process. The log line
+// is the only addition (Java is silent).
+func (c *Client) runFlamesTry() {
+	defer func() {
+		if r := recover(); r != nil {
+			log.Printf("client: runFlames: flames stopped, as Java's empty catch stops them: %v", r)
+		}
+	}()
 	var2 := time.Now().UnixMilli()
 	var4 := 0
 	var5 := 20
@@ -7037,7 +7055,6 @@ func (c *Client) RunFlames() {
 		}
 		time.Sleep(time.Duration(var5) * time.Millisecond)
 	}
-	c.FlameThread = false
 }
 
 func (c *Client) HandleScrollInput(arg0, arg2, arg3, arg4 int, arg5 bool, arg6 int, arg7 int, arg8 *component.Component) {
