@@ -662,3 +662,154 @@ func TestHandlePending_UnwrittenInitialSendRetriesNextFrame(t *testing.T) {
 		t.Fatalf("Cycle = %d; want > 50 so the resend walk retries next frame", r.Cycle)
 	}
 }
+
+// ---- Run() cadence -------------------------------------------------------------
+
+// fakeCache is a Cache that holds nothing (every request misses), standing in
+// for Java's non-null app.fileStreams[0].
+type fakeCache struct{}
+
+func (fakeCache) Read(int, int) []byte   { return nil }
+func (fakeCache) Write(int, int, []byte) {}
+
+// runFrames calls od.Run() once per 20 ms frame of a fake clock for the given
+// number of milliseconds and returns the clock readings at which a pass ran.
+func runFrames(od *OnDemand, clock *int64, ms int64) []int64 {
+	var passes []int64
+	for end := *clock + ms; *clock < end; *clock += 20 {
+		before := od.cycle
+		od.Run()
+		if od.cycle != before {
+			passes = append(passes, *clock)
+		}
+	}
+	return passes
+}
+
+// TestRun_PassCadence pins how often Run() does a pass. Java's worker sleeps
+// before each pass: 50 ms when `topPriority == 0 && app.fileStreams[0] != null`,
+// 20 ms otherwise (OnDemand.java:384-391 @32f3062).
+//
+// RUNNING the reference worker (tools/javaref/followup/OdCadence.java, JDK 25)
+// gave 20 passes a second with an idle cache and 50 a second without one.
+func TestRun_PassCadence(t *testing.T) {
+	newOD := func(cache Cache) (*OnDemand, *int64) {
+		od := New(buildMinimalVersionlist(1, 0), &fakeApp{}, cache)
+		clock := new(int64(1_000_000))
+		od.now = func() int64 { return *clock }
+		return od, clock
+	}
+
+	t.Run("cache and no prefetch priority: 50 ms", func(t *testing.T) {
+		od, clock := newOD(fakeCache{})
+		passes := runFrames(od, clock, 10_000)
+		if len(passes) != 200 {
+			t.Fatalf("%d passes in 10 s of 20 ms frames, Java 200 (20/s)", len(passes))
+		}
+		for i := 1; i < len(passes); i++ {
+			if gap := passes[i] - passes[i-1]; gap != 40 && gap != 60 {
+				t.Fatalf("pass %d came %d ms after the previous one; want 40 or 60 (50 ms on 20 ms frames)", i, gap)
+			}
+		}
+	})
+
+	t.Run("no cache: every frame", func(t *testing.T) {
+		od, clock := newOD(nil)
+		if n := len(runFrames(od, clock, 10_000)); n != 500 {
+			t.Fatalf("%d passes in 10 s of 20 ms frames, Java 500 (50/s)", n)
+		}
+	})
+
+	t.Run("cache with a prefetch priority: every frame", func(t *testing.T) {
+		od, clock := newOD(fakeCache{})
+		// An urgent pending request keeps handleExtras from counting
+		// topPriority down through the (empty) priority tables.
+		od.topPriority = 1
+		pushPending(od, 0, 5, true)
+		if n := len(runFrames(od, clock, 10_000)); n != 500 {
+			t.Fatalf("%d passes in 10 s of 20 ms frames with topPriority > 0, Java 500", n)
+		}
+		if od.topPriority != 1 {
+			t.Fatalf("topPriority = %d, test expects it held at 1", od.topPriority)
+		}
+	})
+
+	t.Run("prefetch priority running out switches to 50 ms", func(t *testing.T) {
+		od, clock := newOD(fakeCache{})
+		od.topPriority = 2 // nothing queued: the first pass counts it down to 0
+		passes := runFrames(od, clock, 1_000)
+		if od.topPriority != 0 || len(passes) != 20 {
+			t.Fatalf("topPriority %d, %d passes in 1 s; want 0 and 20", od.topPriority, len(passes))
+		}
+	})
+
+	t.Run("a late caller does not get passes back to back", func(t *testing.T) {
+		od, clock := newOD(fakeCache{})
+		od.Run() // pass; next due in 50 ms
+		*clock += 500
+		od.Run() // pass (long overdue)
+		before := od.cycle
+		od.Run()
+		*clock += 20
+		od.Run()
+		if od.cycle != before {
+			t.Fatalf("%d extra pass(es) within 20 ms of an overdue one", od.cycle-before)
+		}
+	})
+}
+
+// TestRun_IdleCacheResendAndTeardownTiming: with an idle cache the 50-pass
+// resend and the 750-pass teardown take 2.5 times as long as without one.
+//
+// Expected values from RUNNING the reference worker against a server that
+// never answers (tools/javaref/followup/OdCadence.java): request frames at
+// 59, 2561, 5115, 7670 ms ... (every 2554 ms) and the connection closed at
+// 37618 ms with a cache (first pass at 56 ms); frames at 29, 1031, 2054 ms ...
+// (every 1024 ms) and closed at 15084 ms without. The resend is on the 51st
+// pass and the teardown on the 751st, i.e. 50 and 750 sleeps after the first:
+// 2500 / 37500 ms at 50 ms a pass, 1000 / 15000 ms at 20 ms.
+func TestRun_IdleCacheResendAndTeardownTiming(t *testing.T) {
+	for _, tc := range []struct {
+		name             string
+		cache            Cache
+		resend, teardown int64 // ms after the first pass
+	}{
+		{"idle cache", fakeCache{}, 2500, 37500},
+		{"no cache", nil, 1000, 15000},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			server, conn := startODServer(t)
+			od := New(buildMinimalVersionlist(1, 0), &fakeApp{conns: []net.Conn{conn}}, tc.cache)
+			probe := newRequest()
+			connectOD(t, od, probe)
+			clock := new(int64(1_000_000))
+			od.now = func() int64 { return *clock }
+			start := *clock
+
+			r := pushPending(od, 0, 5, true)
+			resentAt, closedAt := int64(-1), int64(-1)
+			for *clock-start <= 40_000 && closedAt < 0 {
+				od.Run()
+				if resentAt < 0 && r.Cycle == 0 && od.cycle > 1 {
+					resentAt = *clock - start
+					// The stream writes asynchronously; let the frame out
+					// before the teardown below closes it.
+					waitFor(t, func() {}, func() bool {
+						return slices.Contains(server.requests(), [4]byte{0, 0, 5, 2})
+					})
+				}
+				if od.stream == nil {
+					closedAt = *clock - start
+				}
+				*clock += 20
+			}
+			// 20 ms frames put a 50 ms deadline up to one frame late.
+			if resentAt < tc.resend || resentAt > tc.resend+20 {
+				t.Errorf("first resend %d ms after the first pass, Java %d", resentAt, tc.resend)
+			}
+			if closedAt < tc.teardown || closedAt > tc.teardown+20 {
+				t.Errorf("connection torn down after %d ms, Java %d", closedAt, tc.teardown)
+			}
+		})
+	}
+}

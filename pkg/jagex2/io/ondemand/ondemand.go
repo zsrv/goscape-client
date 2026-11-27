@@ -11,7 +11,8 @@
 //
 // Threading: Java runs OnDemand on a worker thread (startThread(this, 2),
 // OnDemand.java:216) sleeping 20|50 ms between pump iterations; this port
-// drives Run() once per game frame instead (established WS1 decision), so
+// drives Run() once per game frame instead (established WS1 decision) and
+// Run() itself skips calls to keep the worker's 50 ms cadence (see Run), so
 // Java's synchronized blocks are dropped — all state lives on the game-loop
 // goroutine. Two exceptions: clientstream's internal reader/writer
 // goroutines (own only stream internals), and the one-shot dial+handshake
@@ -219,6 +220,15 @@ type OnDemand struct {
 	// goroutine, so the blocking dial + 8-byte drain must not run inline.
 	connecting chan connectResult
 
+	// nextPass is the clock reading (ms) before which Run() does nothing —
+	// the worker's Thread.sleep(50) while topPriority == 0 and the cache is
+	// present (OnDemand.java:384-391 @32f3062). 0 = no wait: the caller's
+	// own 20 ms frame is the worker's 20 ms sleep.
+	nextPass int64
+	// now reads the clock in ms (Java: System.currentTimeMillis()); a field
+	// so tests can drive time.
+	now func() int64
+
 	// ---- injected seams (no client/* imports) ------------------------------
 	app   App
 	cache Cache // may be nil
@@ -239,6 +249,7 @@ func New(versionlist Archive, app App, cache Cache) *OnDemand {
 		completed:  datastruct.NewLinkList[*OnDemandRequest](),
 		prefetches: datastruct.NewLinkList[*OnDemandRequest](),
 		running:    true,
+		now:        func() int64 { return time.Now().UnixMilli() },
 		app:        app,
 		cache:      cache,
 	}
@@ -589,13 +600,30 @@ func (od *OnDemand) Stop() {
 // Run pumps the request state machine once: drain incoming requests, promote
 // misses to pending (sending each), service socket responses, re-send stale
 // pending requests, and keep the connection alive. It is called once per
-// game frame (≈20 ms); Java ran the same body on a worker thread sleeping
-// 20|50 ms per iteration (OnDemand.java:380-460 @32f3062), so the 50/500/750
-// cycle thresholds carry identical wall-clock meaning. Java's catch(Exception)
-// → reporterror("od_ex") wrapper has no Go analogue — error paths return
-// explicitly inside send()/read().
+// game frame (≈20 ms); Java runs the same body on a worker thread that
+// sleeps before every pass — 50 ms when `topPriority == 0 &&
+// app.fileStreams[0] != null`, 20 ms otherwise (OnDemand.java:380-391
+// @32f3062).
+//
+// The 20 ms sleep is the caller's frame: every call is a pass. The 50 ms
+// sleep is a time gate: while it applies, calls before nextPass return
+// without doing anything, so the 50/750 pass thresholds below mean what they
+// mean in Java (run against the reference worker: a stale urgent request is
+// re-sent every 2.55 s and the connection torn down after 37.6 s with the
+// cache idle, 1.02 s and 15.1 s otherwise). The gate keeps an absolute 50 ms
+// schedule, so on 20 ms frames passes fall 60, 40, 60, 40 ms apart rather
+// than every sleep being rounded up to 60.
+//
+// Java's catch(Exception) → reporterror("od_ex") wrapper has no Go analogue
+// — error paths return explicitly inside send()/read().
 func (od *OnDemand) Run() {
 	if !od.running {
+		return
+	}
+
+	// Java: Thread.sleep(var1) at the top of the pass (OnDemand.java:384-391).
+	now := od.now()
+	if now < od.nextPass {
 		return
 	}
 
@@ -683,6 +711,29 @@ func (od *OnDemand) Run() {
 			}
 		}
 	}
+
+	od.sleepBeforeNextPass(now)
+}
+
+// sleepBeforeNextPass picks the worker's sleep for the pass after the one that
+// just ran at clock reading now. Java reads the two conditions at the top of
+// the loop, i.e. straight after the previous pass's tail
+// (OnDemand.java:384-387 @32f3062):
+//
+//	byte var1 = 20;
+//	if (topPriority == 0 && app.fileStreams[0] != null) var1 = 50;
+func (od *OnDemand) sleepBeforeNextPass(now int64) {
+	if od.topPriority != 0 || od.cache == nil {
+		od.nextPass = 0 // 20 ms: the caller's frame
+		return
+	}
+	next := od.nextPass + 50
+	if od.nextPass == 0 || next <= now {
+		// First idle pass, or the caller fell more than a sleep behind:
+		// restart the schedule here rather than run passes back to back.
+		next = now + 50
+	}
+	od.nextPass = next
 }
 
 // handleQueue drains incoming requests, satisfying them from the local cache
@@ -1019,7 +1070,7 @@ func (od *OnDemand) send(r *OnDemandRequest) bool {
 			}
 		} else {
 			// Java: 4 s redial backoff (OnDemand.java:696-699).
-			now := time.Now().UnixMilli() // Java: System.currentTimeMillis()
+			now := od.now() // Java: System.currentTimeMillis()
 			if now-od.socketOpenTime < 4000 {
 				return false
 			}

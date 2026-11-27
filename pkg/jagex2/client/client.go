@@ -6326,11 +6326,13 @@ func (c *Client) Load() {
 	// Boot on-demand request loops: MIDI, animations, flagged models, maps.
 	// Java: Client.load (Client.java:5165-5250 @32f3062). Java polls each
 	// wait loop at Thread.sleep(100) while the OnDemand worker thread pumps
-	// at 20 ms; here Run() is driven inside OnDemandLoop() on this goroutine
-	// (no worker), so each wait loop sleeps the WORKER's 20 ms cadence — the
-	// socket transport's resend/keepalive/teardown counters (50/500/750
-	// cycles) assume ~20 ms per Run(). A bare loop would spin packetCycle
-	// past 750 in microseconds and churn connections forever.
+	// every 20 ms (50 ms while it has a cache and no prefetch priority —
+	// Run() skips calls itself to keep that slower cadence); here Run() is
+	// driven inside OnDemandLoop() on this goroutine (no worker), so each
+	// wait loop sleeps the WORKER's 20 ms cadence — the socket transport's
+	// resend/keepalive/teardown counters (50/500/750 passes) assume at
+	// least 20 ms per Run(). A bare loop would spin packetCycle past 750 in
+	// microseconds and churn connections forever.
 
 	if !LowMemory {
 		// Java: Client.java:5165-5171 @32f3062 — 274 flips midiFading
