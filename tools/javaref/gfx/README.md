@@ -8,13 +8,17 @@ values come from running the Java, not from reading it.
 
 ## Regenerating
 
-    tools/javaref/gfx/run.sh <path to the Client-Java checkout> <scratch dir>
+    tools/javaref/gfx/run.sh <path to the Client-Java checkout> <scratch dir> [<cache dir>]
 
 needs a JDK (`javac`, `java`) on `PATH`. It compiles the reference sources and
 the harnesses into `<scratch dir>/classes`, runs every harness and rewrites the
 fixtures listed below. The run is deterministic: every harness draws its inputs
 from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 (`refRand`), so nothing depends on `java.util.Random` or on the clock.
+
+The fixtures made from the real cache are only rewritten when `<cache dir>` —
+a directory with a rev-244 `main_file_cache.dat` and `.idx0`-`.idx4` — is
+given; their Go tests need it too (`ICONDUMP_TEST_CACHE`) and skip without it.
 
 ## Harnesses
 
@@ -25,6 +29,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness` | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
 | `FuzzWorld` | `World3D` (every add / remove / query method, `buildModels` with its three normal merges, `setBridge`, `drawMinimapTile`, `updateActiveOccluders` and the occlusion tests, `draw` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt`, `javaref_world_extreme.txt` |
 | `FuzzGround` | `World3D.drawTileUnderlay` / `drawTileOverlay`, called directly the way `drawTile` calls them, on a 512x334 frame with the click test on | `pkg/jagex2/dash3d/world3d/testdata/javaref_ground.txt`, `javaref_ground_extreme.txt` |
+| `MapRun` | `World` (the map loader: `loadGround`, `spreadHeight`, `loadLocations`, `build`, the static `addLoc`), `World3D`, `LocType`, `FloType`, `Model`, `CollisionMap`, `ClientLocAnim` over every map square of the cache | `pkg/jagex2/dash3d/world3d/testdata/javaref_maps.txt` |
 
 ### `FuzzPix3D`
 
@@ -135,3 +140,37 @@ up the eye-relative heights times a 16.16 sine no longer fit an `int`, and
 products. `javaref_world_extreme.txt` is the 17 scenes named in
 `world_extreme_cases.txt` out of a 1000-scene run: the first four and the
 fourteen whose frame a Go `World3D` without that wrapping gets wrong.
+
+### `MapRun`
+
+`MapRun <cache dir> <out> [mx_mz ...]` builds every square of the cache's map
+index (431 at `01f1608`'s cache) the way `Client.buildScene` builds a scene
+(`Client.java:3293-3375`): the 104x104 area whose middle is the square, with
+the up to eight squares around it — `loadGround`, `spreadHeight` where a
+square is missing, `loadLocations`, `build` — in high memory, and for every
+third square again in low memory on one of the four levels: 574 builds. After
+each it prints hashes of the shade and occlusion maps, the height map, the
+tile flags, the four collision maps and the whole scene graph (`FuzzWorld`'s
+`wdump` at full size, with the contents of every model — vertices, faces,
+colours, bounds — and the fields of every animated loc in place of the
+script's model slots). Then three `frame` lines: the scene drawn by
+`World3D.draw` from a generated camera position over the middle square, with
+a click and the hover test at a generated mouse position (frame hash, picked
+typecodes, clicked tile, `tilesRemaining`, active occluders, free texel
+buffers), the client's cycle counter moved on between them. Then, on each
+high-memory scene, forty calls of the static `World.addLoc` (what a loc packet
+does) with generated arguments, and the hashes again (`dyn`). The floor types
+are listed first.
+
+What is random in the client is pinned so that the values it feeds are still
+compared: the colour table is an index-revealing fill (the minimap colours of
+every tile show which entry was read); each floor's hsl is recomputed without
+`FloType`'s jitter; `World.randomHueOffset` / `randomLightnessOffset` start
+far outside their clamp, so `build`'s random drift ends on one of its four
+corners; and every animated loc (`ClientLocAnim` starts on a random frame) is
+put back on frame 0 at cycle 0 after the build. The textures' palettes are
+used as stored.
+
+The Go test (`TestMapBuildJavaRef`, in package `world3d_test` so that it can
+import the map loader, package `world`) prints the same lines and needs the
+cache (`ICONDUMP_TEST_CACHE`); `MAPRUN_DUMP=<file>` keeps its output.

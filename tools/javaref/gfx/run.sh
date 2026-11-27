@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
-# run.sh <Client-Java checkout> <work dir>
+# run.sh <Client-Java checkout> <work dir> [<cache dir>]
 #
 # Compiles the Java reference client and the harnesses in this directory, runs
 # them, and rewrites the javaref_* fixtures under pkg/. See README.md.
+# The fixtures made from the real cache (javaref_maps.txt, the map squares) are
+# only rewritten when a directory with a rev-244 main_file_cache.dat / .idx0-4
+# is given.
 set -euo pipefail
 ref=$1
 work=$2
+cache=${3:-}
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../.." && pwd)
 mkdir -p "$work/classes" "$work/out"
 find "$ref/src/main/java" -name '*.java' >"$work/sources.txt"
 javac -nowarn -d "$work/classes" @"$work/sources.txt"
 javac -nowarn -cp "$work/classes" -d "$work/classes" "$here"/*.java
-run() { java -cp "$work/classes" "$@"; }
+run() { java -Djava.awt.headless=true -cp "$work/classes" "$@"; }
 
 # Pix3D triangles: 20 drawn cases and 4 throwing cases per (tier, routine).
 run FuzzPix3D 20000 "$work/out/pix3d.txt"
@@ -51,3 +55,8 @@ run FuzzWorld 10 "$root/pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt" 20
 run FuzzWorld 1000 "$work/out/world_extreme.txt" 204 extreme
 awk 'NR == FNR { pick[$1] = 1; next } ($1 in pick)' "$here/world_extreme_cases.txt" "$work/out/world_extreme.txt" \
 	>"$root/pkg/jagex2/dash3d/world3d/testdata/javaref_world_extreme.txt"
+
+# World / World3D map build over every map square of the cache.
+if [ -n "$cache" ]; then
+	run MapRun "$cache" "$root/pkg/jagex2/dash3d/world3d/testdata/javaref_maps.txt"
+fi
