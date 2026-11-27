@@ -1,0 +1,41 @@
+# javaref/followup — Java reference harnesses of the audit follow-ups
+
+Small Java programs that run the **unmodified** reference client classes
+(LostCityRS/Client-Java, branch `274-GOSCAPE`, commit `32f3062`), or a method
+body lifted verbatim out of `Client.java` where the method cannot be called on
+its own, and print what they compute. The Go tests named in the table take
+their expected values from this output.
+
+Compile the reference sources once, then a harness against them:
+
+    javac -nowarn -d <classes> $(find <Client-Java>/src/main/java -name '*.java')
+    javac -nowarn -cp <classes> -d <classes> tools/javaref/followup/<Name>.java
+    java -cp <classes> <Name> [arguments]
+
+Harnesses that take `<cache dir>` read a rev-274 `main_file_cache.dat` /
+`.idx0-4`. Several allocate a `Client` without running its constructor
+(`sun.misc.Unsafe.allocateInstance`), since `Client` is an applet. Harnesses
+that write temporary files use `java.io.tmpdir`.
+
+| harness | reference code run | Go test / fixture |
+|---|---|---|
+| `TempModelFlag <cache dir> high\|low\|lowmog\|highmog` | `NpcType.getTempModel`, `ClientNpc` / `ClientPlayer.getTempModel`: `Model.tempModel.useAABBMouseCheck` across builds | `playerentity.TestPlayerSetsTempModelMouseCheck` |
+| `ReportError` | `signlink.reporterror` beside a counting HTTP server | `signlink.TestReportErrorSendsNothing` |
+| `OdCadence <cache dir> cache\|nocache <seconds>` | the `OnDemand` worker thread against a server that never answers: passes per second, resend interval, teardown time | `ondemand.TestRun_PassCadence`, `TestRun_IdleCacheResendAndTeardownTiming` |
+| `NullStrings` | `Client.addPlayerOptions`, `isFriend`, `addChat`, `addChatOptions` with null names, a null chat username, an empty player option | `client.TestPlayerNameIsNullUntilAppearance`, `TestEmptyPlayerOptionIsAnOption` |
+| `EmptyOps <cache dir>` | `ObjType` / `LocType` / `NpcType` decoders: non-null empty `op` / `iop` entries in the cache | (count only: none) |
+| `MouseFlush` | the mouse-tracking flush of the game loop, lifted (`Client.java:9349-9407`) | `client.TestMouseTrackingFlush` |
+| `CamShake` | the camera-shake expression (`Client.java:2710`), boundary search | `client.TestCamShakeOffset` |
+| `JagHash` | `JagFile.read`'s name hash, lifted | `io.TestJagFileReadNameHash` |
+| `FloatTables` | the level-experience loop (`Client.java:1293-1299`); the brightness jitter (`Pix3D.java:272`) | `client.TestLevelExperienceJavaRef`, `pix3d.TestJitterBrightness` |
+| `ColourTable` | `Pix3D.initColourTable`'s loop and `gammaCorrect`, lifted without the random jitter | `pix3d.TestColourTableJavaRef` |
+| `ProjRun <flights> [full]` | `ClientProj` constructor, `setTarget`, `move`; `Math.tan` of the 256 launch angles | `entity.TestClientProjJavaRef`, `entity/testdata/javaref_proj.txt` (`ProjRun 60`) |
+| `EntityRun <rounds>` | `ClientEntity.teleport` / `moveCode` / `addHitmark` / `abortRoute`, `ClientPlayer.setAppearance`, `MapSpotAnim` | `playerentity.TestEntityJavaRef`, `playerentity/testdata/javaref_entity.txt` (`EntityRun 25`) |
+| `StructRun <ops>` | `LinkList`, `LinkList2`, `HashTable`, `LruCache` | `datastruct.TestStructJavaRef`, `hashtable.TestHashTableJavaRef`, `datastruct/testdata/javaref_struct.txt` (`StructRun 3000`) |
+
+`callargs.py <Client.java> <client.go>` is not a harness: it lists the call
+sites of sixteen `Pix2D` / `PixFont` / `Pix8` / `Pix32` drawing methods on both
+sides, puts each call's arguments in a common order (x, y, width, height,
+colour, text, ...; the two signatures order them differently) and compares the
+literal arguments as multisets. It reports a Java call with no Go call carrying
+the same literals in the same roles. Non-literal arguments are not compared.
