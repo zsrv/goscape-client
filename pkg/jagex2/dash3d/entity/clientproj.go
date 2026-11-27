@@ -9,6 +9,8 @@ import (
 
 // ClientProj
 type ClientProj struct {
+	SourceBase // Java: ClientProj extends ModelSource
+
 	SpotAnim      *spotanimtype.SpotAnimType
 	Level         int
 	SrcX          int

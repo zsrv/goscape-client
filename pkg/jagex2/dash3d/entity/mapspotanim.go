@@ -7,6 +7,8 @@ import (
 
 // MapSpotAnim
 type MapSpotAnim struct {
+	SourceBase // Java: MapSpotAnim extends ModelSource
+
 	Type        *spotanimtype.SpotAnimType
 	StartCycle  int
 	Level       int
