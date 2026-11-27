@@ -69,6 +69,11 @@ func storeDirName() string {
 	return ".file_store_" + strconv.Itoa(StoreID)
 }
 
+// cacheRoots is findcachedir's candidate list (signlink.java:173 @32f3062), in
+// Java's order. A variable only so tests can point the search at a temp dir
+// instead of creating .file_store_32 under /tmp or the package directory.
+var cacheRoots = []string{"c:/windows/", "c:/winnt/", "d:/windows/", "d:/winnt/", "e:/windows/", "e:/winnt/", "f:/windows/", "f:/winnt/", "c:/", "~/", "/tmp/", "", "c:/rscache", "/rscache"}
+
 // Java: findcachedir (signlink.java:172-195 @32f3062) — 274 appends
 // "c:/rscache" and "/rscache" (12→14 candidates). Those two lack the
 // trailing slash the rest carry, and Java builds the target by raw string
@@ -76,7 +81,7 @@ func storeDirName() string {
 // ("c:/rscache.file_store_32", "/rscache.file_store_32"), not
 // subdirectories — Go concatenates the same way to stay faithful.
 func FindCacheDir() string {
-	var0 := []string{"c:/windows/", "c:/winnt/", "d:/windows/", "d:/winnt/", "e:/windows/", "e:/winnt/", "f:/windows/", "f:/winnt/", "c:/", "~/", "/tmp/", "", "c:/rscache", "/rscache"}
+	var0 := cacheRoots
 	var1 := storeDirName()
 	for i := range len(var0) {
 		var3 := var0[i]

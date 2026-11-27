@@ -3,8 +3,9 @@
 package signlink
 
 import (
-	"fmt"
 	"net"
+	"os"
+	"path/filepath"
 	"strconv"
 	"testing"
 	"time"
@@ -12,11 +13,35 @@ import (
 	"github.com/zsrv/goscape-client/pkg/jagex2/client/clientextras"
 )
 
+// TestFindCacheDir walks findcachedir's candidates (signlink.java:172-195
+// @32f3062): roots that do not exist are skipped, the store directory is
+// created under the first one that does, and getuid then persists a uid there.
+// The search is pointed at a temp dir so nothing is left behind.
 func TestFindCacheDir(t *testing.T) {
-	t.Run("test", func(t *testing.T) {
-		got := GetUID(FindCacheDir())
-		fmt.Printf("got %+v\n", got)
-	})
+	root := t.TempDir()
+	prevRoots, prevID := cacheRoots, StoreID
+	t.Cleanup(func() { cacheRoots, StoreID = prevRoots, prevID })
+	cacheRoots = []string{filepath.Join(root, "missing") + "/", root + "/", ""}
+	StoreID = 32
+
+	dir := FindCacheDir()
+	if want := root + "/.file_store_32"; dir != want {
+		t.Fatalf("FindCacheDir() = %q, want %q", dir, want)
+	}
+	if st, err := os.Stat(dir); err != nil || !st.IsDir() {
+		t.Fatalf("store directory not created: %v", err)
+	}
+	if again := FindCacheDir(); again != dir {
+		t.Fatalf("second FindCacheDir() = %q, want the existing %q", again, dir)
+	}
+
+	uid := GetUID(dir)
+	if raw, err := os.ReadFile(filepath.Join(dir, "uid.dat")); err != nil || len(raw) != 4 {
+		t.Fatalf("uid.dat: %d bytes, err %v; want 4 bytes", len(raw), err)
+	}
+	if again := GetUID(dir); again != uid {
+		t.Fatalf("GetUID not stable: %d then %d", uid, again)
+	}
 }
 
 func TestOpenSocket(t *testing.T) {
