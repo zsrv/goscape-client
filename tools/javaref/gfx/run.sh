@@ -37,3 +37,6 @@ run FuzzWorldMath 60 "$root/pkg/jagex2/dash3d/world/testdata/javaref_worldmath.t
 
 # World: ten scenes of three frames each.
 run FuzzWorld 10 "$root/pkg/jagex2/dash3d/world/testdata/javaref_world.txt" 204
+
+# Pix2D / Pix8 / Pix32 / PixFont / texture set-up: 24 cases.
+run Fuzz2D 24 "$root/pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt"

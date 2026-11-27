@@ -21,6 +21,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | harness | reference code exercised | fixture |
 |---|---|---|
 | `FuzzPix3D` | `Pix3D.gouraudTriangle` / `flatTriangle` / `textureTriangle` and the three span rasterisers, on a 96x64 frame | `pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt` |
+| `Fuzz2D` | every `Pix2D` primitive; `Pix8` and `Pix32` constructors, transforms and blits; `PixFont` (constructor, widths, all string routines); `Pix3D.unpackTextures` / `getTexels` / `getTextureAverage` / the texel pool | `pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt` |
 | `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `prepareAnim` / `animate` / `maskAnimate` / `animate2`, `calculateNormals` / `light`, the bounds, `worldRender` / `objRender` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
 | `FuzzWorld` | `World` (every add / remove / query method, `shareLight`, `pushDown`, `render2DGround`, `calcOcclude` and the occlusion tests, `renderAll` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world/testdata/javaref_world.txt` |
 | `FuzzWorldMath` | `World.insideTriangle` (which tile a ground click lands on), `World.getTable` | `pkg/jagex2/dash3d/world/testdata/javaref_worldmath.txt` |
@@ -86,3 +87,18 @@ occluders and the `minY` of each source afterwards.
 
 `FuzzWorld <cases> <out> <seed>`; the seed also fills the colour table and the
 texel buffers, so the Go test has to be given the same one.
+
+### `Fuzz2D`
+
+Same script form. A case creates a frame (`target w h seed`: the pixels come
+from a formula both sides share — 24 bits of colour, one pixel in eight with
+the top byte set, i.e. a negative Java int, one in eight with only the top
+byte), a sprite group (`sprites`, hex of the `.dat` and `index.dat`; the
+archive object is filled in through `JagFile`'s public fields, so nothing is
+compressed), `pix8` / `pix32` sprites read from it, a `pix32gen` sprite with
+top-byte pixels and a `font` generated from a seed, then about forty random
+operations. Drawing operations report the frame hash on all 32 bits; the
+others a dump of the object. `p32scan` and `p8halve` usually throw on the
+generated sizes and are run last. One case in eight ends with `textures`
+(three textures generated from a seed; `initColourTable` is skipped because it
+jitters the gamma with `Math.random`, the palettes are used as stored).
