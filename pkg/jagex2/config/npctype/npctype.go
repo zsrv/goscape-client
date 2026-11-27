@@ -249,8 +249,13 @@ func (t *NpcType) GetSequencedModel(target *model.Model, arg0 int, arg1 int, arg
 	var4.CalculateBoundsCylinder()
 	var4.LabelFaces = nil
 	var4.LabelVertices = nil
+	// Java: `if (this.size == 1) tmp.picking = true;` on the shared
+	// Model.empty (NpcType.java:291-293 @176a85f) — set, never cleared, and
+	// set() leaves it alone, so a larger npc built afterwards has it too.
+	// The model package carries that flag (ResetFromModel6 hands it to
+	// target; SetPickable records the write).
 	if t.Size == 1 {
-		var4.Pickable = true
+		var4.SetPickable()
 	}
 	return var4
 }

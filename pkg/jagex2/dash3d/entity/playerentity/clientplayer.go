@@ -142,7 +142,12 @@ func (e *ClientPlayer) GetModel() *model.Model {
 		return nil
 	}
 	e.Height = var2.MinY // Java: super.height = model.minY
-	var2.Pickable = true
+	// Java: `model.picking = true` (ClientPlayer.java:186 @176a85f). model is
+	// the shared Model.empty in high memory (getAnimatedModel,
+	// ClientPlayer.java:367-379), and the flag then stays on the temp model
+	// for every later npc and player built into it. In low memory it lands on
+	// the cached composite instead and the temp model is untouched.
+	var2.SetPickable()
 	if e.LowMemory {
 		return var2
 	}
@@ -196,7 +201,7 @@ func (e *ClientPlayer) GetModel() *model.Model {
 			var6.Translate(e.Y-e.LocOffsetY, e.X-e.LocOffsetX, e.Z-e.LocOffsetZ)
 		}
 	}
-	var2.Pickable = true
+	var2.SetPickable() // Java: ClientPlayer.java:254 @176a85f
 	return var2
 }
 
