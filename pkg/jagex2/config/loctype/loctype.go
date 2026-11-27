@@ -32,10 +32,15 @@ func init() {
 }
 
 type LocType struct {
-	Index         int
-	Models        []int
-	Shapes        []int
+	Index  int
+	Models []int
+	Shapes []int
+	// Name is what Java's string conversion of LocType.name yields: an
+	// unset (null) name is the text "null" with NameNull set, because the
+	// client only concatenates it — "Examine @cya@" + name
+	// (client.java:9008 @cc3781d). See objtype.ObjType.Name.
 	Name          string
+	NameNull      bool
 	Desc          []byte
 	RecolS        []int
 	RecolD        []int
@@ -69,7 +74,9 @@ type LocType struct {
 
 func NewLocType() *LocType {
 	return &LocType{
-		Index: -1,
+		Index:    -1,
+		Name:     "null", // Java: name is null until opcode 2
+		NameNull: true,
 	}
 }
 
@@ -115,7 +122,7 @@ func Get(arg0 int) *LocType {
 func (loc *LocType) Reset() {
 	loc.Models = nil
 	loc.Shapes = nil
-	loc.Name = ""
+	loc.Name, loc.NameNull = "null", true // Java: name = null (LocType.java:181)
 	loc.Desc = nil
 	loc.RecolS = nil
 	loc.RecolD = nil
@@ -176,7 +183,7 @@ func (loc *LocType) Decode(arg1 *io.Packet) {
 				loc.Shapes[i] = arg1.G1()
 			}
 		case 2:
-			loc.Name = arg1.GJStr()
+			loc.Name, loc.NameNull = arg1.GJStr(), false
 		case 3:
 			loc.Desc = arg1.GStrByte()
 		case 14:

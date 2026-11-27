@@ -1,0 +1,23 @@
+package npctype
+
+import (
+	"testing"
+
+	"github.com/zsrv/goscape-client/pkg/jagex2/io"
+)
+
+// TestUnsetNameConcatenatesAsNull covers NpcType.name (NpcType.java:153
+// @cc3781d): null unless opcode 2 sets it, and only ever concatenated by the
+// client (client.java:2655-2660), where null becomes the text "null".
+// Expected strings were taken by RUNNING the Java class (JDK 25).
+func TestUnsetNameConcatenatesAsNull(t *testing.T) {
+	npc := NewNpcType()
+	npc.Decode(io.NewPacket([]byte{0}))
+	if got := "x" + npc.Name; got != "xnull" || !npc.NameNull {
+		t.Errorf("no opcode 2: %q NameNull=%t, Java \"xnull\" (null)", got, npc.NameNull)
+	}
+	npc.Decode(io.NewPacket([]byte{2, '\n', 0}))
+	if got := "Talk-to @yel@" + npc.Name; got != "Talk-to @yel@" || npc.NameNull {
+		t.Errorf("empty opcode 2: %q NameNull=%t, Java \"Talk-to @yel@\" (non-null)", got, npc.NameNull)
+	}
+}

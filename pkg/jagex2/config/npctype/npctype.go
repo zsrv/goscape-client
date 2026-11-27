@@ -18,8 +18,13 @@ var (
 )
 
 type NpcType struct {
-	Index        int64
+	Index int64
+	// Name is what Java's string conversion of NpcType.name yields: an
+	// unset (null) name is the text "null" with NameNull set, because the
+	// client only concatenates it (client.java:2655-2660 @cc3781d). See
+	// objtype.ObjType.Name.
 	Name         string
+	NameNull     bool
 	Desc         []byte
 	Size         int8
 	Models       []int
@@ -47,6 +52,8 @@ type NpcType struct {
 func NewNpcType() *NpcType {
 	return &NpcType{
 		Index:        -1,
+		Name:         "null", // Java: name is null until opcode 2
+		NameNull:     true,
 		Size:         1,
 		ReadyAnim:    -1,
 		WalkAnim:     -1,
@@ -112,7 +119,7 @@ func (t *NpcType) Decode(arg1 *io.Packet) {
 				t.Models[i] = arg1.G2()
 			}
 		case 2:
-			t.Name = arg1.GJStr()
+			t.Name, t.NameNull = arg1.GJStr(), false
 		case 3:
 			t.Desc = arg1.GStrByte()
 		case 12:

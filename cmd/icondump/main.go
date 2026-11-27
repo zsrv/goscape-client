@@ -225,15 +225,19 @@ func renderIcon(id int, verbose bool) (spr *pix32.Pix32) {
 	return objtype.GetIcon(id, 1)
 }
 
-// objName returns obj id's display name (ObjType.Name), or "" if it cannot be
-// read. Guarded because Get decodes on demand.
+// objName returns obj id's display name (ObjType.Name), or "" if it has none
+// or cannot be read. Guarded because Get decodes on demand.
 func objName(id int, verbose bool) (name string) {
 	defer func() {
 		if r := recover(); r != nil && verbose {
 			fmt.Fprintf(os.Stderr, "recovered in objtype.Get: id=%d value=%v\n", id, r)
 		}
 	}()
-	return objtype.Get(id).Name
+	obj := objtype.Get(id)
+	if obj.NameNull {
+		return ""
+	}
+	return obj.Name
 }
 
 // writePNG encodes a Pix32 icon to a 32x32 NRGBA PNG applying the client's
