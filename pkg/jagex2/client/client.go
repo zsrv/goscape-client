@@ -5458,8 +5458,17 @@ func (c *Client) UpdateInterfaceContent(arg1 *component.Component) {
 }
 
 func (c *Client) SaveWave(arg0 []byte, arg1 int) bool {
+	// Java: client.java:5772-5774 @cc3781d — `arg0 == null ? true :
+	// signlink.wavesave(arg0, arg1)`: the null test comes first, then
+	// wavesave's reject of a length over 2,000,000 (signlink.java:317-319),
+	// after which updateGame retries the wave once. wavesave's other reject,
+	// a busy request slot (signlink.java:320-329), is not reproduced: the
+	// in-memory audio seam has no slot.
 	if arg0 == nil {
 		return true
+	}
+	if arg1 > 2000000 {
+		return false
 	}
 	audio.PlayWave(arg0[:arg1])
 	return true

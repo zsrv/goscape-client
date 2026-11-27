@@ -31,4 +31,5 @@ Compile the reference sources once, then a harness against them:
 | `EmptyChat` | class | `draw2DEntityElements`, `updateEntityChats` with an empty overhead chat line | `client.TestDraw2DEntityElementsEmptyChatTakesASlot` |
 | `CamShake` | lifted | the camera-shake expression of `drawScene` (`2075`), boundary search; the level-experience loop (`10629-10635`) | `client.TestCamShakeOffset`, `TestLevelExperienceJavaRef` |
 | `Script` | class | `executeClientscript1`, `getIntString`, `executeInterfaceScript` on scripts whose arithmetic wraps | `client.TestExecuteClientscript1JavaRef` |
+| `SaveWave` | class | `saveWave` with `signlink.wavesave` behind it: a null buffer, lengths on both sides of the 2,000,000-byte limit, a busy request slot | `client.TestSaveWaveRejectsOversizeLikeJava` |
 | `TryMove <cases>` | class | `tryMove`: the path finder and the three movement packets it writes | `client.TestTryMoveJavaRef`, `pkg/jagex2/client/testdata/javaref_trymove.txt` (`TryMove 400`, below the three `#` header lines) |
