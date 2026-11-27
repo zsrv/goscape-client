@@ -5408,16 +5408,19 @@ func (c *Client) DrawMenu() {
 	c.FontBold12.DrawString(var2+3, var3+14, var6, "Choose Option")
 	var7 := c.MouseX
 	var8 := c.MouseY
+	// Java: Client.java:6779-6788 @01f1608 — the 244 frame origins: viewport
+	// (4,4), sidebar (553,205), chat (17,357). (rev-225 had (8,11),
+	// (562,231), (22,375).)
 	switch c.MenuArea {
 	case 0:
-		var7 -= 8
-		var8 -= 11
+		var7 -= 4
+		var8 -= 4
 	case 1:
-		var7 -= 562
-		var8 -= 231
+		var7 -= 553
+		var8 -= 205
 	case 2:
-		var7 -= 22
-		var8 -= 375
+		var7 -= 17
+		var8 -= 357
 	}
 	for i := range c.MenuSize {
 		var10 := var3 + 31 + (c.MenuSize-1-i)*15
