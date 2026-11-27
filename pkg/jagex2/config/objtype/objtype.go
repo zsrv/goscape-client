@@ -378,9 +378,15 @@ func GetIcon(outlineRgb int, count int, id int) *pix32.Pix32 {
 	if outlineRgb == 0 {
 		var3 := IconCache.Get(int64(id))
 		if var3 != nil && var3.OHi != count && var3.OHi != -1 {
-			// Java: var3.unlink() — DoublyLinkable's unlink() removes the node
-			// from both the hashtable bucket and the history list. The Go port
-			// of LruCache exposes Delete(key) for the same effect.
+			// Java: cached.unlink() (ObjType.java:478 @176a85f) — Linkable's
+			// unlink() takes the sprite out of its hash bucket ONLY. It stays
+			// in the LruCache's history list (next2/prev2) and `available` is
+			// not given back, so the stale sprite keeps occupying one of the
+			// cache's slots until the history list evicts it. The Go LruCache
+			// has no bucket chains; its Delete(key) drops the entry from the
+			// map and from the order list and returns the slot — a documented
+			// DEVIATION (see LruCache.Delete) that only changes when icons
+			// are evicted and re-rendered, never which pixels they have.
 			IconCache.Delete(int64(id))
 			var3 = nil
 		}

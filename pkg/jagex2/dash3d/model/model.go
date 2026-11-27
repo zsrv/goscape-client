@@ -1191,6 +1191,14 @@ func (m *Model) ApplyTransforms(arg0 int, arg2 int, arg3 []int) {
 	}
 }
 
+// DEVIATION: on a model without vertex labels (labelVertices == null — a model
+// file with no label data) Java's applyTransform throws a NullPointerException
+// at `labelVertices.length` (Model.java:1155, 1178, 1191, 1231 @176a85f).
+// applyFrame() returns early for such a model (Model.java:1077), but
+// applyFrames does not (Model.java:1095-1143), so in Java a two-animation
+// blend of a label-less model throws out of the draw call on the game thread.
+// Here len(nil) is 0 and every label group is skipped: the model is drawn
+// unanimated. Kept — the reference behaviour is a crash.
 func (m *Model) ApplyTransform2(arg0 int, arg1 []int, arg2 int, arg3 int, arg4 int) {
 	var6 := len(arg1)
 	if arg0 == 0 {
