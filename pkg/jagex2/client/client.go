@@ -1597,6 +1597,23 @@ func (c *Client) GetTopLevelCutscene() int {
 	return c.CurrentLevel
 }
 
+// camShakeOffset is one axis's camera-shake displacement for this frame; r is
+// the Math.random() draw. Java (Client.java:2710 @32f3062):
+//
+//	(int) (Math.random() * (double) (camShakeAxis[i] * 2 + 1)
+//	     + Math.sin((double) camShakeCycle[i] * ((double) camShakeAmp[i] / 100.0D)) * (double) camShakeRan[i]
+//	     - (double) camShakeAxis[i])
+//
+// i.e. (random*A + sin*ran) - axis, each product rounded to a double before
+// the additions. Floating-point addition is not associative and the result is
+// truncated to an int, so the order is Java's, and each product is wrapped in
+// an explicit float64 conversion: without it the Go compiler may fuse a
+// product into the following addition (FMA on arm64, GOAMD64=v3, ...), which
+// skips the product's rounding (Go spec, "Floating-point operators").
+func camShakeOffset(r float64, axis, cycle, amp, ran int) int {
+	return int(float64(r*float64(axis*2+1)) + float64(math.Sin(float64(cycle)*(float64(amp)/100.0))*float64(ran)) - float64(axis))
+}
+
 func (c *Client) DrawScene() {
 	c.SceneCycle++
 	// Java: 254 gameDrawMain submission order (Client.java:5325-5330 @2e62978)
@@ -1638,7 +1655,7 @@ func (c *Client) DrawScene() {
 	var9 := 0
 	for i := range 5 {
 		if c.CameraModifierEnabled[i] {
-			var9 = int(rand.Float64()*float64(c.CameraModifierJitter[i]*2+1) - float64(c.CameraModifierJitter[i]) + math.Sin(float64(c.CameraModifierCycle[i])*(float64(c.CameraModifierWobbleSpeed[i])/100.0))*float64(c.CameraModifierWobbleScale[i]))
+			var9 = camShakeOffset(rand.Float64(), c.CameraModifierJitter[i], c.CameraModifierCycle[i], c.CameraModifierWobbleSpeed[i], c.CameraModifierWobbleScale[i])
 			if i == 0 {
 				c.CameraX += var9
 			}
