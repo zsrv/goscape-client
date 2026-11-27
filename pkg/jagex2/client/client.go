@@ -9927,7 +9927,9 @@ func (c *Client) GetIfVar(arg0 int, arg2 *iftype.IfType) (result int) {
 			if var12 >= 0 && var12 < objtype.Count && (!objtype.Get(var12).Members || MembersWorld) {
 				for var13 := range len(var11.InvSlotObjId) {
 					if var11.InvSlotObjId[var13] == var12+1 {
-						var9 += var11.InvSlotObjCount[var13]
+						// Java: var9 += var11.linkObjCount[var13] on ints
+						// (Client.java:9814 @2e62978) — wraps mod 2^32.
+						var9 = int(int32(var9 + var11.InvSlotObjCount[var13]))
 					}
 				}
 			}
@@ -9941,7 +9943,9 @@ func (c *Client) GetIfVar(arg0 int, arg2 *iftype.IfType) (result int) {
 			var6++
 		}
 		if var8 == 7 {
-			var9 = c.Varps[var4[var6]] * 100 / 46875
+			// Java: varps[...] * 100 is a 32-bit product that wraps before
+			// the division (Client.java:9826 @2e62978).
+			var9 = int(int32(c.Varps[var4[var6]]*100)) / 46875
 			var6++
 		}
 		if var8 == 8 {
@@ -10024,17 +10028,20 @@ func (c *Client) GetIfVar(arg0 int, arg2 *iftype.IfType) (result int) {
 			var6++
 		}
 		if var10 == 0 {
+			// Java: Client.java:9889-9900 @2e62978 — var5 is an int and the
+			// four operator applies wrap mod 2^32 (the narrowing after the
+			// division reproduces Java's MIN_VALUE / -1 == MIN_VALUE).
 			if var7 == 0 {
-				var5 += var9
+				var5 = int(int32(var5 + var9))
 			}
 			if var7 == 1 {
-				var5 -= var9
+				var5 = int(int32(var5 - var9))
 			}
 			if var7 == 2 && var9 != 0 {
-				var5 /= var9
+				var5 = int(int32(var5 / var9))
 			}
 			if var7 == 3 {
-				var5 *= var9
+				var5 = int(int32(var5 * var9))
 			}
 			var7 = 0
 		} else {
