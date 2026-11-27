@@ -21,6 +21,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | harness | reference code exercised | fixture |
 |---|---|---|
 | `FuzzPix3D` | `Pix3D.gouraudTriangle` / `flatTriangle` / `textureTriangle` and the three span rasterisers, on a 96x64 frame | `pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt` |
+| `Fuzz2D` | every `Pix2D` primitive; `Pix8` and `Pix32` constructors, transforms and blits; `PixFont` (constructor, widths, all string routines); `Pix3D.unpackTextures` / `getTexels` / `getAverageTextureRgb` / the texel pool | `pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt` |
 | `FuzzCollision` | `CollisionMap` (every edit and reach test) | `pkg/jagex2/dash3d/testdata/javaref_collision.txt` |
 | `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `createLabelReferences` / `applyFrame` / `applyFrames` / `applyTransform`, `calculateNormals` / `applyLighting`, the bounds, `draw` / `drawSimple` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt` |
 | `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness` | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
@@ -115,6 +116,29 @@ rev-274 fixtures byte for byte.
 
 `FuzzWorld <cases> <out> <seed>`; the seed also fills the colour table and the
 texel buffers, so the Go test has to be given the same one.
+
+### `Fuzz2D`
+
+Same script form. A case creates a frame (`target w h seed`: the pixels come
+from a formula both sides share — 24 bits of colour, one pixel in eight with
+the top byte set, i.e. a negative Java int, one in eight with only the top
+byte), a sprite group (`sprites`, hex of the `.dat` and `index.dat`; the
+archive object is filled in through `Jagfile`'s public fields, so nothing is
+compressed), `pix8` / `pix32` sprites read from it, a `pix32gen` sprite with
+top-byte pixels and a `font` generated from a seed, then about forty random
+operations. Drawing operations report the frame hash on all 32 bits; the
+others a dump of the object. `p32scan` and `p8halve` usually throw on the
+generated sizes and are run last. One case in eight ends with `textures`
+(three textures generated from a seed; `initColourTable` is skipped because it
+jitters the gamma with `Math.random`, the palettes are used as stored).
+
+At this revision a font has 94 glyphs and no wide-space flag (`font`'s first
+argument is ignored), and its dump also hashes `drawWidth`; so the `font` and
+string lines of this fixture differ from rev-274's, while every other
+operation reproduces rev-274's results. The script keeps rev-274's operation
+names: `p32quick` / `p32plot` / `p32trans` are `quickPlotSprite` /
+`plotSprite` / `transPlotSprite`, `p32scanrot` `drawRotatedMasked`, `p32rot`
+`drawRotated`, `p32scan` `drawMasked`.
 
 ### `FuzzCollision`
 
