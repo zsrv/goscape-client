@@ -21,6 +21,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | harness | reference code exercised | fixture |
 |---|---|---|
 | `FuzzPix3D` | `Pix3D.gouraudTriangle` / `flatTriangle` / `textureTriangle` and the three span rasterisers, on a 96x64 frame | `pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt` |
+| `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `createLabelReferences` / `applyFrame` / `applyFrames` / `applyTransform`, `calculateNormals` / `applyLighting`, the bounds, `draw` / `drawSimple` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt` |
 
 ### `FuzzPix3D`
 
@@ -39,3 +40,41 @@ Coordinate tiers: 0 on or just off the frame; 1 within ±600; 2 x within
 ±16000 with y up to ±100000; 3 everything within ±200000; 4 everything within
 ±2^30; 5 x within ±40000 with y within ±300. In tiers 3-5 the horizontal extent
 of an edge reaches 32768 px, where `(xB - xA) << 16` overflows a Java `int`.
+
+### `FuzzModel`
+
+Emits a script, one operation per line:
+
+    <case> <operation> <arguments...> => <result>
+
+The harness generates the model and animation files itself (`model` and `anim`
+lines carry them in hex), applies a pipeline shaped like the client's own
+(loc, entity and spotanim paths), and prints after every step a dump of the
+model it touched: per-array `h*31+v` hashes, `-` for a null array, the bounds
+once Java has computed them. With the `compact` argument the dump is reduced
+to its `String.hashCode` in hex. `world` / `obj` lines render on the 96x64
+frame and report the frame hash and the picked typecodes; an operation that
+throws reports `EXC:IDX` / `EXC:DIV` and ends its case. The Go side
+(`refInterp` in `model/javaref_test.go`) is an interpreter for the script, so
+it needs no generator of its own.
+
+`FuzzModel <cases> <out> <seed> sane|extreme [compact]`: `sane` keeps model
+coordinates within a few hundred units; `extreme` adds models thousands of
+units across and transform arguments up to ±20000, where Java's 32-bit
+arithmetic overflows.
+
+All cases of a run share Java's static `Model.empty`, so a script must be
+replayed from its first line.
+
+The operation names and argument order of the script are those of the rev-274
+harness, so the fixtures of all revisions can be compared; at this revision
+they call: `merge` `new Model(Model[], int)`, `merge3` `new Model(int, boolean,
+Model[])`, `copy4` `new Model(shareColour, src, shareVertices, shareAlpha)`,
+`copy5` `new Model(boolean, boolean, Model)`, `rotate90` `rotateY90`, `mirror`
+`rotateY180`, `translate x y z` `offset(x, z, y)`, `resize z x y` `resize(x,
+z, y)`, `rotatex` `rotateX`, `prepareanim` `createLabelReferences`, `recalc`
+`calculateBoundsY`, `light` `applyLighting`, `set` `Model.empty.set`, `animate`
+`applyFrame`, `maskanimate mask f1 f2` `applyFrames(mask, f2, f1)`, `animate2`
+`applyTransform`, `tempdone` `calculateBoundsCylinder` (+ `picking`), `cube`
+`calculateBoundsAABB`, `world` `draw`, `obj` `drawSimple`; `aabb=` is
+`picking` and `lowdetail` is `Pix3D.jagged`.

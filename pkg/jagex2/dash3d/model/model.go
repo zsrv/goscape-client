@@ -50,6 +50,17 @@ var (
 	// Provider is the on-demand hook used by TryGet/Request to fault in a model
 	// blob that has not arrived yet. Java: Model.provider (OnDemandProvider).
 	Provider io.OnDemandProvider
+	// tempPicking is Model.empty.picking. Java animates every player and NPC
+	// into the ONE static Model.empty (Model.java:16, NpcType.java:273,
+	// ClientPlayer.java:367 @176a85f), and set() leaves picking alone
+	// (Model.java:867-917), so once any caller has set the flag on the temp
+	// model — ClientPlayer.getModel does for every player
+	// (ClientPlayer.java:186) — every later user of the temp model inherits
+	// it, including NPCs larger than one tile, which never set it themselves
+	// (NpcType.java:291-293, ClientNpc.java:50-52). Go gives each entity its
+	// own model to animate into, so the flag is kept here and carried by
+	// ResetFromModel6 / syncTempPicking.
+	tempPicking bool
 )
 
 // sliceAlias reports whether a and b refer to the same backing array,
@@ -117,6 +128,7 @@ func Reset() {
 	Metadata = nil
 	Loaded = 0
 	Provider = nil
+	tempPicking = false
 }
 
 type Model struct {
@@ -158,6 +170,17 @@ type Model struct {
 	LabelVertices        [][]int
 	ObjRaise             int
 	seqAlphaBuf          []int // owned FaceAlpha reuse pool for ResetFromModel6; never aliases a shared/src slice
+	temp                 bool  // stands in for Java's Model.empty (set by ResetFromModel6)
+}
+
+// syncTempPicking records a picking = true that a caller wrote to a model
+// standing in for Java's Model.empty. See tempPicking. It runs wherever such a
+// model is consumed (drawn, merged, or re-set), which in every temp-model path
+// happens before the next entity is built.
+func (m *Model) syncTempPicking() {
+	if m.temp && m.Pickable {
+		tempPicking = true
+	}
 }
 
 // GetModel makes *Model satisfy the entity.ModelSource interface (rev-244:
@@ -635,6 +658,7 @@ func NewModel3(arg0 []*Model, arg2 int) *Model {
 	for i := range arg2 {
 		var10 := arg0[i]
 		if var10 != nil {
+			var10.syncTempPicking()
 			m.VertexCount += var10.VertexCount
 			m.FaceCount += var10.FaceCount
 			m.TexturedFaceCount += var10.TexturedFaceCount
@@ -877,7 +901,12 @@ func growInts(s []int, n int) []int {
 // target. Java: Model(Model, boolean).
 func (m *Model) ResetFromModel6(src *Model, retainAlpha bool) {
 	vx, vy, vz, ab := m.VertexX, m.VertexY, m.VertexZ, m.seqAlphaBuf
+	// Java: set() does not assign picking, so the shared Model.empty keeps
+	// whatever its previous user left (Model.java:867-917 @176a85f).
+	m.syncTempPicking()
 	*m = Model{}
+	m.temp = true
+	m.Pickable = tempPicking
 
 	m.VertexCount = src.VertexCount
 	m.FaceCount = src.FaceCount
@@ -1444,6 +1473,7 @@ func MulColourLightness(arg0, arg1, arg2 int) int {
 }
 
 func (m *Model) DrawSimple(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
+	m.syncTempPicking()
 	var8 := pix3d.CenterW3D
 	var9 := pix3d.CenterH3D
 	var10 := Sin[arg0]
@@ -1499,6 +1529,7 @@ func (m *Model) DrawSimple(arg0, arg1, arg2, arg3, arg4, arg5, arg6 int) {
 }
 
 func (m *Model) Draw1(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 int) {
+	m.syncTempPicking()
 	var10 := (arg7*arg4 - arg5*arg3) >> 16
 	var11 := (arg6*arg1 + var10*arg2) >> 16
 	var12 := (m.Radius * arg2) >> 16
