@@ -23,6 +23,8 @@ func NewEnvelope() *Envelope {
 // Unpack
 func (e *Envelope) Read(buf *io.Packet) {
 	e.Form = buf.G1()
+	// Java: g4() yields a signed int (Envelope.java:45-46 @cc3781d), as
+	// Packet.G4 returns.
 	e.Start = buf.G4()
 	e.End = buf.G4()
 
@@ -46,6 +48,12 @@ func (e *Envelope) Reset() {
 }
 
 // GenNext
+// Java: evaluate (Envelope.java:67-80 @cc3781d). Once the last point is passed
+// a stale delta keeps being added to the re-seeded amplitude, and in Java
+// that sum can wrap at 2^31; the wrap is undone by the `amplitude - delta`
+// below and the amplitude is re-seeded on the next call, so the 64-bit Go
+// arithmetic returns the same values (checked against the Java class over
+// generated envelopes, including out-of-order points).
 func (e *Envelope) Evaluate(delta int) int {
 	if e.Ticks >= e.Threshold {
 		e.Amplitude = e.ShapePeak[e.Position] << 15
