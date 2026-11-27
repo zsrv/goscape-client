@@ -34,3 +34,16 @@ Compile the reference sources once, then a harness against them:
 | `CamShake` | lifted + class | the camera-shake expression of `drawScene` (`Client.java:5867`), boundary search; the static `levelExperience` table | `client.TestCamShakeOffset`, `TestLevelExperienceJavaRef` |
 | `Script` | class | `executeClientScript`, `getIntString`, `executeInterfaceScript` on scripts whose arithmetic wraps | `client.TestExecuteClientscript1JavaRef` |
 | `CrownStrip` | class | `drawPrivateMessages`, `drawChat` with crown-tagged senders (one-glyph font, pixels counted); `saveWave` | `client.TestChatCrownTagsAreStrippedLikeJava`, `TestSaveWaveRejectsOversizeLikeJava` |
+| `ChatPrefix` | class | `handleInputKey` sending a chat line with stacked colour / effect prefixes | none — evidence for an open question, see below |
+
+## The `else if` chains of this pin
+
+At commit `176a85f` the cleaned-up 245.2 source tests the chat colour
+prefixes ("yellow:", "red:", ... "glow3:") and the effect prefixes ("wave:",
+"scroll:") in `else if` chains (`Client.java:4714-4759`). The 225, 244, 254
+and 274 sources test them with consecutive `if`s, so that "red:green:hello"
+is a green "Hello" there and a red "Green:hello" at this pin (`ChatPrefix`
+prints the packet bytes). The Go port on this branch has the consecutive
+`if`s. Whether the pin or its neighbours are right about the 245.2 client
+has not been decided; the same question applies to the drag-area test of
+`handleMouseInput` (`Client.java:4090-4094`).
