@@ -1,0 +1,3000 @@
+l2 iter => 
+lru get 5 => miss 0
+ll popfront => -
+ht find -11 => -
+ll iter => 
+l2 iter => 
+lru get 5 => hit 0
+lru get 12 => miss 1
+l2 popfront => -
+l2 push 15
+ll popfront => -
+lru get 11 => miss 2
+lru get 7 => miss 3
+ht put 42 10
+ht put 31 9
+l2 unlink2 4
+l2 push 11
+ll push 12
+ll pushfront 0
+ll unlink 12
+ll clear
+l2 iter => 15,11,
+l2 size => 2
+ht find 10 => -
+l2 popfront => 15
+ht put 46 15
+ht find 35 => -
+ll popfront => -
+ll riter => 
+ht find 0 => -
+l2 push 9
+lru get 13 => miss 4
+l2 unlink2 12
+ll pushfront 17
+ll riter => 17,
+l2 unlink2 8
+ll riter => 17,
+l2 iter => 11,9,
+ht put -9 6
+ll pushfront 7
+ll pushfront 13
+ll pushfront 2
+ll push 4
+lru get 6 => miss 5
+ll pushfront 13
+lru clear
+ll push 1
+l2 push 1
+ll push 6
+ll pushfront 19
+l2 push 18
+l2 popfront => 11
+l2 unlink2 8
+ll pushfront 19
+ht put 12 36
+lru get 13 => miss 6
+lru get 5 => miss 7
+ll popfront => 19
+ll riter => 6,1,4,17,7,2,13,
+ll popfront => 13
+l2 popfront => 9
+ll pushfront 14
+ll popfront => 14
+l2 popfront => 1
+lru get 13 => hit 6
+lru get 4 => miss 8
+lru get 11 => miss 9
+ll iter => 2,7,17,4,1,6,
+ht find 4 => -
+ll popfront => 2
+ht put 23 15
+lru get 10 => miss 10
+l2 iter => 18,
+lru get 1 => miss 11
+ht put 0 2
+ht put 19 21
+lru get 4 => hit 8
+lru get 9 => miss 12
+lru get 6 => miss 13
+ll popfront => 7
+ll pushfront 2
+ll pushfront 7
+lru get 6 => hit 13
+ll iter => 7,2,17,4,1,6,
+lru get 5 => miss 14
+lru get 6 => hit 13
+l2 iter => 18,
+ht find 6 => -
+l2 push 13
+l2 iter => 18,13,
+l2 push 2
+l2 push 13
+ht put 35 12
+ll iter => 7,2,17,4,1,6,
+ht put 34 28
+ll push 15
+ll unlink 3
+lru get 7 => miss 15
+ht put 14 8
+l2 push 15
+ht put 18 8
+ll push 3
+lru get 13 => miss 16
+ll popfront => 7
+ht find 5 => -
+ht find 27 => -
+ll pushfront 16
+l2 popfront => 18
+ll push 14
+ll riter => 14,3,15,6,1,4,17,2,16,
+ht find 38 => -
+l2 size => 3
+ht find -14 => -
+ll clear
+l2 popfront => 2
+ht put -15 7
+l2 push 9
+lru get 6 => hit 13
+ll pushfront 11
+l2 size => 3
+lru get 3 => miss 17
+lru get 5 => hit 14
+ll clear
+ll clear
+l2 iter => 13,15,9,
+ll push 15
+l2 popfront => 13
+ll push 18
+ll iter => 15,18,
+lru get 2 => miss 18
+ht find 18 => 8
+l2 push 17
+ht put 25 2
+lru get 3 => hit 17
+ll unlink 16
+ll push 19
+lru get 0 => miss 19
+l2 iter => 15,9,17,
+ht put 40 10
+lru clear
+l2 push 0
+ll push 9
+l2 size => 4
+lru get 5 => miss 20
+ll unlink 9
+ll push 15
+lru get 8 => miss 21
+ll riter => 15,19,18,
+l2 push 7
+lru get 3 => miss 22
+l2 push 15
+l2 push 7
+l2 push 13
+ll popfront => 18
+lru get 13 => miss 23
+ll iter => 19,15,
+ll push 12
+ht find -2 => -
+l2 push 14
+l2 push 6
+ht put 27 9
+ll riter => 12,15,19,
+ll iter => 19,15,12,
+lru get 6 => miss 24
+l2 size => 8
+lru clear
+l2 iter => 9,17,0,15,7,13,14,6,
+ll pushfront 9
+ll pushfront 11
+ht put 44 2
+ll pushfront 16
+l2 unlink2 4
+l2 popfront => 9
+l2 push 3
+l2 push 13
+ll pushfront 16
+ll pushfront 16
+l2 push 19
+lru get 13 => miss 25
+ht put 24 7
+lru get 13 => hit 25
+ll push 10
+l2 size => 9
+l2 unlink2 7
+ll riter => 10,12,15,19,9,11,16,
+l2 push 5
+ll pushfront 8
+ll iter => 8,16,11,9,19,15,12,10,
+ht put 10 24
+ll unlink 17
+lru get 1 => miss 26
+l2 popfront => 17
+lru get 5 => miss 27
+l2 push 7
+l2 size => 9
+ll popfront => 8
+lru get 3 => miss 28
+ll iter => 16,11,9,19,15,12,10,
+l2 unlink2 0
+l2 iter => 15,14,6,3,13,19,5,7,
+ll popfront => 16
+ll riter => 10,12,15,19,9,11,
+lru get 6 => miss 29
+lru get 3 => hit 28
+ll push 10
+ll riter => 10,12,15,19,9,11,
+l2 popfront => 15
+l2 push 7
+l2 push 17
+l2 push 4
+ll pushfront 18
+l2 popfront => 14
+ht find -1 => -
+l2 push 0
+l2 unlink2 6
+ll popfront => 18
+l2 popfront => 3
+ht find 45 => -
+ll unlink 18
+l2 iter => 13,19,5,7,17,4,0,
+ll iter => 11,9,19,15,12,10,
+ll iter => 11,9,19,15,12,10,
+ll push 7
+ht find 40 => 10
+l2 push 2
+ll iter => 11,9,19,15,12,10,7,
+ll unlink 19
+ll pushfront 10
+ll pushfront 15
+ll push 15
+ll push 3
+lru get 4 => miss 30
+l2 push 15
+l2 push 16
+ll push 16
+l2 push 2
+l2 push 6
+ll pushfront 5
+l2 popfront => 13
+lru get 0 => miss 31
+ll clear
+ll iter => 
+ll riter => 
+ll popfront => -
+l2 push 2
+ll push 7
+lru get 8 => miss 32
+ll unlink 12
+l2 unlink2 5
+ll push 15
+ll riter => 15,7,
+ll iter => 7,15,
+ll push 4
+ll iter => 7,15,4,
+ll unlink 3
+l2 popfront => 19
+l2 size => 8
+ll riter => 4,15,7,
+lru get 3 => hit 28
+lru get 9 => miss 33
+l2 popfront => 7
+l2 push 11
+l2 popfront => 17
+l2 popfront => 4
+l2 popfront => 0
+ll push 6
+l2 push 15
+ll unlink 5
+ll push 16
+lru clear
+lru get 12 => miss 34
+l2 push 1
+ll riter => 16,6,4,15,7,
+ll iter => 7,15,4,6,16,
+ll iter => 7,15,4,6,16,
+lru get 0 => miss 35
+l2 push 9
+ll popfront => 7
+lru get 10 => miss 36
+lru get 1 => miss 37
+ht put 6 39
+lru get 0 => hit 35
+l2 unlink2 9
+l2 unlink2 16
+ll iter => 15,4,6,16,
+ll popfront => 15
+lru get 8 => miss 38
+l2 popfront => 6
+l2 push 13
+ll pushfront 5
+ht put 33 37
+ll push 4
+l2 popfront => 2
+ll pushfront 17
+ll pushfront 4
+ll push 5
+lru get 11 => miss 39
+ll pushfront 8
+lru get 12 => hit 34
+ll push 11
+ht put 12 3
+ht find 27 => 9
+l2 unlink2 18
+l2 push 8
+ll push 8
+l2 push 14
+ht find 17 => -
+ll iter => 4,17,6,16,5,11,8,
+ll unlink 15
+lru get 11 => hit 39
+l2 push 19
+l2 push 5
+ht put -14 7
+ll push 9
+ht find 27 => 9
+ll push 13
+l2 push 4
+l2 push 4
+ht find -9 => 6
+ht put -5 17
+lru get 12 => hit 34
+l2 size => 9
+ll push 15
+l2 iter => 11,15,1,13,8,14,19,5,4,
+ll pushfront 13
+l2 push 6
+ll unlink 10
+ll iter => 13,4,17,6,16,5,11,8,9,15,
+ll riter => 15,9,8,11,5,16,6,17,4,13,
+l2 push 9
+ht find 24 => -
+ll push 18
+lru get 5 => miss 40
+ll unlink 16
+ll unlink 13
+lru get 1 => hit 37
+lru get 12 => hit 34
+ht find 34 => 28
+ll popfront => 4
+lru get 10 => miss 41
+ll unlink 15
+ll push 14
+ht put 1 19
+ll push 4
+lru get 6 => miss 42
+l2 popfront => 11
+ht put 18 31
+ll clear
+lru get 11 => hit 39
+ht put 23 1
+ht find 45 => -
+ll pushfront 4
+l2 push 8
+lru get 2 => miss 43
+lru get 4 => miss 44
+l2 push 10
+ll riter => 4,
+ll push 11
+ll riter => 11,4,
+ll push 14
+ll pushfront 7
+ht put 0 2
+ll pushfront 14
+ll push 0
+l2 unlink2 12
+ht find -6 => -
+ll popfront => 14
+lru get 8 => miss 45
+l2 popfront => 15
+l2 push 6
+l2 unlink2 14
+ll iter => 7,4,11,0,
+ll unlink 9
+l2 push 10
+ll popfront => 7
+ll iter => 4,11,0,
+ll iter => 4,11,0,
+ll pushfront 14
+ht put 5 14
+ll popfront => 14
+ll unlink 9
+ll pushfront 1
+ll iter => 1,4,11,0,
+lru get 7 => miss 46
+ht find 4 => -
+ll push 3
+l2 unlink2 0
+ll pushfront 12
+l2 popfront => 1
+ll popfront => 12
+ht find 47 => -
+ht find -2 => -
+l2 push 0
+lru get 9 => miss 47
+ll push 8
+lru get 4 => hit 44
+ll push 16
+ll pushfront 11
+l2 popfront => 13
+ll push 9
+l2 unlink2 17
+l2 push 14
+lru get 8 => hit 45
+ll push 2
+ll iter => 11,1,4,0,3,8,16,9,2,
+ht put -16 31
+l2 size => 9
+ll iter => 11,1,4,0,3,8,16,9,2,
+l2 push 7
+lru get 1 => miss 48
+lru get 8 => hit 45
+ll popfront => 11
+l2 push 6
+l2 push 18
+l2 unlink2 0
+l2 push 13
+ht put -12 4
+ht put 31 3
+lru get 13 => miss 49
+ll push 6
+ll clear
+ll unlink 0
+ll popfront => -
+l2 popfront => 19
+ht find 45 => -
+lru get 7 => hit 46
+lru get 7 => hit 46
+l2 unlink2 19
+ll unlink 19
+ht find 42 => -
+ht find 12 => 36
+ll pushfront 17
+ll unlink 19
+l2 push 18
+ht put -3 18
+l2 push 16
+l2 popfront => 5
+lru get 13 => hit 49
+lru get 13 => hit 49
+ll push 19
+ll unlink 8
+ll push 11
+l2 push 1
+lru get 12 => miss 50
+l2 size => 11
+l2 push 18
+ll iter => 17,19,11,
+ll push 6
+ll popfront => 17
+lru get 7 => hit 46
+l2 iter => 4,9,8,10,14,7,6,13,16,1,18,
+lru get 11 => miss 51
+l2 push 8
+l2 push 1
+ll push 9
+ll iter => 19,11,6,9,
+ll push 0
+lru get 3 => miss 52
+ll unlink 6
+l2 push 0
+ht find 43 => -
+l2 popfront => 4
+l2 size => 11
+ll pushfront 16
+ll push 19
+l2 push 19
+ht put 10 28
+ll popfront => 16
+lru get 1 => miss 53
+lru get 6 => miss 54
+ll unlink 6
+lru clear
+lru get 3 => miss 55
+l2 popfront => 9
+ht find -13 => -
+l2 size => 11
+ll popfront => 11
+lru get 8 => miss 56
+lru get 7 => miss 57
+l2 push 5
+l2 push 16
+l2 push 17
+lru clear
+lru get 7 => miss 58
+lru get 8 => miss 59
+ht find 24 => -
+ll iter => 9,0,19,
+lru get 11 => miss 60
+ll unlink 9
+l2 push 6
+ll push 1
+l2 iter => 10,14,7,13,18,8,1,0,19,5,16,17,6,
+ll push 10
+ht find 1 => 19
+ll iter => 0,19,1,10,
+l2 size => 13
+lru get 3 => miss 61
+lru get 7 => hit 58
+l2 unlink2 5
+ht find 40 => 10
+l2 popfront => 10
+lru clear
+lru get 13 => miss 62
+ll popfront => 0
+ht find -7 => -
+ht put 10 28
+l2 push 1
+ll iter => 19,1,10,
+l2 unlink2 9
+ll pushfront 4
+l2 iter => 14,7,13,18,8,0,19,16,17,6,1,
+ht find -1 => -
+ll unlink 1
+lru get 6 => miss 63
+l2 iter => 14,7,13,18,8,0,19,16,17,6,1,
+ll riter => 10,19,4,
+l2 push 15
+l2 unlink2 19
+lru get 3 => miss 64
+ll push 13
+lru get 8 => miss 65
+l2 iter => 14,7,13,18,8,0,16,17,6,1,15,
+ll pushfront 18
+l2 push 3
+ht put -15 3
+l2 unlink2 2
+l2 push 3
+lru get 7 => miss 66
+ll push 7
+lru get 7 => hit 66
+ll push 7
+ll pushfront 8
+lru get 3 => hit 64
+ll push 14
+lru get 13 => hit 62
+ll riter => 14,7,13,10,19,4,18,8,
+ll iter => 8,18,4,19,10,13,7,14,
+ll push 1
+ll popfront => 8
+l2 push 7
+ll riter => 1,14,7,13,10,19,4,18,
+ll push 15
+ht find 29 => -
+l2 size => 12
+ll unlink 16
+ll riter => 15,1,14,7,13,10,19,4,18,
+l2 popfront => 14
+lru get 5 => miss 67
+lru get 8 => hit 65
+ht put 14 28
+ht find 22 => -
+l2 popfront => 13
+l2 push 17
+ht put 40 17
+ll popfront => 18
+lru get 10 => miss 68
+ll riter => 15,1,14,7,13,10,19,4,
+ll push 5
+ll push 1
+ll pushfront 11
+ll riter => 1,5,15,14,7,13,10,19,4,11,
+lru get 6 => miss 69
+ll pushfront 8
+ht put 28 7
+ll pushfront 14
+ll popfront => 14
+l2 popfront => 18
+lru get 13 => hit 62
+ll push 19
+ht find 9 => -
+l2 popfront => 8
+ll push 9
+ll unlink 11
+l2 push 15
+ll unlink 5
+ht put 17 22
+ht find 20 => -
+lru get 11 => miss 70
+ll pushfront 8
+ll popfront => 8
+lru get 8 => hit 65
+lru get 2 => miss 71
+l2 push 1
+lru get 0 => miss 72
+ll push 9
+l2 push 8
+ll pushfront 11
+ll pushfront 16
+ll pushfront 13
+lru get 8 => hit 65
+ll pushfront 7
+ll unlink 18
+lru get 10 => miss 73
+ll riter => 9,19,1,15,10,4,11,16,13,7,
+ht find 22 => -
+l2 unlink2 13
+ll popfront => 7
+l2 popfront => 0
+ll unlink 1
+l2 size => 8
+lru get 12 => miss 74
+l2 push 10
+ll popfront => 13
+l2 push 14
+lru get 13 => miss 75
+ll unlink 6
+ll popfront => 16
+ll popfront => 11
+lru get 5 => miss 76
+ll popfront => 4
+l2 push 2
+l2 popfront => 16
+ht put 17 7
+ll riter => 9,19,15,10,
+l2 popfront => 6
+ht put 9 32
+l2 iter => 3,7,17,15,1,8,10,14,2,
+ll push 8
+ll pushfront 2
+lru get 11 => miss 77
+ht find 24 => -
+lru get 5 => hit 76
+ll unlink 0
+lru get 10 => hit 73
+ht find 35 => 12
+ll push 17
+ll iter => 2,10,15,19,9,8,17,
+ll iter => 2,10,15,19,9,8,17,
+l2 push 12
+ll push 10
+ll push 15
+ll unlink 6
+ll riter => 15,10,17,8,9,19,2,
+ll unlink 15
+ll iter => 2,19,9,8,17,10,
+ht find 27 => 9
+l2 iter => 3,7,17,15,1,8,10,14,2,12,
+ll iter => 2,19,9,8,17,10,
+ll pushfront 13
+l2 push 11
+ll unlink 5
+ll riter => 10,17,8,9,19,2,13,
+lru get 12 => hit 74
+ll riter => 10,17,8,9,19,2,13,
+l2 push 16
+ll unlink 16
+ll push 9
+l2 unlink2 10
+l2 push 13
+ht put 14 37
+l2 iter => 3,7,17,15,1,8,14,2,12,11,16,13,
+ll push 16
+ll push 5
+ll push 12
+l2 popfront => 3
+ll pushfront 9
+l2 iter => 7,17,15,1,8,14,2,12,11,16,13,
+ht find 25 => -
+l2 push 6
+ll riter => 12,5,16,10,17,8,19,2,13,9,
+ll pushfront 0
+ht find 19 => 21
+ll popfront => 0
+ll push 10
+ll push 8
+lru get 3 => miss 78
+lru get 12 => hit 74
+ht put 1 37
+ll push 15
+ll iter => 9,13,2,19,17,16,5,12,10,8,15,
+ht put 40 23
+lru clear
+l2 popfront => 7
+ll pushfront 1
+l2 popfront => 17
+ll unlink 0
+l2 unlink2 18
+ht put 46 1
+l2 popfront => 15
+ht find -15 => 3
+lru get 0 => miss 79
+ll iter => 1,9,13,2,19,17,16,5,12,10,8,15,
+lru get 3 => miss 80
+ll pushfront 18
+l2 popfront => 1
+l2 size => 8
+l2 size => 8
+l2 push 18
+lru get 5 => miss 81
+ll riter => 15,8,10,12,5,16,17,19,2,13,9,1,18,
+ht find 33 => -
+ht find 43 => -
+ll push 4
+ll unlink 17
+ll popfront => 18
+ll unlink 10
+ll popfront => 1
+ll unlink 14
+l2 unlink2 2
+l2 push 12
+ll pushfront 14
+ll pushfront 5
+ll popfront => 5
+lru get 11 => miss 82
+ht put -5 7
+ll iter => 14,9,13,2,19,16,12,8,15,4,
+l2 push 0
+lru get 1 => miss 83
+ll riter => 4,15,8,12,16,19,2,13,9,14,
+ll pushfront 17
+ll pushfront 13
+lru get 7 => miss 84
+l2 push 7
+l2 popfront => 8
+ll iter => 13,17,14,9,2,19,16,12,8,15,4,
+lru get 8 => miss 85
+ll iter => 13,17,14,9,2,19,16,12,8,15,4,
+lru get 1 => hit 83
+ht find 28 => -
+l2 push 7
+ll push 3
+ll push 6
+ll push 16
+lru get 12 => miss 86
+ll riter => 16,6,3,4,15,8,12,19,2,9,14,17,13,
+ht put 17 36
+l2 unlink2 15
+ll iter => 13,17,14,9,2,19,12,8,15,4,3,6,16,
+lru get 5 => hit 81
+ll riter => 16,6,3,4,15,8,12,19,2,9,14,17,13,
+l2 iter => 14,11,16,13,6,18,12,0,7,
+ll unlink 7
+lru get 12 => hit 86
+ll push 13
+ll unlink 9
+ht put -7 26
+lru get 11 => hit 82
+ht find 32 => -
+l2 iter => 14,11,16,13,6,18,12,0,7,
+ht put 5 24
+ht find 13 => -
+l2 iter => 14,11,16,13,6,18,12,0,7,
+ll push 14
+ll riter => 14,13,16,6,3,4,15,8,12,19,2,17,
+ht put 31 9
+ll pushfront 9
+l2 push 9
+ht put 5 36
+ht put 2 8
+ll popfront => 9
+ll push 1
+ht put -5 30
+lru get 12 => hit 86
+ht find 31 => 9
+ll clear
+ll unlink 18
+lru get 11 => hit 82
+ll pushfront 13
+ll push 1
+lru get 6 => miss 87
+l2 push 0
+l2 iter => 14,11,16,13,6,18,12,7,9,0,
+ll iter => 13,1,
+l2 push 10
+l2 popfront => 14
+ll push 7
+ll unlink 6
+l2 push 14
+lru get 10 => miss 88
+ht find 21 => -
+l2 push 10
+ll push 18
+lru get 5 => hit 81
+ll push 0
+l2 push 9
+ll push 10
+ll pushfront 17
+ll unlink 3
+l2 push 2
+ht find 45 => -
+ll push 2
+lru get 9 => miss 89
+l2 unlink2 14
+l2 size => 11
+ll popfront => 17
+lru get 11 => hit 82
+ll push 9
+ll push 7
+ll push 9
+lru get 8 => miss 90
+ll unlink 9
+ht put 36 30
+ll iter => 13,1,18,0,10,2,7,
+lru get 5 => hit 81
+lru get 1 => miss 91
+ll pushfront 18
+lru get 12 => miss 92
+ll pushfront 7
+ht put 1 17
+lru get 3 => miss 93
+lru get 3 => hit 93
+ht put 32 34
+l2 push 10
+l2 push 1
+ht find 29 => -
+l2 size => 12
+ht find 13 => -
+ht put 34 26
+lru get 7 => miss 94
+lru get 3 => hit 93
+lru get 1 => hit 91
+lru get 9 => miss 95
+ll push 1
+ll push 15
+ll push 6
+ll pushfront 4
+ll push 7
+ht find 47 => -
+ll popfront => 4
+ll unlink 11
+ht find -3 => 18
+ll riter => 7,6,15,1,2,10,0,13,18,
+l2 size => 12
+ll iter => 18,13,0,10,2,1,15,6,7,
+ll pushfront 0
+l2 iter => 11,16,13,6,18,12,7,0,9,2,10,1,
+ll pushfront 12
+ht find 44 => -
+l2 iter => 11,16,13,6,18,12,7,0,9,2,10,1,
+ll push 17
+ht find -2 => -
+l2 push 2
+ll pushfront 7
+ht find 14 => 28
+l2 iter => 11,16,13,6,18,12,7,0,9,10,1,2,
+ht put 9 10
+lru get 11 => miss 96
+ll push 5
+l2 push 5
+l2 push 13
+ll pushfront 11
+ll push 18
+lru get 13 => miss 97
+ll push 18
+ht put -1 19
+ll popfront => 11
+lru get 5 => miss 98
+ll popfront => 7
+lru get 11 => hit 96
+l2 popfront => 11
+ll iter => 12,0,13,10,2,1,15,6,17,5,18,
+lru get 4 => miss 99
+ll push 12
+l2 push 11
+ll pushfront 17
+l2 size => 13
+ll pushfront 7
+ht find -12 => 4
+l2 push 16
+ll riter => 12,18,5,6,15,1,2,10,13,0,17,7,
+l2 size => 13
+ht find 29 => -
+ll push 1
+ll iter => 7,17,0,13,10,2,15,6,5,18,12,1,
+ll unlink 0
+lru get 9 => hit 95
+ll push 0
+ll unlink 15
+l2 push 12
+l2 popfront => 6
+l2 push 16
+ht put -15 4
+lru get 7 => miss 100
+l2 iter => 18,7,0,9,10,1,2,5,13,11,12,16,
+ht put 28 8
+l2 size => 12
+l2 push 3
+ll riter => 0,1,12,18,5,6,2,10,13,17,7,
+ll pushfront 13
+ll push 19
+l2 push 19
+lru get 8 => miss 101
+ll push 17
+l2 popfront => 18
+l2 size => 13
+ll push 15
+ll iter => 13,7,10,2,6,5,18,12,1,0,19,17,15,
+ll popfront => 13
+ll push 16
+ll iter => 7,10,2,6,5,18,12,1,0,19,17,15,16,
+ht put 27 31
+l2 popfront => 7
+ll push 1
+lru get 6 => miss 102
+ht put 13 36
+l2 unlink2 16
+lru get 3 => miss 103
+l2 push 4
+lru get 0 => miss 104
+ll pushfront 5
+ht find 18 => -
+ht put 41 11
+l2 push 0
+ll riter => 1,16,15,17,19,0,12,18,6,2,10,7,5,
+ll pushfront 11
+l2 push 16
+l2 popfront => 9
+l2 unlink2 18
+ht put 10 3
+ll pushfront 13
+ll iter => 13,11,5,7,10,2,6,18,12,0,19,17,15,16,1,
+ll push 6
+lru get 12 => miss 105
+l2 popfront => 10
+ht find 36 => 30
+ll unlink 7
+ll push 17
+ll popfront => 13
+lru get 10 => miss 106
+l2 push 3
+ht find 33 => -
+ht find 18 => -
+l2 unlink2 7
+lru get 13 => miss 107
+ht put -13 32
+l2 size => 11
+l2 push 7
+ll push 8
+l2 iter => 1,2,5,13,11,12,19,4,0,16,3,7,
+ll iter => 11,5,10,2,18,12,0,19,15,16,1,6,17,8,
+l2 push 7
+lru get 8 => miss 108
+ll iter => 11,5,10,2,18,12,0,19,15,16,1,6,17,8,
+ll unlink 1
+l2 iter => 1,2,5,13,11,12,19,4,0,16,3,7,
+lru get 6 => miss 109
+l2 popfront => 1
+ll push 12
+l2 iter => 2,5,13,11,12,19,4,0,16,3,7,
+ll riter => 12,8,17,6,16,15,19,0,18,2,10,5,11,
+ll riter => 12,8,17,6,16,15,19,0,18,2,10,5,11,
+l2 push 3
+l2 size => 11
+ll push 19
+l2 popfront => 2
+lru get 4 => miss 110
+ll push 8
+ll riter => 8,19,12,17,6,16,15,0,18,2,10,5,11,
+ll unlink 19
+ll clear
+l2 push 18
+ll push 16
+lru get 4 => hit 110
+l2 push 8
+ll iter => 16,
+l2 popfront => 5
+ll popfront => 16
+lru get 4 => hit 110
+ll iter => 
+ll riter => 
+l2 push 3
+lru get 9 => miss 111
+ht find 41 => 11
+ht find -14 => -
+l2 push 8
+lru get 7 => miss 112
+ll iter => 
+ht find 36 => 30
+l2 size => 11
+ll push 11
+lru get 11 => miss 113
+ll push 3
+ll riter => 3,11,
+l2 push 7
+ht put 27 7
+lru get 9 => hit 111
+ll iter => 11,3,
+lru get 13 => miss 114
+lru get 1 => miss 115
+ll unlink 4
+ll popfront => 11
+ll pushfront 18
+ll push 13
+ll push 8
+l2 popfront => 13
+ll push 4
+ll push 12
+l2 iter => 11,12,19,4,0,16,18,3,8,7,
+l2 iter => 11,12,19,4,0,16,18,3,8,7,
+lru get 0 => miss 116
+lru get 4 => miss 117
+l2 push 9
+ll push 13
+ll iter => 18,3,8,4,12,13,
+lru get 13 => hit 114
+ll push 12
+ht find 38 => -
+lru get 5 => miss 118
+ll popfront => 18
+l2 size => 11
+l2 popfront => 11
+l2 size => 10
+ht find 38 => -
+ht put 13 28
+ll pushfront 13
+lru get 12 => miss 119
+ht put 7 16
+l2 unlink2 11
+ll iter => 13,3,8,4,12,
+l2 unlink2 14
+ll push 5
+ht put 39 26
+ll push 19
+l2 push 9
+ht find 6 => 39
+ll push 14
+ll popfront => 13
+ll push 16
+lru get 11 => miss 120
+ll popfront => 3
+ll push 13
+ll riter => 13,16,14,19,5,12,4,8,
+ll push 10
+ll iter => 8,4,12,5,19,14,16,13,10,
+ll unlink 1
+ll pushfront 0
+l2 popfront => 12
+l2 push 7
+ll iter => 0,8,4,12,5,19,14,16,13,10,
+ll push 12
+lru get 9 => miss 121
+ht put 25 21
+ll iter => 0,8,4,5,19,14,16,13,10,12,
+lru get 6 => miss 122
+ll clear
+ll unlink 12
+lru clear
+ll clear
+l2 size => 9
+ll iter => 
+ht put 19 18
+ll unlink 9
+ht put 26 26
+ht find 37 => -
+ll pushfront 0
+ht find -16 => -
+l2 popfront => 19
+ll iter => 0,
+l2 popfront => 4
+l2 popfront => 0
+ht put 32 5
+lru get 3 => miss 123
+lru get 2 => miss 124
+lru get 8 => miss 125
+l2 push 3
+lru get 5 => miss 126
+ll popfront => 0
+lru get 11 => miss 127
+l2 iter => 16,18,8,9,7,3,
+l2 popfront => 16
+ll pushfront 14
+ll push 19
+ll push 5
+lru get 8 => hit 125
+ll unlink 11
+ht put 33 28
+ll unlink 13
+ll riter => 5,19,14,
+ll popfront => 14
+l2 push 5
+ht put 47 18
+ll push 14
+ht find 19 => -
+ht find 30 => -
+ll unlink 13
+l2 iter => 18,8,9,7,3,5,
+ht find 14 => -
+l2 iter => 18,8,9,7,3,5,
+ll push 13
+lru get 6 => miss 128
+ht find 24 => -
+ll iter => 19,5,14,13,
+l2 push 17
+l2 popfront => 18
+lru get 6 => hit 128
+lru get 2 => hit 124
+ll push 9
+lru get 10 => miss 129
+lru get 6 => hit 128
+lru clear
+ht put -4 11
+l2 unlink2 19
+ll pushfront 19
+l2 unlink2 18
+lru get 4 => miss 130
+ht put 6 28
+ht find 5 => 14
+ll iter => 19,5,14,13,9,
+ht find 46 => 1
+lru get 0 => miss 131
+ll riter => 9,13,14,5,19,
+lru get 0 => hit 131
+l2 push 2
+l2 popfront => 8
+ht find 24 => -
+ll riter => 9,13,14,5,19,
+ll pushfront 6
+l2 push 14
+ll push 7
+ll push 7
+lru get 11 => miss 132
+ll popfront => 6
+lru get 12 => miss 133
+ll push 10
+ll pushfront 0
+ll pushfront 19
+ll push 17
+lru get 12 => hit 133
+ll iter => 19,0,5,14,13,9,7,10,17,
+ht find 9 => 10
+l2 push 4
+ll iter => 19,0,5,14,13,9,7,10,17,
+ll pushfront 18
+ll push 6
+l2 push 3
+l2 size => 8
+lru get 4 => hit 130
+ll iter => 18,19,0,5,14,13,9,7,10,17,6,
+l2 iter => 9,7,5,17,2,14,4,3,
+ll pushfront 17
+ll unlink 11
+ht put -1 28
+l2 push 1
+ll iter => 17,18,19,0,5,14,13,9,7,10,6,
+l2 popfront => 9
+l2 push 7
+ht find 28 => 8
+ll popfront => 17
+l2 push 12
+ll pushfront 1
+ht put 41 12
+ll push 5
+ll popfront => 1
+l2 push 7
+ll push 14
+ll pushfront 8
+ht find 7 => 16
+ll iter => 8,18,19,0,13,9,7,10,6,5,14,
+lru get 12 => hit 133
+ll pushfront 1
+ll iter => 1,8,18,19,0,13,9,7,10,6,5,14,
+l2 popfront => 5
+ht find 47 => 18
+ht find 32 => 34
+l2 unlink2 10
+ht put -2 5
+ll popfront => 1
+l2 unlink2 8
+l2 push 10
+ht put 21 21
+lru get 9 => miss 134
+l2 push 12
+ll riter => 14,5,6,10,7,9,13,0,19,18,8,
+ll iter => 8,18,19,0,13,9,7,10,6,5,14,
+ht find 41 => 12
+lru get 2 => miss 135
+ht find -7 => -
+lru get 9 => hit 134
+l2 iter => 17,2,14,4,3,1,7,10,12,
+l2 size => 9
+l2 push 19
+ll pushfront 13
+l2 push 7
+ll riter => 14,5,6,10,7,9,0,19,18,8,13,
+l2 iter => 17,2,14,4,3,1,10,12,19,7,
+ll push 10
+ll pushfront 3
+lru get 6 => miss 136
+lru get 0 => miss 137
+l2 push 12
+l2 push 10
+ht put 39 1
+ll push 3
+l2 popfront => 17
+l2 push 5
+ll unlink 15
+l2 push 10
+l2 unlink2 18
+ll push 5
+lru get 7 => miss 138
+ll popfront => 13
+ll unlink 13
+lru get 12 => hit 133
+l2 push 9
+l2 iter => 2,14,4,3,1,19,7,12,5,10,9,
+l2 unlink2 3
+l2 push 3
+ll unlink 18
+l2 push 17
+l2 popfront => 2
+ht put 19 33
+ht find 29 => -
+ht put 22 20
+ll riter => 5,3,10,14,6,7,9,0,19,8,
+lru get 3 => miss 139
+lru get 11 => miss 140
+ll push 16
+ll pushfront 5
+ll push 13
+ll push 10
+ll popfront => 5
+l2 iter => 14,4,1,19,7,12,5,10,9,3,17,
+l2 push 3
+lru get 11 => hit 140
+ht find 22 => 20
+lru get 1 => miss 141
+l2 unlink2 10
+ll push 0
+l2 unlink2 12
+ht put 20 1
+l2 popfront => 14
+ll riter => 0,10,13,16,3,14,6,7,9,19,8,
+l2 iter => 4,1,19,7,5,9,17,3,
+ll push 8
+ll pushfront 13
+ll push 10
+lru get 5 => miss 142
+ll pushfront 3
+ht put 43 22
+l2 size => 8
+ht find 14 => -
+l2 iter => 4,1,19,7,5,9,17,3,
+l2 popfront => 4
+ll pushfront 17
+ll iter => 17,3,13,19,9,7,6,14,16,0,8,10,
+l2 popfront => 1
+l2 popfront => 19
+ht put 44 38
+ll iter => 17,3,13,19,9,7,6,14,16,0,8,10,
+ll push 7
+ll iter => 17,3,13,19,9,6,14,16,0,8,10,7,
+lru get 1 => hit 141
+ht find 2 => -
+l2 push 8
+l2 push 1
+ll push 9
+lru get 6 => miss 143
+ll push 2
+l2 push 6
+l2 push 15
+ht find -7 => -
+ll pushfront 7
+l2 push 15
+l2 iter => 7,5,9,17,3,8,1,6,15,
+ll clear
+lru get 11 => hit 140
+lru get 12 => hit 133
+ll riter => 
+lru clear
+ll riter => 
+ll popfront => -
+l2 unlink2 17
+lru get 2 => miss 144
+ht put 42 31
+lru get 11 => miss 145
+lru get 10 => miss 146
+ll pushfront 4
+ht find 40 => 23
+l2 push 14
+ll popfront => 4
+l2 unlink2 7
+ll pushfront 17
+ll iter => 17,
+l2 push 16
+ll push 2
+lru get 7 => miss 147
+ht put 41 3
+ll unlink 4
+ht find 14 => -
+ll push 9
+ll push 13
+ht put 12 22
+ll popfront => 17
+l2 iter => 5,9,3,8,1,6,15,14,16,
+ll pushfront 13
+ht find -14 => -
+ll pushfront 4
+lru get 9 => miss 148
+ll riter => 9,2,13,4,
+ht put 8 11
+l2 size => 9
+ll popfront => 4
+l2 size => 9
+l2 size => 9
+ll pushfront 18
+ht find -2 => 5
+ht find -2 => 5
+ll iter => 18,13,2,9,
+l2 size => 9
+l2 push 6
+ll unlink 18
+ht find 32 => 34
+ll push 10
+ll push 12
+lru get 4 => miss 149
+lru get 13 => miss 150
+lru get 11 => hit 145
+ll iter => 13,2,9,10,12,
+ll push 1
+l2 popfront => 5
+ll push 18
+l2 iter => 9,3,8,1,15,14,16,6,
+ll pushfront 5
+l2 iter => 9,3,8,1,15,14,16,6,
+ht put 3 0
+lru get 7 => hit 147
+l2 popfront => 9
+ll push 5
+lru get 10 => hit 146
+ll iter => 13,2,9,10,12,1,18,5,
+l2 unlink2 4
+ht find 36 => 30
+l2 popfront => 3
+ll riter => 5,18,1,12,10,9,2,13,
+l2 unlink2 15
+l2 unlink2 19
+lru get 3 => miss 151
+l2 push 8
+ll push 3
+ht put 8 26
+ht find -3 => -
+ht find 4 => -
+l2 unlink2 1
+l2 push 2
+ht find 15 => -
+l2 popfront => 14
+ll pushfront 5
+l2 push 2
+l2 push 3
+ll push 9
+ll popfront => 5
+ll pushfront 11
+l2 push 6
+ll push 11
+l2 popfront => 16
+ht find 47 => 18
+lru get 9 => miss 152
+l2 iter => 8,2,3,6,
+l2 push 3
+ll unlink 3
+ll push 5
+ll push 9
+ll pushfront 14
+ll popfront => 14
+ll pushfront 13
+l2 push 10
+lru get 4 => miss 153
+l2 push 14
+l2 size => 6
+lru get 9 => hit 152
+ht find 23 => 15
+ll push 18
+ll pushfront 14
+lru get 7 => hit 147
+l2 push 14
+ll pushfront 6
+l2 push 18
+ll iter => 6,14,13,2,10,12,1,11,5,9,18,
+ll popfront => 6
+ll riter => 18,9,5,11,1,12,10,2,13,14,
+l2 push 4
+l2 unlink2 14
+ll push 10
+ll unlink 16
+ht put -12 26
+l2 popfront => 8
+lru get 13 => miss 154
+ht put 17 13
+lru get 0 => miss 155
+ll riter => 10,18,9,5,11,1,12,2,13,14,
+ht put -14 30
+ll riter => 10,18,9,5,11,1,12,2,13,14,
+l2 size => 6
+ht put -12 8
+l2 popfront => 2
+ll popfront => 14
+ht put 2 35
+ll popfront => 13
+lru get 1 => miss 156
+l2 unlink2 11
+l2 push 6
+ll unlink 14
+l2 size => 5
+l2 push 9
+l2 iter => 3,10,18,4,6,9,
+l2 iter => 3,10,18,4,6,9,
+lru get 2 => miss 157
+ht put 29 10
+ll pushfront 7
+ht find -14 => 30
+ht put 40 4
+ll push 5
+lru get 12 => miss 158
+l2 iter => 3,10,18,4,6,9,
+lru get 13 => hit 154
+lru get 6 => miss 159
+l2 push 7
+ht put 23 31
+lru get 2 => hit 157
+l2 push 8
+ll push 16
+ll popfront => 7
+l2 unlink2 13
+l2 push 3
+ll pushfront 3
+ll pushfront 3
+l2 popfront => 10
+l2 push 17
+l2 unlink2 15
+lru get 2 => hit 157
+ht find -10 => -
+lru get 10 => miss 160
+ht find 27 => 7
+l2 push 16
+ll iter => 3,2,12,1,11,9,18,10,5,16,
+ll pushfront 7
+ht put 9 37
+lru get 8 => miss 161
+l2 iter => 18,4,6,9,7,8,3,17,16,
+ht put 44 28
+ll push 11
+ll iter => 7,3,2,12,1,9,18,10,5,16,11,
+ht put -3 33
+lru get 7 => miss 162
+ll pushfront 9
+l2 push 11
+lru get 12 => miss 163
+ht find -14 => 30
+ht put -7 8
+ll iter => 9,7,3,2,12,1,18,10,5,16,11,
+ll unlink 0
+lru get 9 => miss 164
+ll push 16
+ht find -10 => -
+ht find 29 => 10
+l2 popfront => 18
+ll iter => 9,7,3,2,12,1,18,10,5,11,16,
+ll pushfront 12
+ll riter => 16,11,5,10,18,1,2,3,7,9,12,
+ll riter => 16,11,5,10,18,1,2,3,7,9,12,
+lru get 6 => miss 165
+ll unlink 3
+ll clear
+lru get 7 => hit 162
+ll push 6
+l2 push 2
+lru get 9 => hit 164
+l2 size => 10
+lru get 1 => miss 166
+l2 size => 10
+ll push 14
+ll iter => 6,14,
+lru get 6 => hit 165
+ht put 24 22
+lru get 13 => miss 167
+ll iter => 6,14,
+ll iter => 6,14,
+l2 popfront => 4
+lru get 9 => hit 164
+ht put -10 27
+ll iter => 6,14,
+ht find 14 => -
+ll push 8
+ll popfront => 6
+ll pushfront 13
+ll clear
+l2 popfront => 6
+ht put 20 39
+l2 push 3
+ll iter => 
+ll unlink 4
+l2 iter => 9,7,8,17,16,11,2,3,
+ll push 2
+lru get 3 => miss 168
+ll push 4
+ht put 29 27
+lru get 0 => miss 169
+ll riter => 4,2,
+l2 popfront => 9
+lru get 8 => miss 170
+ht put 36 39
+ht put 42 10
+ll push 8
+ht find 23 => 15
+lru clear
+ht put 43 22
+ll push 5
+lru get 8 => miss 171
+ll push 12
+ll unlink 12
+ht put 30 34
+ht put -5 33
+l2 popfront => 7
+l2 push 5
+lru get 8 => hit 171
+ht put 8 38
+ht put -9 24
+lru clear
+ht put 18 9
+ll iter => 2,4,8,5,
+l2 size => 7
+ht put -13 12
+lru get 4 => miss 172
+l2 unlink2 16
+l2 size => 6
+lru clear
+l2 popfront => 8
+ll iter => 2,4,8,5,
+l2 popfront => 17
+lru get 2 => miss 173
+ll pushfront 6
+lru get 6 => miss 174
+lru get 9 => miss 175
+l2 push 7
+ll unlink 18
+l2 push 16
+ll pushfront 11
+l2 unlink2 18
+ll iter => 11,6,2,4,8,5,
+ht put 45 35
+ll push 6
+ll pushfront 17
+ll popfront => 17
+l2 push 18
+ll clear
+ht put 39 10
+ll popfront => -
+ll pushfront 4
+l2 unlink2 10
+ll pushfront 0
+ll pushfront 6
+ll pushfront 6
+l2 popfront => 11
+ht find 29 => 27
+ll pushfront 11
+l2 push 15
+lru get 7 => miss 176
+ht find 20 => 1
+l2 push 9
+ht put -7 19
+ll unlink 14
+l2 push 7
+l2 unlink2 6
+ll push 2
+ht put -12 36
+ll push 1
+lru get 11 => miss 177
+lru get 5 => miss 178
+ll push 2
+lru get 2 => hit 173
+ll push 3
+ll iter => 11,6,0,4,1,2,3,
+ll push 14
+ll push 12
+lru get 3 => miss 179
+ht find 14 => -
+ll push 17
+l2 push 14
+ll unlink 17
+l2 unlink2 15
+lru get 11 => hit 177
+lru get 7 => hit 176
+l2 iter => 2,3,5,16,18,9,7,14,
+ll push 18
+ht put 40 15
+ll pushfront 10
+lru get 10 => miss 180
+l2 unlink2 19
+ll clear
+l2 iter => 2,3,5,16,18,9,7,14,
+ht put 29 39
+ll iter => 
+ll unlink 16
+ht put 43 13
+ll popfront => -
+ll push 0
+lru get 12 => miss 181
+ll popfront => 0
+ll riter => 
+lru get 1 => miss 182
+ll push 13
+ht find -3 => -
+ll popfront => 13
+ll push 19
+l2 push 1
+ll unlink 11
+ll popfront => 19
+l2 popfront => 2
+lru get 3 => hit 179
+ht put -13 6
+ht put 41 26
+ll pushfront 1
+lru get 2 => miss 183
+ll pushfront 3
+l2 push 8
+lru get 13 => miss 184
+ht put 21 25
+ht put 15 2
+l2 push 18
+l2 size => 9
+ll riter => 1,3,
+ll push 8
+lru get 13 => hit 184
+ll push 5
+ll push 2
+ll popfront => 3
+l2 popfront => 3
+l2 unlink2 3
+ll push 14
+ht find 13 => -
+l2 push 0
+ht put -6 36
+ht put 10 18
+l2 push 8
+ht find 16 => -
+l2 popfront => 5
+ll pushfront 3
+ll pushfront 7
+l2 push 10
+ll pushfront 1
+l2 push 7
+ll push 10
+ll push 12
+lru clear
+l2 iter => 16,9,14,1,18,0,8,10,7,
+ll iter => 1,7,3,8,5,2,14,10,12,
+ll pushfront 12
+l2 push 9
+ht find 4 => -
+l2 push 2
+ll popfront => 12
+ll unlink 15
+ht find 20 => 1
+ht find 11 => -
+l2 popfront => 16
+l2 popfront => 14
+l2 push 14
+lru get 13 => miss 185
+ht put 24 30
+ll pushfront 7
+ll push 2
+ll push 19
+ll iter => 7,1,3,8,5,14,10,2,19,
+ll riter => 19,2,10,14,5,8,3,1,7,
+lru get 1 => miss 186
+ht put 11 9
+lru get 0 => miss 187
+lru get 8 => miss 188
+lru get 10 => miss 189
+ll iter => 7,1,3,8,5,14,10,2,19,
+ll iter => 7,1,3,8,5,14,10,2,19,
+l2 unlink2 19
+lru get 8 => hit 188
+ll pushfront 7
+ll riter => 19,2,10,14,5,8,3,1,7,
+ht find 0 => -
+ll push 12
+ll riter => 12,19,2,10,14,5,8,3,1,7,
+ll unlink 9
+ll unlink 0
+ll push 6
+ll pushfront 15
+l2 popfront => 1
+ll unlink 7
+lru get 1 => hit 186
+l2 iter => 18,0,8,10,7,9,2,14,
+lru get 7 => miss 190
+l2 push 4
+ll riter => 6,12,19,2,10,14,5,8,3,1,15,
+lru get 10 => hit 189
+ll unlink 3
+lru get 10 => hit 189
+ll push 3
+ll push 4
+lru get 6 => miss 191
+ll pushfront 14
+ht find 35 => -
+l2 push 13
+ll push 3
+ht put 28 21
+lru get 4 => miss 192
+lru get 7 => hit 190
+l2 iter => 18,0,8,10,7,9,2,14,4,13,
+ll push 14
+ht find 30 => 34
+ll pushfront 13
+ll push 15
+ht find 14 => -
+lru get 8 => hit 188
+l2 push 10
+lru get 1 => hit 186
+ht put 44 34
+ll popfront => 13
+ll pushfront 1
+ll riter => 15,14,3,4,6,12,19,2,10,5,8,1,
+ht find 6 => -
+ll popfront => 1
+ht put 12 26
+ll pushfront 15
+lru get 4 => hit 192
+l2 iter => 18,0,8,7,9,2,14,4,13,10,
+lru get 8 => hit 188
+ll push 7
+lru get 1 => hit 186
+ll popfront => 15
+lru get 11 => miss 193
+l2 unlink2 15
+l2 size => 10
+lru get 13 => miss 194
+ll pushfront 9
+ll push 1
+ht find -10 => -
+l2 iter => 18,0,8,7,9,2,14,4,13,10,
+ll pushfront 16
+l2 push 13
+l2 unlink2 13
+ll push 11
+ll riter => 11,1,7,14,3,4,6,12,19,2,10,5,8,9,16,
+l2 popfront => 18
+l2 unlink2 17
+l2 push 13
+ll iter => 16,9,8,5,10,2,19,12,6,4,3,14,7,1,11,
+l2 push 10
+lru get 12 => miss 195
+ll popfront => 16
+lru get 12 => hit 195
+l2 unlink2 14
+l2 push 16
+l2 push 6
+ht find 30 => -
+l2 popfront => 0
+lru get 6 => miss 196
+l2 push 4
+ll riter => 11,1,7,14,3,4,6,12,19,2,10,5,8,9,
+ll push 18
+l2 size => 9
+l2 popfront => 8
+l2 iter => 7,9,2,13,10,16,6,4,
+l2 push 11
+ll push 18
+ll unlink 14
+l2 unlink2 18
+l2 size => 9
+lru get 12 => hit 195
+l2 popfront => 7
+lru get 9 => miss 197
+l2 push 7
+ll pushfront 8
+ht find -6 => 36
+l2 popfront => 9
+ll pushfront 18
+lru get 4 => miss 198
+l2 size => 8
+ll pushfront 14
+ht find -2 => 5
+ll iter => 14,18,8,9,5,10,2,19,12,6,4,3,7,1,11,
+lru get 6 => hit 196
+ll clear
+ht find 3 => 0
+l2 popfront => 2
+ll popfront => -
+ll popfront => -
+l2 popfront => 13
+ll iter => 
+l2 push 3
+ll push 10
+l2 push 0
+ll popfront => 10
+lru get 6 => hit 196
+l2 popfront => 10
+lru get 5 => miss 199
+ll pushfront 8
+ll popfront => 8
+l2 push 15
+lru clear
+l2 popfront => 16
+ht put 41 26
+ll popfront => -
+ll unlink 1
+lru get 10 => miss 200
+l2 iter => 6,4,11,7,3,0,15,
+l2 push 5
+l2 unlink2 15
+ll iter => 
+ll popfront => -
+ll clear
+lru get 5 => miss 201
+lru get 9 => miss 202
+ll riter => 
+lru get 13 => miss 203
+ht put 27 1
+ll unlink 3
+l2 popfront => 6
+ll push 11
+ll riter => 11,
+ht find 6 => -
+ll popfront => 11
+ll popfront => -
+l2 iter => 4,11,7,3,0,5,
+l2 push 9
+l2 push 6
+l2 push 2
+ll riter => 
+ll riter => 
+ll push 7
+ll pushfront 9
+ll riter => 7,9,
+ll popfront => 9
+ll unlink 7
+l2 popfront => 4
+ht find 12 => -
+lru get 12 => miss 204
+ll pushfront 17
+ll iter => 17,
+ll pushfront 9
+l2 size => 8
+lru clear
+ll push 8
+l2 size => 8
+ll riter => 8,17,9,
+l2 push 12
+ll unlink 14
+ll unlink 15
+ll riter => 8,17,9,
+ll push 3
+lru get 4 => miss 205
+ll unlink 13
+l2 size => 9
+ll push 6
+lru get 1 => miss 206
+l2 push 11
+ll iter => 9,17,8,3,6,
+l2 push 10
+ll push 9
+ll iter => 17,8,3,6,9,
+l2 popfront => 7
+l2 push 3
+ll push 4
+ht find -13 => 32
+lru get 0 => miss 207
+l2 size => 9
+ll push 8
+ll riter => 8,4,9,6,3,17,
+ll pushfront 0
+lru get 6 => miss 208
+ll pushfront 14
+ht put 26 4
+l2 iter => 0,5,9,6,2,12,11,10,3,
+lru get 4 => hit 205
+l2 push 0
+ht put 24 37
+ll pushfront 15
+ll clear
+ht put 27 23
+ll push 11
+ll riter => 11,
+ht find -14 => -
+l2 size => 9
+ll iter => 11,
+ll iter => 11,
+l2 push 6
+l2 iter => 5,9,2,12,11,10,3,0,6,
+ll popfront => 11
+l2 push 2
+ht find 33 => -
+lru get 12 => miss 209
+l2 push 12
+l2 popfront => 5
+ht find 14 => -
+lru get 12 => hit 209
+l2 unlink2 18
+ll unlink 2
+ll unlink 18
+ll pushfront 7
+ll push 18
+l2 size => 8
+ht find 4 => -
+l2 push 3
+lru get 5 => miss 210
+lru get 4 => hit 205
+l2 popfront => 9
+l2 size => 7
+ll popfront => 7
+l2 unlink2 10
+l2 push 7
+ll unlink 7
+l2 push 8
+lru get 7 => miss 211
+ll push 7
+ll unlink 0
+ll push 6
+ht find -4 => -
+lru clear
+lru get 9 => miss 212
+ll push 17
+ht find 25 => -
+l2 iter => 11,0,6,2,12,3,7,8,
+l2 push 1
+lru get 9 => hit 212
+l2 iter => 11,0,6,2,12,3,7,8,1,
+lru get 5 => miss 213
+ht put 22 7
+ll unlink 12
+ht find 1 => 17
+lru get 1 => miss 214
+ll push 19
+ll pushfront 13
+ll pushfront 2
+l2 push 0
+ll push 11
+ll iter => 2,13,18,7,6,17,19,11,
+ll iter => 2,13,18,7,6,17,19,11,
+ht put 11 16
+ll push 19
+ll unlink 3
+ht find 17 => -
+ll pushfront 5
+ht find -12 => -
+l2 unlink2 11
+ht find 3 => 0
+ht put -10 16
+l2 popfront => 6
+l2 push 2
+l2 push 6
+ll pushfront 9
+l2 unlink2 14
+ll pushfront 6
+l2 push 18
+ll pushfront 2
+ht put -3 15
+ht put 39 32
+ht find -5 => 33
+ht put 17 33
+ll push 8
+ht find 8 => 11
+lru get 12 => miss 215
+lru get 1 => hit 214
+ht find 47 => -
+l2 push 8
+ll unlink 5
+ht put -11 5
+l2 unlink2 10
+l2 popfront => 12
+lru get 6 => miss 216
+lru get 8 => miss 217
+ll pushfront 14
+l2 unlink2 12
+ll unlink 16
+lru get 6 => hit 216
+l2 unlink2 10
+ll popfront => 14
+ll popfront => 2
+l2 size => 8
+ll pushfront 4
+lru get 2 => miss 218
+ll push 8
+l2 popfront => 3
+ht find 40 => -
+l2 push 12
+l2 size => 8
+ll push 13
+l2 push 12
+l2 popfront => 7
+ht put 12 19
+ht find 5 => 14
+ll unlink 18
+l2 iter => 1,0,2,6,18,8,12,
+lru get 3 => miss 219
+ll pushfront 12
+lru get 0 => miss 220
+ll unlink 7
+l2 push 9
+lru get 4 => miss 221
+ll popfront => 12
+lru get 13 => miss 222
+ll push 5
+lru get 13 => hit 222
+lru get 9 => miss 223
+l2 push 12
+lru get 5 => miss 224
+ll popfront => 4
+ll popfront => 6
+ht find 16 => -
+ll push 5
+ll iter => 9,17,11,19,8,13,5,
+ll popfront => 9
+ll riter => 5,13,8,19,11,17,
+ll pushfront 5
+lru get 4 => hit 221
+lru get 5 => hit 224
+ll pushfront 13
+l2 unlink2 5
+ll iter => 13,5,17,11,19,8,
+l2 iter => 1,0,2,6,18,8,9,12,
+ll popfront => 13
+ll popfront => 5
+ll pushfront 7
+ht put 28 19
+ht find 11 => 9
+lru get 9 => hit 223
+lru get 0 => hit 220
+ht put -3 29
+ll popfront => 7
+l2 push 13
+ll unlink 12
+ll push 11
+lru get 1 => miss 225
+ll unlink 1
+ht put -9 31
+ht find -14 => -
+lru get 13 => hit 222
+l2 popfront => 1
+ht put -1 8
+ll popfront => 17
+l2 push 1
+ht find -6 => 36
+ll push 5
+ll push 19
+ll riter => 19,5,11,8,
+ll riter => 19,5,11,8,
+l2 popfront => 0
+ll push 16
+l2 iter => 2,6,18,8,9,12,13,1,
+ll clear
+ll pushfront 5
+ll popfront => 5
+l2 unlink2 19
+l2 push 2
+ll pushfront 7
+ht find 45 => 35
+lru clear
+l2 unlink2 3
+l2 push 0
+lru get 9 => miss 226
+l2 unlink2 14
+ll popfront => 7
+ll iter => 
+ht put -9 0
+ll pushfront 17
+lru get 11 => miss 227
+ll popfront => 17
+lru get 7 => miss 228
+l2 size => 9
+l2 push 6
+lru get 8 => miss 229
+l2 size => 9
+ht find 42 => -
+l2 iter => 18,8,9,12,13,1,2,0,6,
+l2 size => 9
+ll push 4
+ll unlink 17
+ll iter => 4,
+lru get 6 => miss 230
+ll push 1
+ll popfront => 4
+lru get 3 => miss 231
+l2 unlink2 13
+lru get 3 => hit 231
+l2 iter => 18,8,9,12,1,2,0,6,
+lru get 0 => miss 232
+ll unlink 14
+l2 iter => 18,8,9,12,1,2,0,6,
+l2 unlink2 13
+l2 push 10
+lru get 12 => miss 233
+ll pushfront 7
+l2 unlink2 1
+l2 iter => 18,8,9,12,2,0,6,10,
+ll popfront => 7
+l2 push 16
+l2 size => 9
+lru get 4 => miss 234
+l2 unlink2 18
+ll popfront => 1
+ll popfront => -
+ht put 16 38
+ll iter => 
+ll pushfront 7
+lru get 12 => hit 233
+ll popfront => 7
+ll popfront => -
+lru get 13 => miss 235
+lru clear
+ll riter => 
+l2 push 19
+ll push 1
+ll pushfront 2
+ll push 3
+lru get 1 => miss 236
+ll push 9
+ll pushfront 2
+ll pushfront 7
+l2 push 5
+ht find 32 => -
+ll pushfront 17
+ll push 7
+ll popfront => 17
+ll popfront => 2
+ht find 40 => -
+l2 push 18
+ll unlink 18
+ll riter => 7,9,3,1,
+ll iter => 1,3,9,7,
+l2 unlink2 0
+l2 push 6
+ll push 15
+l2 popfront => 8
+l2 push 6
+lru get 8 => miss 237
+ll push 14
+ll pushfront 2
+lru clear
+ll unlink 14
+ll popfront => 2
+ll push 19
+l2 popfront => 9
+ll unlink 1
+ht put 43 29
+ll pushfront 5
+l2 push 17
+ll unlink 17
+ll riter => 19,15,7,9,3,5,
+l2 unlink2 14
+l2 popfront => 12
+l2 unlink2 6
+ll popfront => 5
+ll pushfront 2
+lru get 0 => miss 238
+l2 push 16
+ll push 11
+l2 iter => 2,10,19,5,18,17,16,
+l2 push 14
+ll pushfront 15
+ht put 47 9
+l2 iter => 2,10,19,5,18,17,16,14,
+l2 unlink2 11
+ht find 17 => 33
+l2 popfront => 2
+lru get 0 => hit 238
+ll push 10
+ht find 5 => 14
+l2 popfront => 10
+lru get 10 => miss 239
+ll riter => 10,11,19,7,9,3,2,15,
+l2 push 5
+l2 size => 6
+ht find 24 => 30
+ll popfront => 15
+ll push 16
+ll push 15
+ll push 18
+ll popfront => 2
+ll popfront => 3
+ll popfront => 9
+ht put 28 36
+lru get 10 => hit 239
+l2 unlink2 3
+l2 push 0
+ll push 9
+l2 push 0
+l2 push 15
+ll popfront => 7
+ht put 35 35
+l2 push 2
+lru get 3 => miss 240
+ht find 12 => -
+ll pushfront 17
+ll iter => 17,19,11,10,16,15,18,9,
+lru clear
+ll pushfront 7
+l2 iter => 19,18,17,16,14,5,0,15,2,
+ll pushfront 13
+l2 push 0
+l2 push 13
+lru get 4 => miss 241
+ll push 19
+l2 iter => 19,18,17,16,14,5,15,2,0,13,
+ll riter => 19,9,18,15,16,10,11,17,7,13,
+ht put 11 39
+ll unlink 16
+lru get 11 => miss 242
+ht put -1 36
+ll unlink 1
+ll pushfront 8
+ll popfront => 8
+ll pushfront 9
+ht put 40 10
+l2 push 16
+ll popfront => 9
+ht find 18 => -
+ll iter => 13,7,17,11,10,15,18,19,
+lru clear
+ht put -9 32
+ht find -15 => -
+ll popfront => 13
+ht find -9 => 24
+ll iter => 7,17,11,10,15,18,19,
+l2 push 8
+ht find 4 => -
+ll riter => 19,18,15,10,11,17,7,
+lru get 1 => miss 243
+l2 push 10
+lru get 11 => miss 244
+ll popfront => 7
+l2 popfront => 19
+ht find -4 => -
+l2 popfront => 18
+l2 iter => 17,14,5,15,2,0,13,16,8,10,
+l2 push 1
+l2 push 6
+lru get 12 => miss 245
+ll pushfront 10
+ht find -11 => 5
+l2 push 14
+l2 push 2
+lru clear
+ll riter => 19,18,15,11,17,10,
+ll pushfront 13
+ll iter => 13,10,17,11,15,18,19,
+ll popfront => 13
+ll popfront => 10
+l2 popfront => 17
+l2 unlink2 4
+ll popfront => 17
+lru get 6 => miss 246
+ll riter => 19,18,15,11,
+ht put 31 16
+l2 popfront => 5
+ht put 47 31
+ll popfront => 11
+ll push 13
+l2 popfront => 15
+ll unlink 11
+ht find 1 => 17
+ll riter => 13,19,18,15,
+ll popfront => 15
+ll unlink 9
+ll unlink 4
+lru get 7 => miss 247
+lru get 11 => miss 248
+ll push 13
+ll riter => 13,19,18,
+ll popfront => 18
+ll unlink 11
+l2 size => 9
+ht find 46 => -
+l2 push 0
+l2 push 15
+ll riter => 13,19,
+ll push 13
+ll push 14
+ll iter => 19,13,14,
+l2 push 2
+ht find 10 => 18
+l2 push 19
+lru get 3 => miss 249
+ht put 31 27
+ht find -7 => -
+ll riter => 14,13,19,
+ll popfront => 19
+ht find 27 => 1
+l2 iter => 13,16,8,10,1,6,14,0,15,2,19,
+ll riter => 14,13,
+l2 iter => 13,16,8,10,1,6,14,0,15,2,19,
+ht find 21 => 25
+ll pushfront 12
+l2 size => 11
+ht put -12 34
+lru get 13 => miss 250
+l2 iter => 13,16,8,10,1,6,14,0,15,2,19,
+lru get 4 => miss 251
+ll popfront => 12
+l2 size => 11
+lru get 8 => miss 252
+ll iter => 13,14,
+ll popfront => 13
+l2 push 7
+ht find 7 => -
+l2 popfront => 13
+l2 iter => 16,8,10,1,6,14,0,15,2,19,7,
+ll popfront => 14
+l2 popfront => 16
+ll popfront => -
+ht put -12 23
+ll push 13
+lru get 1 => miss 253
+ll pushfront 9
+ll riter => 13,9,
+l2 push 2
+ll iter => 9,13,
+l2 push 19
+l2 push 19
+lru get 6 => miss 254
+ht find 23 => -
+ll unlink 6
+ll pushfront 19
+lru get 0 => miss 255
+l2 push 4
+ll push 9
+lru get 6 => hit 254
+l2 push 12
+ll popfront => 19
+l2 unlink2 2
+ll popfront => 13
+ht find 0 => -
+ht find 32 => -
+ll popfront => 9
+l2 push 13
+ll push 14
+ll popfront => 14
+ll unlink 10
+lru get 2 => miss 256
+l2 popfront => 8
+ll unlink 11
+ht put 34 31
+ll popfront => -
+l2 push 11
+ll push 7
+lru get 12 => miss 257
+ll clear
+ll pushfront 3
+lru get 7 => miss 258
+lru get 6 => hit 254
+l2 push 3
+ht find 29 => -
+ht put 19 9
+ll push 10
+ll iter => 3,10,
+ht find -11 => 5
+lru get 5 => miss 259
+ht find 0 => -
+ll popfront => 3
+ll push 19
+ll iter => 10,19,
+lru get 8 => miss 260
+lru get 3 => miss 261
+l2 size => 13
+ht put -6 4
+ll popfront => 10
+ll riter => 19,
+l2 popfront => 10
+ll push 17
+ht put -10 25
+ll push 3
+lru get 7 => hit 258
+l2 size => 12
+ht find 17 => 33
+ht put 17 36
+l2 push 14
+l2 push 5
+lru get 8 => hit 260
+ll riter => 3,17,19,
+lru get 3 => hit 261
+ll push 18
+ll iter => 19,17,3,18,
+l2 popfront => 1
+ht put 21 0
+ht put 32 35
+ll iter => 19,17,3,18,
+ll push 18
+l2 push 18
+ht put 38 32
+ll unlink 8
+l2 push 6
+ht find 40 => 10
+ll push 15
+lru get 3 => hit 261
+ht put 5 4
+ll push 15
+ll push 3
+ll push 0
+ht put 6 24
+lru get 5 => hit 259
+ll pushfront 15
+l2 popfront => 0
+l2 size => 12
+ll push 7
+ll push 16
+l2 push 19
+l2 size => 12
+l2 push 14
+l2 unlink2 0
+ht put 19 32
+ll push 2
+ll pushfront 15
+ll unlink 10
+lru get 0 => miss 262
+lru get 11 => miss 263
+ht put 42 31
+lru get 4 => miss 264
+l2 iter => 15,7,4,12,13,11,3,5,18,6,19,14,
+ll push 15
+ll push 8
+lru get 0 => hit 262
+l2 push 10
+l2 push 12
+ll pushfront 5
+lru get 8 => hit 260
+l2 popfront => 15
+l2 push 10
+ht find 7 => -
+lru get 3 => hit 261
+ll push 5
+lru get 2 => miss 265
+l2 popfront => 7
+ll pushfront 2
+ll pushfront 1
+lru get 6 => miss 266
+ll pushfront 6
+l2 popfront => 4
+ll iter => 6,1,2,19,17,18,3,0,7,16,15,8,5,
+l2 push 4
+l2 push 13
+ll popfront => 6
+l2 iter => 11,3,5,18,6,19,14,12,10,4,13,
+l2 size => 11
+ht put 22 2
+ll push 3
+lru get 12 => miss 267
+l2 popfront => 11
+l2 size => 10
+ht put 31 5
+lru get 4 => miss 268
+ht find 23 => -
+l2 push 9
+l2 iter => 3,5,18,6,19,14,12,10,4,13,9,
+l2 size => 11
+ll pushfront 18
+lru get 2 => hit 265
+lru get 7 => miss 269
+l2 iter => 3,5,18,6,19,14,12,10,4,13,9,
+ht find 41 => 3
+ht put 43 27
+ll riter => 3,5,8,15,16,7,0,17,19,2,1,18,
+ht find 21 => 0
+ll push 6
+ht find 41 => 3
+ht put -16 33
+l2 popfront => 3
+ll push 17
+ht find -11 => -
+l2 unlink2 2
+lru get 4 => hit 268
+ll push 9
+ht put -1 22
+ht find 47 => -
+l2 push 14
+lru get 10 => miss 270
+l2 push 12
+ll iter => 18,1,2,19,0,7,16,15,8,5,3,6,17,9,
+l2 push 15
+ll push 7
+lru clear
+ll push 7
+ll popfront => 18
+ll pushfront 6
+l2 iter => 5,18,6,19,10,4,13,9,14,12,15,
+ht put 9 11
+ht put 46 35
+l2 popfront => 5
+ll push 10
+ht put -2 39
+ll unlink 6
+ht put 25 18
+ht put 35 0
+ll pushfront 1
+l2 push 18
+ll pushfront 7
+ll push 4
+ll riter => 4,10,9,17,3,5,8,15,16,0,19,2,1,7,
+ll popfront => 7
+lru get 9 => miss 271
+ll pushfront 4
+l2 iter => 6,19,10,4,13,9,14,12,15,18,
+ll popfront => 4
+l2 push 3
+l2 unlink2 18
+ll pushfront 9
+lru get 4 => miss 272
+lru get 1 => miss 273
+ht find 9 => 11
+l2 push 10
+ll pushfront 16
+ll pushfront 13
+l2 unlink2 17
+l2 push 19
+l2 unlink2 2
+l2 popfront => 6
+ht put 27 2
+ll push 3
+ht put 21 15
+ll riter => 3,10,17,5,8,15,0,19,2,1,9,16,13,
+l2 push 19
+lru get 12 => miss 274
+ll riter => 3,10,17,5,8,15,0,19,2,1,9,16,13,
+lru clear
+ll iter => 13,16,9,1,2,19,0,15,8,5,17,10,3,
+l2 unlink2 7
+ht find -10 => 25
+ll push 0
+ht find 10 => -
+ht put 35 11
+l2 push 18
+l2 push 19
+l2 push 18
+lru get 5 => miss 275
+ll riter => 0,3,10,17,5,8,15,19,2,1,9,16,13,
+l2 popfront => 4
+ll popfront => 13
+ll pushfront 16
+l2 unlink2 8
+ht put 31 11
+ll unlink 17
+lru get 3 => miss 276
+ht put 24 16
+l2 popfront => 13
+ht put 1 3
+ll unlink 12
+ll popfront => 16
+ll popfront => 9
+ll riter => 0,3,10,5,8,15,19,2,1,
+ll iter => 1,2,19,15,8,5,10,3,0,
+lru get 7 => miss 277
+l2 push 4
+ll iter => 1,2,19,15,8,5,10,3,0,
+l2 size => 9
+l2 popfront => 9
+ll pushfront 0
+ll push 4
+ll push 10
+lru get 8 => miss 278
+ht put 28 21
+l2 push 8
+l2 push 16
+ll pushfront 8
+ll unlink 3
+ll unlink 13
+l2 popfront => 14
+lru get 10 => miss 279
+lru get 9 => miss 280
+ll push 5
+ll popfront => 8
+l2 unlink2 11
+ht find 42 => 31
+ll push 8
+ht find 11 => -
+ht find 22 => 20
+ll push 0
+l2 popfront => 12
+l2 iter => 15,3,10,19,18,4,8,16,
+ll riter => 0,8,5,10,4,15,19,2,1,
+ht put 26 19
+ll push 11
+l2 push 16
+lru get 0 => miss 281
+lru get 5 => miss 282
+ll riter => 11,0,8,5,10,4,15,19,2,1,
+l2 push 8
+lru get 3 => miss 283
+l2 push 8
+lru get 9 => hit 280
+l2 iter => 15,3,10,19,18,4,16,8,
+ht put 29 24
+lru get 5 => hit 282
+lru get 6 => miss 284
+l2 iter => 15,3,10,19,18,4,16,8,
+lru get 8 => miss 285
+lru clear
+ll push 18
+l2 unlink2 4
+l2 iter => 15,3,10,19,18,16,8,
+ll riter => 18,11,0,8,5,10,4,15,19,2,1,
+l2 size => 7
+ll push 15
+ll clear
+l2 iter => 15,3,10,19,18,16,8,
+lru get 6 => miss 286
+ht put 36 38
+lru get 13 => miss 287
+lru get 5 => miss 288
+lru get 8 => miss 289
+l2 iter => 15,3,10,19,18,16,8,
+ll pushfront 0
+l2 unlink2 7
+ht find 42 => 31
+ll push 10
+ll push 8
+ht put 11 18
+ll push 2
+ll pushfront 6
+l2 unlink2 6
+ll iter => 6,0,10,8,2,
+ht find -2 => 39
+l2 popfront => 15
+ht find 14 => -
+ht put 5 18
+l2 push 6
+l2 push 5
+l2 unlink2 19
+ht find 7 => -
+lru get 13 => hit 287
+l2 push 14
+l2 push 15
+lru get 2 => miss 290
+ll popfront => 6
+ll push 6
+l2 iter => 3,10,18,16,8,6,5,14,15,
+ht put 16 5
+l2 push 2
+lru get 0 => miss 291
+lru get 10 => miss 292
+ll push 3
+l2 popfront => 3
+ht find 40 => 10
+ll pushfront 13
+l2 unlink2 11
+ll push 7
+ll pushfront 2
+ll riter => 7,3,6,8,10,0,13,2,
+ll push 8
+l2 push 16
+lru get 4 => miss 293
+ll popfront => 2
+l2 size => 9
+ll push 12
+ll pushfront 0
+l2 push 2
+l2 unlink2 13
+lru get 0 => hit 291
+l2 iter => 10,18,8,6,5,14,15,16,2,
+ll push 18
+ll unlink 12
+l2 iter => 10,18,8,6,5,14,15,16,2,
+l2 push 5
+ht put 44 10
+ht find 38 => -
+l2 size => 9
+l2 push 13
+ll iter => 0,13,10,6,3,7,8,18,
+ht find -8 => -
+ht put 46 12
+ll push 0
+ll push 5
+l2 popfront => 10
+l2 unlink2 3
+ht find 36 => 38
+ll push 11
+l2 size => 9
+l2 push 4
+lru get 11 => miss 294
+ll push 2
+l2 push 9
+l2 push 2
+ht put -2 36
+ht find -1 => 8
+ll unlink 5
+ll iter => 13,10,6,3,7,8,18,0,11,2,
+ll pushfront 19
+ll riter => 2,11,0,18,8,7,3,6,10,13,19,
+ll pushfront 5
+ll pushfront 6
+ll riter => 2,11,0,18,8,7,3,10,13,19,5,6,
+ll pushfront 14
+l2 iter => 18,8,6,14,15,16,5,13,4,9,2,
+lru get 5 => miss 295
+ll pushfront 9
+ll push 12
+l2 push 10
+ll popfront => 9
+ht find 4 => -
+ht find 6 => -
+lru get 1 => miss 296
+l2 iter => 18,8,6,14,15,16,5,13,4,9,2,10,
+ll push 13
+ll push 16
+ht put 6 9
+l2 push 8
+l2 push 2
+l2 push 4
+l2 iter => 18,6,14,15,16,5,13,9,10,8,2,4,
+l2 popfront => 18
+ht put 11 37
+ll iter => 14,6,5,19,10,3,7,8,18,0,11,2,12,13,16,
+ll push 18
+ll push 5
+ll pushfront 12
+l2 iter => 6,14,15,16,5,13,9,10,8,2,4,
+ht find 11 => 37
+lru get 5 => hit 295
+ll push 9
+l2 unlink2 15
+l2 unlink2 4
+ll pushfront 3
+lru get 11 => hit 294
+ht find -16 => 33
+ht put 1 32
+ll clear
+ht put -10 32
+ll iter => 
+ll push 6
+ll pushfront 14
+ll popfront => 14
+ll pushfront 5
+ll pushfront 10
+ht find 2 => -
+ll push 3
+ht find -11 => -
+ll push 11
+ll popfront => 10
+lru get 12 => miss 297
+lru clear
+ll pushfront 14
+ht find 21 => 15
+l2 iter => 6,14,16,5,13,9,10,8,2,
+ht find 3 => -
+ll push 17
+l2 push 16
+lru get 7 => miss 298
+l2 push 10
+ll push 18
+ll push 17
+ht find 41 => 26
+ll push 8
+ll riter => 8,17,18,11,3,6,5,14,
+l2 popfront => 6
+l2 size => 8
+lru get 1 => miss 299
+ll pushfront 9
+l2 unlink2 3
+ll popfront => 9
+ll push 14
+l2 unlink2 10
+ll pushfront 10
+ll push 12
+l2 popfront => 14
+ll iter => 10,5,6,3,11,18,17,8,14,12,
+l2 push 3
+lru get 10 => miss 300
+ll pushfront 2
+ht put -9 7
+ll popfront => 2
+ll push 2
+lru get 0 => miss 301
+ll riter => 2,12,14,8,17,18,11,3,6,5,10,
+ll push 18
+lru get 12 => miss 302
+ll pushfront 0
+ll riter => 18,2,12,14,8,17,11,3,6,5,10,0,
+l2 size => 7
+ht put 16 11
+ll push 13
+l2 unlink2 12
+l2 push 1
+lru get 3 => miss 303
+l2 push 5
+ll iter => 0,10,5,6,3,11,17,8,14,12,2,18,13,
+ll popfront => 0
+ll push 18
+lru get 1 => hit 299
+ll push 18
+l2 popfront => 13
+l2 popfront => 9
+ll riter => 18,13,2,12,14,8,17,11,3,6,5,10,
+ll push 19
+ht put 47 7
+ll popfront => 10
+ll push 15
+lru get 6 => miss 304
+l2 push 16
+ll popfront => 5
+l2 popfront => 8
+l2 push 3
+ll iter => 6,3,11,17,8,14,12,2,13,18,19,15,
+l2 iter => 2,1,5,16,3,
+lru get 6 => hit 304
+ll push 0
+ll unlink 7
+ht find 34 => -
+ll popfront => 6
+lru get 8 => miss 305
+ht put 39 18
+l2 push 11
+ll pushfront 14
+l2 popfront => 2
+l2 push 12
+ll push 19
+ll push 3
+l2 push 10
+ll unlink 10
+lru get 2 => miss 306
+l2 push 15
+ll pushfront 17
+ll push 15
+ht put 41 6
+lru get 7 => miss 307
+l2 iter => 1,5,16,3,11,12,10,15,
+l2 push 1
+lru get 6 => hit 304
+lru clear
+lru get 8 => miss 308
+l2 iter => 5,16,3,11,12,10,15,1,
+ll clear
+lru get 2 => miss 309
+l2 unlink2 15
+ht put 25 25
+l2 size => 7
+ll riter => 
+ll iter => 
+ll pushfront 14
+l2 popfront => 5
+lru get 10 => miss 310
+l2 unlink2 17
+l2 push 7
+ht find 37 => -
+ll push 19
+ll push 2
+ll pushfront 2
+ll push 15
+l2 size => 7
+l2 push 0
+ht put 8 19
+ht put 9 20
+lru get 10 => hit 310
+ht find 30 => -
+l2 iter => 16,3,11,12,10,1,7,0,
+l2 popfront => 16
+ht find -7 => -
+ll push 5
+ll push 8
+ll iter => 2,14,19,15,5,8,
+lru get 4 => miss 311
+ll push 3
+ll iter => 2,14,19,15,5,8,3,
+ht find 34 => -
+ll iter => 2,14,19,15,5,8,3,
+ll pushfront 2
+ll pushfront 8
+ll push 12
+ht find -10 => 32
+ll popfront => 8
+ht find 46 => 35
+lru get 5 => miss 312
+ll popfront => 2
+l2 push 8
+ht find 35 => 0
+ll unlink 12
+l2 push 10
+l2 push 18
+ht find 3 => -
+ll unlink 17
+ht find -16 => 33
+lru get 2 => hit 309
+ht find 3 => -
+ll push 14
+ll push 19
+ll unlink 9
+l2 push 12
+ht put -4 35
+l2 popfront => 3
+l2 size => 8
+lru get 13 => miss 313
+ht find 34 => -
+lru get 11 => miss 314
+ll push 0
+l2 push 3
+ll push 4
+l2 push 12
+ll push 8
+lru get 12 => miss 315
+l2 unlink2 4
+lru get 9 => miss 316
+ll riter => 8,4,0,19,14,3,5,15,
+ht find 47 => 7
+lru get 8 => miss 317
+ht find -5 => -
+ht put 29 13
+ll unlink 3
+lru get 6 => miss 318
+ll popfront => 15
+l2 push 10
+ll pushfront 5
+l2 push 12
+ll push 3
+lru get 2 => miss 319
+ll iter => 5,14,19,0,4,8,3,
+ll pushfront 13
+ll iter => 13,5,14,19,0,4,8,3,
+ll pushfront 8
+lru get 5 => miss 320
+ll iter => 8,13,5,14,19,0,4,3,
+ll clear
+ll push 19
+l2 size => 9
+l2 unlink2 4
+lru get 8 => hit 317
+ht find 4 => -
+ll pushfront 5
+ll push 10
+ll push 7
+ll pushfront 16
+ll iter => 16,5,19,10,7,
+ll iter => 16,5,19,10,7,
+ht put 4 36
+ht put 40 33
+lru clear
+ll unlink 1
+ht find -16 => -
+l2 size => 9
+l2 push 1
+ll push 17
+l2 unlink2 4
+lru get 10 => miss 321
+lru get 10 => hit 321
+ll push 16
+ht put -12 30
+l2 iter => 11,7,0,8,18,3,10,12,1,
+lru get 2 => miss 322
+lru get 8 => miss 323
+ht put 12 39
+ht put -5 30
+ll push 0
+l2 push 1
+lru get 12 => miss 324
+lru get 9 => miss 325
+l2 iter => 11,7,0,8,18,3,10,12,1,
+l2 push 13
+ll riter => 0,16,17,7,10,19,5,
+ll pushfront 11
+ll popfront => 11
+l2 push 2
+l2 push 10
+ll popfront => 5
+ll iter => 19,10,7,17,16,0,
+ll unlink 13
+ht find 6 => 9
+ll push 4
+ht find 9 => 20
+ll unlink 9
+lru get 10 => hit 321
+ht put -3 11
+lru clear
+l2 popfront => 11
+ll riter => 4,0,16,17,7,10,19,
+l2 iter => 7,0,8,18,3,12,1,13,2,10,
+ll unlink 10
+ht find -14 => -
+l2 push 15
+lru get 0 => miss 326
+l2 push 0
+ll unlink 7
+l2 size => 11
+ht put 14 28
+l2 push 3
+ll push 0
+lru get 1 => miss 327
+lru get 2 => miss 328
+ht put 27 39
+lru get 11 => miss 329
+ht find -15 => -
+lru get 8 => miss 330
+lru get 10 => miss 331
+l2 push 6
+ll popfront => 19
+l2 push 19
+lru get 0 => hit 326
+ll push 18
+l2 iter => 7,8,18,12,1,13,2,10,15,0,3,6,19,
+ht find 29 => 24
+lru get 10 => hit 331
+ht find 25 => 25
+ll popfront => 17
+ht put 14 18
+ht find 34 => -
+l2 push 12
+ll push 1
+l2 popfront => 7
+ll push 12
+lru get 9 => miss 332
+ll pushfront 16
+ll unlink 10
+ll pushfront 10
+ll push 4
+ll iter => 10,16,0,18,1,12,4,
+ll push 9
+lru get 8 => hit 330
+lru get 3 => miss 333
+ll popfront => 10
+ll push 9
+l2 unlink2 14
+ll push 0
