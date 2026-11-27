@@ -6,7 +6,10 @@ import java.io.*;
 // ground decor, obj stacks, occluders, bridges), adds entities for a few
 // frames, renders, and prints a script the Go interpreter replays.
 public class FuzzWorld {
-	static final int W = 512, H = 334, N = 20;
+	static final int W = 512, H = 334;
+	static int N = 20; // tiles per side; MapRun hashes full-size scenes with wdump
+	// set by MapRun, whose sources come from the cache: a hash of the source's contents
+	static java.util.function.ToIntFunction<ModelSource> sourceHash;
 	static boolean extreme;
 	static Fz z;
 	static PrintStream out;
@@ -51,6 +54,7 @@ public class FuzzWorld {
 	static int mix(int h, int v) { return h * 31 + v; }
 	static int hashSource(ModelSource s) {
 		if (s == null) return -7;
+		if (sourceHash != null) return sourceHash.applyAsInt(s);
 		for (int i = 0; i < 8; i++) if (models[i] == s) return i;
 		for (int i = 0; i < 8; i++) if (srcs[i] == s) return 100 + i;
 		return -9;

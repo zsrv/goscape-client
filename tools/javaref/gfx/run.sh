@@ -3,8 +3,9 @@
 #
 # Compiles the Java reference client and the harnesses in this directory, runs
 # them, and rewrites the javaref_* fixtures under pkg/. See README.md.
-# javaref_font.txt (the fonts of the title archive) is only rewritten when a
-# directory with a rev-254 main_file_cache.dat / .idx0-4 is given.
+# javaref_font.txt (the fonts of the title archive) and javaref_maps.txt (the
+# map squares) are only rewritten when a directory with a rev-254
+# main_file_cache.dat / .idx0-4 is given.
 set -euo pipefail
 ref=$1
 work=$2
@@ -15,7 +16,7 @@ mkdir -p "$work/classes" "$work/out"
 find "$ref/src/main/java" -name '*.java' >"$work/sources.txt"
 javac -nowarn -d "$work/classes" @"$work/sources.txt"
 javac -nowarn -cp "$work/classes" -d "$work/classes" "$here"/*.java
-run() { java -cp "$work/classes" "$@"; }
+run() { java -Djava.awt.headless=true -cp "$work/classes" "$@"; }
 
 # Pix3D triangles: 20 drawn cases and 4 throwing cases per (tier, routine).
 run FuzzPix3D 20000 "$work/out/pix3d.txt"
@@ -58,4 +59,9 @@ run Fuzz2D 24 "$root/pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt"
 # PixFont over the four fonts of the cache's title archive.
 if [ -n "$cache" ]; then
 	run Fuzz2D font "$cache" "$root/pkg/jagex2/graphics/pix32/testdata/javaref_font.txt"
+fi
+
+# ClientBuild / World over every map square of the cache.
+if [ -n "$cache" ]; then
+	run MapRun "$cache" "$root/pkg/jagex2/dash3d/world/testdata/javaref_maps.txt"
 fi

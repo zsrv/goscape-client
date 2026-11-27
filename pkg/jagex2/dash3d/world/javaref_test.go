@@ -133,6 +133,10 @@ type refInterp struct {
 	buf     []int
 	mini    []int
 	norm    func(string) string // optional: applied to both sides before comparing
+	// set by the map-build test (export_test.go), whose scenes are full size
+	// and whose sources come from the cache
+	n          int                            // tiles per side; 0 means refN
+	sourceHash func(entity.ModelSource) int32 // a hash of the source's contents
 }
 
 func newRefInterp(t *testing.T, seed uint32) *refInterp {
@@ -190,6 +194,9 @@ func (in *refInterp) ref(r int) entity.ModelSource {
 func (in *refInterp) hashSource(s entity.ModelSource) int32 {
 	if s == nil {
 		return -7
+	}
+	if in.sourceHash != nil {
+		return in.sourceHash(s)
 	}
 	for i, m := range in.models {
 		if m != nil && s == entity.ModelSource(m) {
@@ -335,9 +342,13 @@ func (in *refInterp) hashSquare(h int32, s *typ.Square, depth int) int32 {
 
 func (in *refInterp) wdump() string {
 	h := int32(17)
+	n := in.n
+	if n == 0 {
+		n = refN
+	}
 	for l := range 4 {
-		for x := range refN {
-			for z := range refN {
+		for x := range n {
+			for z := range n {
 				h = in.hashSquare(h, in.w.LevelTiles[l][x][z], 0)
 			}
 		}

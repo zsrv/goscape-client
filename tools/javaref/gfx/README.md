@@ -13,8 +13,8 @@ values come from running the Java, not from reading it.
 needs a JDK (`javac`, `java`) on `PATH`. It compiles the reference sources and
 the harnesses into `<scratch dir>/classes`, runs every harness and rewrites the
 fixtures listed below. `<cache dir>` is a directory with a rev-254
-`main_file_cache.dat` / `.idx0-4`; only `javaref_font.txt` needs it and is left
-alone without it. The run is deterministic: every harness draws its inputs
+`main_file_cache.dat` / `.idx0-4`; only `javaref_font.txt` and
+`javaref_maps.txt` need it and are left alone without it. The run is deterministic: every harness draws its inputs
 from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 (`refRand`), so nothing depends on `java.util.Random` or on the clock.
 
@@ -26,6 +26,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | `FuzzCollision` | `CollisionMap` (every edit and reach test) | `pkg/jagex2/dash3d/testdata/javaref_collision.txt` |
 | `Fuzz2D` | every `Pix2D` primitive; `Pix8` and `Pix32` constructors, transforms and blits; `PixFont` (constructor, `stringWid`, the six string routines); `Pix3D.unpackTextures` / `getTexels` / `getAverageTextureRgb` / the texel pool | `pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt` |
 | `Fuzz2D font` | `PixFont` built from the cache's `p11`, `p12`, `b12`, `q8` | `pkg/jagex2/graphics/pix32/testdata/javaref_font.txt` |
+| `MapRun` | `ClientBuild` (`loadGround`, `fadeAdjacent`, `loadLocations`, `finishBuild`, the static `changeLocUnchecked`), with `World`, `LocType`, `FloType`, `Model`, `CollisionMap`, `ClientLocAnim`, over every map square of the cache; `World.renderAll` on the built scenes | `pkg/jagex2/dash3d/world/testdata/javaref_maps.txt` |
 | `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `prepareAnim` / `animate` / `maskAnimate` / `animate2`, `calculateNormals` / `light`, the bounds, `worldRender` / `objRender` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
 | `FuzzWorld` | `World` (every add / remove / query method, `shareLight`, `pushDown`, `render2DGround`, `calcOcclude` and the occlusion tests, `renderAll` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world/testdata/javaref_world.txt`, `javaref_world_extreme.txt` |
 | `FuzzWorldMath` | `World.insideTriangle` (which tile a ground click lands on), `World.mulLightness` | `pkg/jagex2/dash3d/world/testdata/javaref_worldmath.txt` |
@@ -155,6 +156,39 @@ title archive (file 1 of cache index 0) and runs, for each: the width of all
 `drawStringTag` with a shadow in eight rows, and 120 generated operations as
 above, on a 420x130 frame. The Go test of this fixture
 (`TestRealFontsJavaRef`) needs the cache too (`ICONDUMP_TEST_CACHE`).
+
+### `MapRun`
+
+`MapRun <cache dir> <out> [mx_mz ...]` builds every square of the cache's map
+index (457 at `2e62978`'s cache) the way `Client.mapBuild` builds a scene
+(`Client.java:3126-3190`): the 104x104 area whose middle is the square, with
+the up to eight squares around it — `loadGround`, `fadeAdjacent` where a
+square is missing, `loadLocations`, `finishBuild` — in high memory, and for
+every third square again in low memory on one of the four levels: 609 builds.
+After each it prints hashes of the shade and occlusion maps, the height map,
+the tile flags, the four collision maps and the whole scene graph (`FuzzWorld`'s
+`wdump` at full size, with the contents of every model — vertices, faces,
+colours, bounds — and the fields of every animated loc in place of the
+script's model slots). Then three `frame` lines: the scene drawn by
+`World.renderAll` from a generated camera position over the middle square,
+with a click and the hover test at a generated mouse position (frame hash,
+picked typecodes, clicked tile, `fillLeft`, active occluders, free texel
+buffers), the client's cycle counter moved on between them. Then, on each
+high-memory scene, forty calls of the static `ClientBuild.changeLocUnchecked`
+(what a loc packet does) with generated arguments, and the hashes again
+(`dyn`). The floor types are listed first.
+
+What is random in the client is pinned so that the values it feeds are still
+compared: the colour table is an index-revealing fill (the minimap colours of
+every tile show which entry was read); each floor's hsl is recomputed without
+`FloType`'s jitter; `ClientBuild.hueOff` / `ligOff` start far outside their
+clamp, so `finishBuild`'s random drift ends on one of its four corners; and
+every animated loc (`ClientLocAnim` starts on a random frame) is put back on
+frame 0 at cycle 0 after the build. The textures' palettes are used as stored.
+
+The Go test (`world.TestMapBuildJavaRef`, in package `world_test` so that it
+can import `clientbuild`) prints the same lines and needs the cache
+(`ICONDUMP_TEST_CACHE`); `MAPRUN_DUMP=<file>` keeps its output.
 
 ### `FuzzCollision`
 
