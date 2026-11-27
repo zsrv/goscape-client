@@ -6211,7 +6211,7 @@ func (c *Client) Load() {
 	modelCount2 := c.OnDemand.GetFileCount(0)
 	for i := range modelCount2 {
 		flags := c.OnDemand.GetModelFlags(i)
-		var priority byte
+		var priority int8 // Java: byte priority (Client.java:1702 @01f1608)
 		if flags&0x8 != 0 {
 			priority = 10
 		} else if flags&0x20 != 0 {

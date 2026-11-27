@@ -2,7 +2,7 @@ package jstring
 
 import "testing"
 
-// TestHashCodeMatchesJava pins JString.hashCode (JString.java:50-58
+// TestHashCodeMatchesJava pins JString.hashCode (JString.java:64-74
 // @01f1608). Expected values were taken by RUNNING the Java method (JDK 25)
 // on the same strings.
 func TestHashCodeMatchesJava(t *testing.T) {
