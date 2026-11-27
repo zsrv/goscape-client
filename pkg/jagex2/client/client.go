@@ -240,6 +240,7 @@ type Client struct {
 	LocChanges                    *datastruct.LinkList[*entity.LocChange] // Java: locChanges (merge of rev-225 SpawnedLocations + MergedLocations)
 	MessageType                   []int
 	MessageSender                 []string
+	MessageSenderNull             []bool // Java: messageSender[i] == null — addMessage(player.name, 2, ...) for a player without an appearance yet (Client.java:4784, 8740 @176a85f); MessageSender then holds "null"
 	MessageText                   []string
 	MessageTextSet                []bool // Java: messageText[i] != null — an empty line is not an absent one (Client.java:11171 @176a85f)
 	FlameActive                   bool
@@ -601,6 +602,7 @@ func NewClient() *Client {
 		LocChanges:                datastruct.NewLinkList[*entity.LocChange](),
 		MessageType:               make([]int, 100),
 		MessageSender:             make([]string, 100),
+		MessageSenderNull:         make([]bool, 100),
 		MessageText:               make([]string, 100),
 		MessageTextSet:            make([]bool, 100),
 		ReportAbuseInterfaceID:    -1,
@@ -754,7 +756,7 @@ func (c *Client) Draw2DEntityElements() {
 					}
 				}
 			}
-			if pe.Chat != "" && (i >= c.PlayerCount || c.PublicChatSetting == 0 || c.PublicChatSetting == 3 || c.PublicChatSetting == 1 && c.IsFriend(var3.(*playerentity.ClientPlayer).Name)) {
+			if pe.Chat != "" && (i >= c.PlayerCount || c.PublicChatSetting == 0 || c.PublicChatSetting == 3 || c.PublicChatSetting == 1 && c.IsFriendPlayer(var3.(*playerentity.ClientPlayer))) {
 				c.ProjectFromGround1(pe.Height, pe)
 				if c.ProjectX > -1 && c.ChatCount < c.MAX_CHATS {
 					c.ChatWidth[c.ChatCount] = c.FontBold12.StringWidth(pe.Chat) / 2
@@ -2013,8 +2015,16 @@ func (c *Client) HandleChatMouseInput(arg0 int) {
 			if var6 == 0 {
 				var4++
 			}
-			if (var6 == 1 || var6 == 2) && (var6 == 1 || c.PublicChatSetting == 0 || c.PublicChatSetting == 1 && c.IsFriend(var10)) {
-				if arg0 > var7-14 && arg0 <= var7 && var10 != c.LocalPlayer.Name {
+			// Java: messageSender[i] may be null for a type-2 line (see
+			// MessageSenderNull): isFriend(null) is false.
+			senderNull := c.MessageSenderNull[i]
+			if (var6 == 1 || var6 == 2) && (var6 == 1 || c.PublicChatSetting == 0 || c.PublicChatSetting == 1 && !senderNull && c.IsFriend(var10)) {
+				// Java: `!sender.equals(localPlayer.name)` (Client.java:3826
+				// @176a85f) — true while the local name is still null.
+				// DEVIATION: for a null sender Java's sender.equals throws a
+				// NullPointerException out of the game loop whenever the
+				// mouse is over that row; Go adds no options for it.
+				if arg0 > var7-14 && arg0 <= var7 && !senderNull && (c.LocalPlayer.NameNull || var10 != c.LocalPlayer.Name) {
 					if c.StaffModLevel >= 1 {
 						c.MenuOption[c.MenuSize] = "Report abuse @whi@" + var10
 						c.MenuAction[c.MenuSize] = 34
@@ -2430,7 +2440,7 @@ func (c *Client) HandleInputKey() {
 							} else if c.StaffModLevel == 1 {
 								c.AddMessage(2, c.LocalPlayer.Chat, "@cr1@"+c.LocalPlayer.Name)
 							} else {
-								c.AddMessage(2, c.LocalPlayer.Chat, c.LocalPlayer.Name)
+								c.addMessageSender(2, c.LocalPlayer.Chat, c.LocalPlayer.Name, c.LocalPlayer.NameNull) // Java: addMessage(localPlayer.name, 2, ...) (Client.java:4784 @176a85f)
 							}
 							if c.PublicChatSetting == 2 {
 								c.PublicChatSetting = 3
@@ -4862,7 +4872,7 @@ func (c *Client) UseMenuOption(arg1 int) {
 			var10 := false
 			for i := range c.PlayerCount {
 				var12 := c.Players[c.PlayerIDs[i]]
-				if var12 != nil && var12.Name != "" && strings.EqualFold(var12.Name, var9) {
+				if var12 != nil && !var12.NameNull && strings.EqualFold(var12.Name, var9) { // Java: var37.name != null (Client.java:9564 @176a85f)
 					c.TryMove(c.LocalPlayer.PathTileX[0], 1, false, var12.PathTileX[0], c.LocalPlayer.PathTileZ[0], 2, 1, var12.PathTileZ[0], 0, 0, 0)
 					if var5 == 903 {
 						c.Out.P1Isaac(io.CLIENTPROT_OPPLAYER4) // Java: pIsaac(54)
@@ -7561,7 +7571,9 @@ func (c *Client) AddFriend(arg0 int64) {
 			return
 		}
 	}
-	if var4 == c.LocalPlayer.Name {
+	// Java: `if (!var4.equals(localPlayer.name))` (Client.java:11457 @176a85f)
+	// — equals(null) is false, so a null local name never blocks the add.
+	if !c.LocalPlayer.NameNull && var4 == c.LocalPlayer.Name {
 		return
 	}
 	c.FriendName[c.FriendCount] = var4
@@ -8440,13 +8452,24 @@ func (c *Client) AddMessage(arg0 int, arg1 string, arg3 string) {
 	for i := 99; i > 0; i-- {
 		c.MessageType[i] = c.MessageType[i-1]
 		c.MessageSender[i] = c.MessageSender[i-1]
+		c.MessageSenderNull[i] = c.MessageSenderNull[i-1]
 		c.MessageText[i] = c.MessageText[i-1]
 		c.MessageTextSet[i] = c.MessageTextSet[i-1]
 	}
 	c.MessageType[0] = arg0
 	c.MessageSender[0] = arg3
+	c.MessageSenderNull[0] = false
 	c.MessageText[0] = arg1
 	c.MessageTextSet[0] = true // Java: messageText[0] = arg3 — non-null even when empty (Client.java:11418 @176a85f)
+}
+
+// addMessageSender is addMessage with Java's nullable sender argument: the
+// two callers that pass a bare player name pass null while that player has
+// no appearance yet (Client.java:4784, 8740 @176a85f). name then holds
+// "null". The crowned callers pass "@cr1@" + name, which is never null.
+func (c *Client) addMessageSender(arg0 int, arg1 string, name string, nameNull bool) {
+	c.AddMessage(arg0, arg1, name)
+	c.MessageSenderNull[0] = nameNull
 }
 
 func (c *Client) ResetInterfaceAnimation(arg1 int) {
@@ -9948,7 +9971,7 @@ func (c *Client) DrawChatback() {
 						var2.DrawString(4, var6, 0, c.MessageText[i])
 					}
 					var3++
-				} else if (var5 == 1 || var5 == 2) && (var5 == 1 || c.PublicChatSetting == 0 || c.PublicChatSetting == 1 && c.IsFriend(var10)) {
+				} else if (var5 == 1 || var5 == 2) && (var5 == 1 || c.PublicChatSetting == 0 || c.PublicChatSetting == 1 && !c.MessageSenderNull[i] && c.IsFriend(var10)) {
 					if var6 > 0 && var6 < 110 {
 						var12 := 4
 						if var11 == 1 {
@@ -9958,8 +9981,15 @@ func (c *Client) DrawChatback() {
 							c.ImageModIcons[1].PlotSprite(var6-12, var12)
 							var12 += 14
 						}
+						// Java: drawString(var7 + ":") draws "null:" for a
+						// null username and stringWid(null) is 0, so the
+						// text starts over it (Client.java:11199-11201,
+						// PixFont.java:121-124 @176a85f).
 						var2.DrawString(var12, var6, 0, var10+":")
-						var12 += var2.StringWidth(var10) + 8
+						if !c.MessageSenderNull[i] {
+							var12 += var2.StringWidth(var10)
+						}
+						var12 += 8
 						var2.DrawString(var12, var6, 0xFF, c.MessageText[i])
 					}
 					var3++
@@ -10013,7 +10043,7 @@ func (c *Client) DrawChatback() {
 		// prompt, and measure the typed-text offset from the SAME string that
 		// is drawn (the Go previously measured the raw Username).
 		var13 := ""
-		if c.LocalPlayer == nil || c.LocalPlayer.Name == "" {
+		if c.LocalPlayer == nil || c.LocalPlayer.NameNull { // Java: localPlayer.name == null (Client.java:11260 @176a85f)
 			var13 = jstring.FormatName(c.Username)
 		} else {
 			var13 = c.LocalPlayer.Name
@@ -11169,19 +11199,27 @@ func (c *Client) DrawSidebar() {
 	c.AreaSidebar.Draw(553, 205)
 }
 
+// IsFriend is Java's isFriend for a non-null name (Client.java:11421-11432
+// @176a85f). Its `if (arg0 == null) return false` belongs to the callers
+// that can hold a null name (IsFriendPlayer, MessageSenderNull): an EMPTY
+// name is compared like any other.
 func (c *Client) IsFriend(arg1 string) bool {
-	if arg1 == "" {
-		return false
-	}
 	for i := range c.FriendCount {
 		if strings.EqualFold(arg1, c.FriendName[i]) {
 			return true
 		}
 	}
-	if strings.EqualFold(arg1, c.LocalPlayer.Name) { //nolint:staticcheck // S1008: explicit if/return mirrors the Java method structure
+	// Java: arg0.equalsIgnoreCase(localPlayer.name) — false for a null name.
+	if !c.LocalPlayer.NameNull && strings.EqualFold(arg1, c.LocalPlayer.Name) { //nolint:staticcheck // S1008: explicit if/return mirrors the Java method structure
 		return true
 	}
 	return false
+}
+
+// IsFriendPlayer is isFriend(player.name): false while the player's name is
+// still null (Client.java:11422-11424, 6241 @176a85f).
+func (c *Client) IsFriendPlayer(p *playerentity.ClientPlayer) bool {
+	return !p.NameNull && c.IsFriend(p.Name)
 }
 
 // MISSING: init() only used by java applets
@@ -11238,7 +11276,7 @@ func (c *Client) GetPlayerExtended2(arg1 int, arg2 int, arg3 *io.Packet, arg4 *p
 		arg4.ChatColor = 0
 		arg4.ChatStyle = 0
 		arg4.ChatTimer = 150
-		c.AddMessage(2, arg4.Chat, arg4.Name)
+		c.addMessageSender(2, arg4.Chat, arg4.Name, arg4.NameNull) // Java: addMessage(arg3.name, 2, ...) — name may still be null (Client.java:8740 @176a85f)
 	}
 	if arg2&0x10 == 16 {
 		// Java: DAMAGE (Client.java:9203-9209) — 244 routes through the
@@ -11261,7 +11299,7 @@ func (c *Client) GetPlayerExtended2(arg1 int, arg2 int, arg3 *io.Packet, arg4 *p
 		var9 := arg3.Pos
 		// Java: `if (player.name != null && player.visible)` (Client.java:9223)
 		// — 244 also requires the player to be visible.
-		if arg4.Name != "" && arg4.Visible {
+		if !arg4.NameNull && arg4.Visible {
 			var10 := jstring.ToBase37(arg4.Name)
 			var12 := false
 			if var15 <= 1 {
