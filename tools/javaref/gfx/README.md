@@ -21,6 +21,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | harness | reference code exercised | fixture |
 |---|---|---|
 | `FuzzPix3D` | `Pix3D.gouraudTriangle` / `flatTriangle` / `textureTriangle` and the three span rasterisers, on a 96x64 frame | `pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt` |
+| `FuzzCollision` | `CollisionMap` (every edit and reach test) | `pkg/jagex2/dash3d/testdata/javaref_collision.txt` |
 | `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `prepareAnim` / `animate` / `maskAnimate` / `animate2`, `calculateNormals` / `light`, the bounds, `worldRender` / `objRender` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
 | `FuzzWorld` | `World` (every add / remove / query method, `shareLight`, `pushDown`, `render2DGround`, `calcOcclude` and the occlusion tests, `renderAll` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world/testdata/javaref_world.txt`, `javaref_world_extreme.txt` |
 | `FuzzWorldMath` | `World.insideTriangle` (which tile a ground click lands on), `World.mulLightness` | `pkg/jagex2/dash3d/world/testdata/javaref_worldmath.txt` |
@@ -102,3 +103,11 @@ leaves the view, 19 of 84 are not).
 The `FuzzWorld` script, too, keeps the rev-274 argument order on every line;
 the harness reorders the arguments for the 254 signatures (`World(maxTileX,
 maxTileZ, heights, levels)`, `setTile`, `setDecorOffset`, `typecode2`, ...).
+
+### `FuzzCollision`
+
+One map per case (`new sizeZ sizeX`, never square, so a transposed argument
+shows), then 30-80 operations with their arguments in the rev-274 Java
+methods' order (the harness reorders them for the 254 signatures). Edits print the size and a hash of the whole flag grid; the three
+`test*` methods print their boolean. About one position in twenty is on or
+over the map edge, where both sides must throw.
