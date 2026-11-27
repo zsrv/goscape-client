@@ -1196,6 +1196,15 @@ func (m *Model) ApplyTransforms(arg0 int, arg2 int, arg3 []int) {
 	}
 }
 
+// DEVIATION: on a model without vertex labels (labelVertices == null — a model
+// file with no label data) Java's applyTransform(type, labels, x, y, z) throws
+// a NullPointerException at `labelVertices.length` (Model.java:1232, 1255,
+// 1268, 1308 @01f1608). applyTransform(id) returns early for such a model
+// (Model.java:1151), but applyTransforms does not (Model.java:1172-1221), so in
+// Java a two-animation blend of a label-less model throws out of the draw call
+// on the game thread. Here len(nil) is 0 and every label group is skipped: the
+// model is drawn unanimated. Kept — the reference behaviour is a crash. 34
+// npcs of the rev-244 cache have such a model (TestCacheModelsJavaRef).
 func (m *Model) ApplyTransform2(arg0 int, arg1 []int, arg2 int, arg3 int, arg4 int) {
 	var6 := len(arg1)
 	if arg0 == 0 {
