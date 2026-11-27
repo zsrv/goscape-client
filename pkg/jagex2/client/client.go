@@ -4066,6 +4066,12 @@ func (c *Client) DrawInterface(arg0 int, arg1 int, arg3 *iftype.IfType, arg4 int
 								var20 := var19.Name
 								if var19.Stackable || var14.InvSlotObjCount[var16] != 1 {
 									var20 = var20 + " x" + FormatObjCountTagged(var14.InvSlotObjCount[var16])
+								} else if var19.NameNull {
+									// Java: a null name reaches drawStringTag /
+									// centreStringTag unconcatenated and nothing is
+									// drawn (Client.java:9650-9660, PixFont.java:162
+									// @2e62978).
+									var20 = ""
 								}
 								var21 = var25 + k*(var14.MarginX+115)
 								var22 = var26 + j*(var14.MarginY+12)

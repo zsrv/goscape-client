@@ -24,18 +24,27 @@ var (
 )
 
 type ObjType struct {
-	Index  int
-	Model  int
-	Name   string
-	Desc   []byte
-	RecolS []int
-	RecolD []int
-	Zoom2D int
-	Xan2D  int
-	Yan2D  int
-	Zan2D  int
-	Xof2D  int
-	Yof2D  int
+	Index int
+	Model int
+	// Name is what Java's string conversion of ObjType.name yields. Java
+	// leaves name null unless opcode 2 sets it (ObjType.java:210,259
+	// @2e62978) and the client only ever concatenates it — "Take @lre@" +
+	// name is "Take @lre@null" (Client.java:3747) — so an unset name is
+	// held here as the text "null" with NameNull set. NameNull tells it
+	// apart from a decoded name for the one use that is not a
+	// concatenation (drawInterface type 7, Client.java:9650). A name
+	// decoded as the empty string is non-null in Java and stays "".
+	Name     string
+	NameNull bool
+	Desc     []byte
+	RecolS   []int
+	RecolD   []int
+	Zoom2D   int
+	Xan2D    int
+	Yan2D    int
+	Zan2D    int
+	Xof2D    int
+	Yof2D    int
 	// Java: field1034 (ObjType.java @2e62978; was 245.2's field1045) —
 	// assigned by opcode 10 but never read in Java or Go. Pure
 	// deobfuscator residue; field omitted per the deob-artifact
@@ -73,7 +82,9 @@ type ObjType struct {
 
 func NewObjType() *ObjType {
 	return &ObjType{
-		Index: -1,
+		Index:    -1,
+		Name:     "null", // Java: name is null until opcode 2
+		NameNull: true,
 	}
 }
 
@@ -117,7 +128,7 @@ func Get(arg0 int) *ObjType {
 		var2.ToCertificate()
 	}
 	if !MembersWorld && var2.Members {
-		var2.Name = "Members Object"
+		var2.Name, var2.NameNull = "Members Object", false
 		var2.Desc = []byte("Login to a members' server to use this object.")
 		var2.Op = nil
 		var2.IOp = nil
@@ -127,7 +138,7 @@ func Get(arg0 int) *ObjType {
 
 func (t *ObjType) Reset() {
 	t.Model = 0
-	t.Name = ""
+	t.Name, t.NameNull = "null", true // Java: name = null
 	t.Desc = nil
 	t.RecolS = nil
 	t.RecolD = nil
@@ -175,7 +186,7 @@ func (t *ObjType) Decode(arg1 *io.Packet) {
 		case 1:
 			t.Model = arg1.G2()
 		case 2:
-			t.Name = arg1.GStr()
+			t.Name, t.NameNull = arg1.GStr(), false
 		case 3:
 			t.Desc = arg1.GStrByte()
 		case 4:
@@ -293,7 +304,7 @@ func (t *ObjType) ToCertificate() {
 	t.RecolS = var2.RecolS
 	t.RecolD = var2.RecolD
 	var3 := Get(t.CertLink)
-	t.Name = var3.Name
+	t.Name, t.NameNull = var3.Name, var3.NameNull
 	t.Members = var3.Members
 	t.Cost = var3.Cost
 	var4 := "a"
@@ -301,6 +312,11 @@ func (t *ObjType) ToCertificate() {
 	// indexing matches charAt for valid inputs. A non-ASCII first char would
 	// yield the leading UTF-8 byte (e.g. 0xC2 for £), which can never match
 	// the vowel set — safe outcome for both clients.
+	//
+	// DEVIATION: with a null link name Java throws a NullPointerException
+	// here (ObjType.java:373 @2e62978). The Go name is then the text "null"
+	// (see ObjType.Name), so the note is described as "a null" instead of
+	// taking the client down.
 	var5 := var3.Name[0]
 	if var5 == 'A' || var5 == 'E' || var5 == 'I' || var5 == 'O' || var5 == 'U' {
 		var4 = "an"
