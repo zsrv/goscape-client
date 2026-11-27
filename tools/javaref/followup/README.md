@@ -32,6 +32,7 @@ that write temporary files use `java.io.tmpdir`.
 | `ProjRun <flights> [full]` | `ClientProj` constructor, `setTarget`, `move`; `Math.tan` of the 256 launch angles | `entity.TestClientProjJavaRef`, `entity/testdata/javaref_proj.txt` (`ProjRun 60`) |
 | `EntityRun <rounds>` | `ClientEntity.teleport` / `moveCode` / `addHitmark` / `abortRoute`, `ClientPlayer.setAppearance`, `MapSpotAnim` | `playerentity.TestEntityJavaRef`, `playerentity/testdata/javaref_entity.txt` (`EntityRun 25`) |
 | `StructRun <ops>` | `LinkList`, `LinkList2`, `HashTable`, `LruCache` | `datastruct.TestStructJavaRef`, `hashtable.TestHashTableJavaRef`, `datastruct/testdata/javaref_struct.txt` (`StructRun 3000`) |
+| `FlameCatch` | `Client.renderFlames` with the loop condition set and no flame buffers: the catch-all around the flame thread's loop | `client.TestRenderFlamesSwallowsLoopFailure` |
 
 `callargs.py <Client.java> <client.go>` is not a harness: it lists the call
 sites of sixteen `Pix2D` / `PixFont` / `Pix8` / `Pix32` drawing methods on both
