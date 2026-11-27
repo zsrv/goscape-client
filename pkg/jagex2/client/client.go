@@ -9291,7 +9291,11 @@ func (c *Client) ExecuteClientscript1(arg0 *component.Component, arg2 int) (resu
 		var7 := var4[var6]
 		var6++
 		if var7 == 0 {
-			return var5
+			// Java: register is an int and every `register += ...` below
+			// wraps mod 2^32 (Client.java:10973-11032 @01f1608). Addition is
+			// modular, so narrowing the 64-bit sum once here gives the same
+			// value.
+			return int(int32(var5))
 		}
 		if var7 == 1 {
 			var5 += c.SkillLevel[var4[var6]]
@@ -9328,7 +9332,9 @@ func (c *Client) ExecuteClientscript1(arg0 *component.Component, arg2 int) (resu
 			var6++
 		}
 		if var7 == 7 {
-			var5 += c.Varps[var4[var6]] * 100 / 46875
+			// Java: varps[...] * 100 is a 32-bit product that wraps before
+			// the division (Client.java:11002 @01f1608).
+			var5 += int(int32(c.Varps[var4[var6]]*100)) / 46875
 			var6++
 		}
 		if var7 == 8 {
