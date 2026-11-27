@@ -73,7 +73,11 @@ func (c *Client) MessageBoxGameShell(message string, percent int) {
 		c.Refresh = false
 	}
 
-	pix2d.DrawRect(c.ScreenWidth/2-152, 0x8C1111, 34, c.ScreenHeight/2-18, 304)
+	// Java: graphics.drawRect(sHei / 2 - 152, var9, 304, 34)
+	// (GameShell.java:577 @32f3062) — java.awt.Graphics.drawRect puts the right
+	// and bottom edges at x + width and y + height, so the outline covers 305
+	// by 35 pixels; Pix2D's drawRect covers exactly width by height.
+	pix2d.DrawRect(c.ScreenWidth/2-152, 0x8C1111, 35, c.ScreenHeight/2-18, 305)
 	pix2d.FillRect(c.ScreenHeight/2-16, c.ScreenWidth/2-150, 0x8C1111, percent*3, 30)
 	pix2d.FillRect(c.ScreenHeight/2-16, c.ScreenWidth/2-150+percent*3, 0x000000, 300-percent*3, 30)
 
