@@ -22,13 +22,31 @@ var (
 
 func init() {
 	ModelCacheStatic = datastruct.NewLruCache[*model.Model](500)
-	// DEVIATION from Java's faithful LruCache(30) (LocType.java:88). 30 thrashes
-	// for a region's unique transformed-loc working set, making the miss-path
-	// builders (CalculateNormals/NewModel4/CreateLabelReferences) ~45% of
-	// scene-build allocation churn. 256 holds the working set; render-identical
-	// (the cache key encodes every transform parameter, so eviction only decides
-	// whether we rebuild, never what we render). Worst-case retained ~6 MB vs an
-	// ~82 MB live heap (profiled 2026-05-25).
+	// DEVIATION: Java has `new LruCache(30)` (LocType.java:80 @01f1608). 30
+	// thrashes for a region's unique transformed-loc working set, making the
+	// miss-path builders (CalculateNormals/NewModel4/CreateLabelReferences)
+	// ~45% of scene-build allocation churn; 256 holds the working set
+	// (worst-case retained ~6 MB vs an ~82 MB live heap, profiled 2026-05-25).
+	//
+	// Why the capacity does not change what is built: the key encodes the
+	// loc, shape index, rotation and animation frame, so a rebuilt model has
+	// the contents of the evicted one; and nothing writes to a model once it
+	// is in this cache. A loc with sharelight or hillskew is handed out as a
+	// copy (LocType.java:412, 512: `new Model(sharelight, hillskew, model)`),
+	// and with sharelight that copy owns exactly what the scene's
+	// buildModels / mergeNormals / applyLighting write — faceColourA/B/C,
+	// faceInfo and the vertex normals (Model.java:842-876). Without
+	// sharelight the cached model is lit when built, its vertexNormal is
+	// null, and buildModels skips it. Checked by RUNNING: the map-build
+	// replay over every map square (TestMapBuildJavaRef) passes with this
+	// cache at 30 and at 256, and TestCacheModelsJavaRef compares every loc
+	// shape and rotation against a Java side that evicts at 30.
+	//
+	// What does depend on it: in low memory with a disk cache the client
+	// unloads most loc models after a scene build (Client.java:3384-3394),
+	// so a miss here ends in Model.tryGet returning null and requesting the
+	// file again. Java, evicting at 30, re-requests (and for that moment
+	// does not draw) some animated-loc frames that are still cached here.
 	ModelCacheDynamic = datastruct.NewLruCache[*model.Model](256)
 }
 
