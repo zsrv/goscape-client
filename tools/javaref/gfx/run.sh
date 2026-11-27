@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# run.sh <Client-Java checkout> <work dir>
+# run.sh <Client-Java checkout> <work dir> [<cache dir>]
 #
 # Compiles the Java reference client and the harnesses in this directory, runs
 # them, and rewrites the javaref_* fixtures under pkg/. See README.md.
+# javaref_font.txt (the fonts of the title archive) is only rewritten when a
+# directory with a rev-254 main_file_cache.dat / .idx0-4 is given.
 set -euo pipefail
 ref=$1
 work=$2
+cache=${3:-}
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../.." && pwd)
 mkdir -p "$work/classes" "$work/out"
@@ -38,6 +41,16 @@ run FuzzWorldMath 60 "$root/pkg/jagex2/dash3d/world/testdata/javaref_worldmath.t
 # World: ten scenes of three frames each.
 run FuzzWorld 10 "$root/pkg/jagex2/dash3d/world/testdata/javaref_world.txt" 204
 
+# World, camera 1400-40000 units above the scene: thirty scenes.
+run FuzzWorld 30 "$root/pkg/jagex2/dash3d/world/testdata/javaref_world_extreme.txt" 204 extreme
 
 # CollisionMap: 25 maps.
 run FuzzCollision 25 "$root/pkg/jagex2/dash3d/testdata/javaref_collision.txt"
+
+# Pix2D / Pix8 / Pix32 / PixFont / texture set-up: 24 cases.
+run Fuzz2D 24 "$root/pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt"
+
+# PixFont over the four fonts of the cache's title archive.
+if [ -n "$cache" ]; then
+	run Fuzz2D font "$cache" "$root/pkg/jagex2/graphics/pix32/testdata/javaref_font.txt"
+fi

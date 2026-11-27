@@ -8,11 +8,13 @@ values come from running the Java, not from reading it.
 
 ## Regenerating
 
-    tools/javaref/gfx/run.sh <path to the Client-Java checkout> <scratch dir>
+    tools/javaref/gfx/run.sh <path to the Client-Java checkout> <scratch dir> [<cache dir>]
 
 needs a JDK (`javac`, `java`) on `PATH`. It compiles the reference sources and
 the harnesses into `<scratch dir>/classes`, runs every harness and rewrites the
-fixtures listed below. The run is deterministic: every harness draws its inputs
+fixtures listed below. `<cache dir>` is a directory with a rev-254
+`main_file_cache.dat` / `.idx0-4`; only `javaref_font.txt` needs it and is left
+alone without it. The run is deterministic: every harness draws its inputs
 from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 (`refRand`), so nothing depends on `java.util.Random` or on the clock.
 
@@ -22,6 +24,8 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 |---|---|---|
 | `FuzzPix3D` | `Pix3D.gouraudTriangle` / `flatTriangle` / `textureTriangle` and the three span rasterisers, on a 96x64 frame | `pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt` |
 | `FuzzCollision` | `CollisionMap` (every edit and reach test) | `pkg/jagex2/dash3d/testdata/javaref_collision.txt` |
+| `Fuzz2D` | every `Pix2D` primitive; `Pix8` and `Pix32` constructors, transforms and blits; `PixFont` (constructor, `stringWid`, the six string routines); `Pix3D.unpackTextures` / `getTexels` / `getAverageTextureRgb` / the texel pool | `pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt` |
+| `Fuzz2D font` | `PixFont` built from the cache's `p11`, `p12`, `b12`, `q8` | `pkg/jagex2/graphics/pix32/testdata/javaref_font.txt` |
 | `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `prepareAnim` / `animate` / `maskAnimate` / `animate2`, `calculateNormals` / `light`, the bounds, `worldRender` / `objRender` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
 | `FuzzWorld` | `World` (every add / remove / query method, `shareLight`, `pushDown`, `render2DGround`, `calcOcclude` and the occlusion tests, `renderAll` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world/testdata/javaref_world.txt`, `javaref_world_extreme.txt` |
 | `FuzzWorldMath` | `World.insideTriangle` (which tile a ground click lands on), `World.mulLightness` | `pkg/jagex2/dash3d/world/testdata/javaref_worldmath.txt` |
@@ -103,6 +107,51 @@ leaves the view, 19 of 84 are not).
 The `FuzzWorld` script, too, keeps the rev-274 argument order on every line;
 the harness reorders the arguments for the 254 signatures (`World(maxTileX,
 maxTileZ, heights, levels)`, `setTile`, `setDecorOffset`, `typecode2`, ...).
+
+### `Fuzz2D`
+
+Same script form. A case creates a frame (`target w h seed`: the pixels come
+from a formula both sides share — 24 bits of colour, one pixel in eight with
+the top byte set, i.e. a negative Java int, one in eight with only the top
+byte), a sprite group (`sprites`, hex of the `.dat` and `index.dat`; the
+archive object is filled in through `JagFile`'s public fields, so nothing is
+compressed), `pix8` / `pix32` sprites read from it, a `pix32gen` sprite with
+top-byte pixels and a 94-glyph `font` generated from a seed, then about thirty
+random operations. Drawing operations report the frame hash on all 32 bits; the
+others a dump of the object. `p32scan` and `p8halve` usually throw on the
+generated sizes and are run last. One case in eight ends with `textures`
+(three textures generated from a seed; `initColourTable` is skipped because it
+jitters the gamma with `Math.random`, the palettes are used as stored).
+
+Everything but the `PixFont` part is the rev-274 harness with the argument
+orders of the 254 signatures; it draws from the generator in the same order, and
+the script keeps the rev-274 argument order on every line (x y [w] [h] colour
+[alpha] for `Pix2D`), so those lines can be compared with a rev-274 run in
+which the font operations are left out (9000 cases over three seeds: equal).
+
+The rev-254 `PixFont` is a different class from rev-274's: `PixFont(String,
+JagFile)`, 94 glyphs, a `CHAR_LOOKUP` table from Latin-1 to glyph and a
+256-entry `drawWidth`. Its operations follow the others in each case, drawn
+from a generator of their own (seeded from the font's seed), fourteen to
+twenty-six of: `fwid` (`stringWid`), `fstr` (`drawString`, which also reports
+the width), `fcentre` (`centreString`), `ftag` / `fcentretag` (`drawStringTag`
+/ `centreStringTag`; they report `strikeout` too), `fwave`
+(`centreStringWave`), `fanti` (`drawStringAntiMacro`, with its
+`java.util.Random` seed), and `clip` / `reclip`. Their arguments are x y
+colour, then shadow, then seed or phase, then the string as `x` + hex of its
+chars. The strings hold any char below 256 (control characters and 127-255
+included), colour tags known and unknown, `@str@`, lone and doubled `@`, and a
+tag or half a tag in the last five characters, where the look-ahead of the tag
+test reaches the end of the string. Chars from 256 up are not generated: Java
+indexes `CHAR_LOOKUP` / `drawWidth` with the char and throws; the client only
+ever holds Latin-1 text.
+
+`Fuzz2D font <cache dir> <out>` builds the four fonts the client loads from the
+title archive (file 1 of cache index 0) and runs, for each: the width of all
+256 chars in one string, every char drawn alone, the 256 chars through
+`drawStringTag` with a shadow in eight rows, and 120 generated operations as
+above, on a 420x130 frame. The Go test of this fixture
+(`TestRealFontsJavaRef`) needs the cache too (`ICONDUMP_TEST_CACHE`).
 
 ### `FuzzCollision`
 
