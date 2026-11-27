@@ -126,7 +126,11 @@ func init() {
 	var0 := 0
 	for i := range 99 {
 		var2 := i + 1
-		var3 := int(float64(var2) + math.Pow(2.0, float64(var2)/7.0)*300.0)
+		// Java: (int) ((double) var4 + Math.pow(2.0D, (double) var4 / 7.0D) * 300.0D)
+		// (Client.java:1288 @2e62978). The float64 conversion rounds the
+		// product before the addition, as Java does; without it the
+		// compiler may fuse the two (FMA on arm64, GOAMD64=v3).
+		var3 := int(float64(var2) + float64(math.Pow(2.0, float64(var2)/7.0)*300.0))
 		var0 += var3
 		LevelExperience[i] = var0 / 4
 	}
@@ -2926,7 +2930,9 @@ func (c *Client) UpdateFlames() {
 	for i := range var2 - 1 {
 		c.FlameLineOffset[i] = c.FlameLineOffset[i+1]
 	}
-	c.FlameLineOffset[var2-1] = int(math.Sin(float64(clientextras.LoopCycle)/14.0)*16.0 + math.Sin(float64(clientextras.LoopCycle)/15.0)*14.0 + math.Sin(float64(clientextras.LoopCycle)/16.0)*12.0)
+	// Java: Client.java:11156 @2e62978. Each product is rounded before the
+	// sum (float64 conversions: no FMA fusion on arm64 / GOAMD64=v3).
+	c.FlameLineOffset[var2-1] = int(float64(math.Sin(float64(clientextras.LoopCycle)/14.0)*16.0) + float64(math.Sin(float64(clientextras.LoopCycle)/15.0)*14.0) + float64(math.Sin(float64(clientextras.LoopCycle)/16.0)*12.0))
 	if c.FlameGradientCycle0 > 0 {
 		c.FlameGradientCycle0 -= 4
 	}
