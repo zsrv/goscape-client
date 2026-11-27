@@ -35,13 +35,7 @@ func TestOpenURLUsesInjectedHTTPClient(t *testing.T) {
 	}
 	clientextras.OndemandBaseURL = srv.URL
 
-	// signlink exposes no Stop; the pump goroutine ends with the test binary.
-	// It resolves the cache store on start-up, so give it a volatile one
-	// first: the disk store would create .file_store_32 under /tmp or, where
-	// that is not writable, in the package directory. Not restored — the
-	// pump keeps using it.
-	store = newMemStore()
-	go StartPriv()
+	StartTestPump()
 
 	deadline := time.Now().Add(5 * time.Second)
 	var body []byte
