@@ -1,6 +1,7 @@
 package component
 
 import (
+	"encoding/hex"
 	"testing"
 
 	"github.com/zsrv/goscape-client/pkg/jagex2/dash3d/model"
@@ -122,5 +123,41 @@ func TestLoadModelCacheKeyByTypeAndId(t *testing.T) {
 	// A different key must miss (type 5 → nil) rather than return the cached model.
 	if got := com.LoadModel(typ, modelID+1, nil); got != nil {
 		t.Errorf("LoadModel(%d, %d, nil) = %v, want nil (cache miss)", typ, modelID+1, got)
+	}
+}
+
+// colourPayload is the "data" entry of an interface archive holding four
+// components whose colours have the top bit set: id 0 a type-4 text and id 1 a
+// type-3 rectangle (colour, activeColour, overColour), id 2 a type-7 inventory
+// text and id 3 a type-1 component (colour only). buttonType 0 keeps Unpack's
+// inner loop running, so no trailing option string follows.
+const colourPayload = "0004" +
+	"0000" + "04" + "00" + "0000" + "0001" + "0001" + "00" + "00" + "00" + "00" + "000000" + "610a" + "620a" + "ffffffff" + "80000000" + "ff00ff00" +
+	"0001" + "03" + "00" + "0000" + "0001" + "0001" + "00" + "00" + "00" + "00" + "01" + "c0ffee00" + "00ffffff" + "80000001" +
+	"0002" + "07" + "00" + "0000" + "0001" + "0001" + "00" + "00" + "00" + "00" + "000000" + "deadbeef" + "0000" + "0000" + "00" + "0a0a0a0a0a" +
+	"0003" + "01" + "00" + "0000" + "0001" + "0001" + "00" + "00" + "00" + "00" + "0000" + "00" + "000000" + "fffffffe"
+
+// TestUnpackColoursAreSigned covers the g4() colour reads of Component.unpack
+// (Component.java:338-345,403 @01f1608): Java stores them in int fields, so a
+// value with the top bit set is negative. Expected values were taken by
+// RUNNING jagex2.config.Component.unpack (JDK 25) over the same bytes.
+func TestUnpackColoursAreSigned(t *testing.T) {
+	payload, err := hex.DecodeString(colourPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	Unpack(nil, nil, buildDataArchive(payload))
+	want := [][3]int{
+		{-1, -2147483648, -16711936},
+		{-1056969216, 16777215, -2147483647},
+		{-559038737, 0, 0},
+		{-2, 0, 0},
+	}
+	for id, w := range want {
+		com := Instances[id]
+		got := [3]int{com.Colour, com.ActiveColour, com.OverColour}
+		if got != w {
+			t.Errorf("component %d colours = %v, Java %v", id, got, w)
+		}
 	}
 }
