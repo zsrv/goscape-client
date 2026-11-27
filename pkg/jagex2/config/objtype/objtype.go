@@ -203,6 +203,8 @@ func (t *ObjType) Decode(arg1 *io.Packet) {
 		case 11:
 			t.Stackable = true
 		case 12:
+			// Java: cost = arg1.g4() (ObjType.java:283 @2e62978) — a signed
+			// int, as Packet.G4 returns it.
 			t.Cost = arg1.G4()
 		case 16:
 			t.Members = true

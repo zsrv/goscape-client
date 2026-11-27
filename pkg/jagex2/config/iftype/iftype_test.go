@@ -124,3 +124,72 @@ func TestLoadModelCacheKeyByTypeAndId(t *testing.T) {
 		t.Errorf("LoadModel(%d, %d, nil) = %v, want nil (cache miss)", typ, modelID+1, got)
 	}
 }
+
+// colourPayload encodes three components whose colours have the top bit set:
+// id 0 is a type-4 text (all four colours), id 1 a type-3 rectangle, id 2 a
+// type-7 inventory text (colour only). buttonType 0 keeps Unpack's inner loop
+// running, so no trailing option string follows.
+func colourPayload() []byte {
+	p := io.NewPacket(make([]byte, 256))
+	header := func(id, typ int) {
+		p.P2(id)
+		p.P1(typ)
+		p.P1(0) // buttonType
+		p.P2(0) // clientCode
+		p.P2(1) // width
+		p.P2(1) // height
+		p.P1(0) // trans
+		p.P1(0) // overLayer
+		p.P1(0) // scriptComparator count
+		p.P1(0) // scripts count
+	}
+	p.P2(3) // component count
+	header(0, 4)
+	p.P1(0) // centre
+	p.P1(0) // font
+	p.P1(0) // shadow
+	p.PJStr("a")
+	p.PJStr("b")
+	p.P4(0xFFFFFFFF)
+	p.P4(0x80000000)
+	p.P4(0xFF00FF00)
+	p.P4(0x7FFFFFFF)
+	header(1, 3)
+	p.P1(1) // fill
+	p.P4(0xC0FFEE00)
+	p.P4(0x00FFFFFF)
+	p.P4(0x80000001)
+	p.P4(0xFFFFFFFE)
+	header(2, 7)
+	p.P1(0) // centre
+	p.P1(0) // font
+	p.P1(0) // shadow
+	p.P4(0xDEADBEEF)
+	p.P2(0) // marginX
+	p.P2(0) // marginY
+	p.P1(0) // objOps
+	for range 5 {
+		p.PJStr("")
+	}
+	return p.Data[:p.Pos]
+}
+
+// TestUnpackColoursAreSigned covers the g4() colour reads of IfType.unpack
+// (IfType.java:331-340,391 @2e62978): Java stores them in int fields, so a
+// value with the top bit set is negative. Expected values were taken by
+// RUNNING jagex2.config.IfType.unpack (JDK 25) over the same bytes.
+func TestUnpackColoursAreSigned(t *testing.T) {
+	Unpack(nil, nil, buildDataArchive(colourPayload()))
+	want := [][4]int{
+		{-1, -2147483648, -16711936, 2147483647},
+		{-1056969216, 16777215, -2147483647, -2},
+		{-559038737, 0, 0, 0},
+	}
+	for id, w := range want {
+		com := List[id]
+		got := [4]int{com.Colour, com.ActiveColour, com.OverColour, com.ActiveOverColour}
+		if got != w {
+			t.Errorf("component %d colours = %v, Java %v", id, got, w)
+		}
+	}
+}

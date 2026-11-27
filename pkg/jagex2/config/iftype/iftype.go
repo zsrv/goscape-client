@@ -249,6 +249,8 @@ func Unpack(arg0 *io.JagFile, arg1 []*pixfont.PixFont, arg3 *io.JagFile) {
 				com.Text = var4.GStr()
 				com.ActiveText = var4.GStr()
 			}
+			// Java: the four colours are g4() values (IfType.java:331-340
+			// @2e62978) — signed ints, as Packet.G4 returns them.
 			if com.Type == 1 || com.Type == 3 || com.Type == 4 {
 				com.Colour = var4.G4()
 			}
@@ -315,7 +317,7 @@ func Unpack(arg0 *io.JagFile, arg1 []*pixfont.PixFont, arg3 *io.JagFile) {
 					com.Font = arg1[var11]
 				}
 				com.Shadowed = var4.G1() == 1
-				com.Colour = var4.G4()
+				com.Colour = var4.G4() // Java: g4(), signed (IfType.java:391 @2e62978)
 				com.MarginX = var4.G2B()
 				com.MarginY = var4.G2B()
 				com.Interactable = var4.G1() == 1
