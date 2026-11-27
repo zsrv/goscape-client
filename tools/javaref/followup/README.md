@@ -37,6 +37,7 @@ that write temporary files use `java.io.tmpdir`.
 | `MinYDefault` | `ModelSource.minY` of a `Model` fresh out of each constructor and after `set` | `model.TestMinYBeforeBounds` |
 | `ProgressBar <width> <height> <percent>...` | the rectangles of `GameShell.messageBox` (`GameShell.java:575-580`), lifted onto an off-screen `java.awt.Graphics` | `client.TestMessageBoxGameShell_BarGeometry` |
 | `FlameCatch` | `Client.renderFlames` with the loop condition set and no flame buffers: the catch-all around the flame thread's loop | `client.TestRenderFlamesSwallowsLoopFailure` |
+| `CacheModels <cache dir> <out> [blocks]` | over the whole cache: `ObjType.getSprite` (every obj, each stack count, cached, outlined, cert-link), `ObjType.getModelLit` / `getModelUnlit` / `getWearModelNoCheck` / `getHeadModelNoCheck`, `NpcType.getTempModel` (plain, animated, walk merge) / `getHead`, `IdkType`, `SpotType.getTempModel2`, `LocType.getModel` (every shape and rotation, hill skew, animated), `IfType.getTempModel` (cache components, and model types 1-5 over every npc and obj) | `config.TestCacheModelsJavaRef`, `pkg/jagex2/config/testdata/javaref_cachemodels.txt` (`CacheModels <cache> <fixture> blocks`) |
 
 `callargs.py <Client.java> <client.go>` is not a harness: it lists the call
 sites of sixteen `Pix2D` / `PixFont` / `Pix8` / `Pix32` drawing methods on both
