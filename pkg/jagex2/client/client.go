@@ -1573,7 +1573,9 @@ func (c *Client) RunMidi() {
 			var14 := signlink.CacheLoad(var2 + ".mid")
 			var6 := 0
 			if var14 != nil && var3 != 12345678 {
-				var6 = int(crc32.ChecksumIEEE(var14))
+				// Java: var6 = (int) this.crc32.getValue() (client.java:2145
+				// @cc3781d) — signed, like the midi CRC word it is compared with.
+				var6 = int(int32(crc32.ChecksumIEEE(var14)))
 				if var6 != var3 {
 					var14 = nil
 				}
@@ -2512,7 +2514,9 @@ func (c *Client) GetJagFile(displayName string, crc int, name string, progress i
 	}
 
 	if data != nil {
-		checksum = int(crc32.ChecksumIEEE(data))
+		// Java: var8 = (int) this.crc32.getValue() (client.java:3054 @cc3781d)
+		// — signed, like the archiveChecksum word it is compared with.
+		checksum = int(int32(crc32.ChecksumIEEE(data)))
 		if checksum != crc {
 			data = nil
 		}
@@ -2529,6 +2533,9 @@ func (c *Client) GetJagFile(displayName string, crc int, name string, progress i
 		// backoff (5, 10, 20, 40, 60s).
 		lastDownloaded := 0
 
+		// Java: this.openUrl(arg2 + arg1) (client.java:3066 @cc3781d) — arg1 is
+		// the signed int checksum, so an archive whose CRC has the top bit set
+		// is requested as e.g. "config-1494598746".
 		reader, err := c.OpenURL(name + strconv.Itoa(crc))
 		if err != nil {
 			log.Printf("client: GetJagFile error: %v", err)
@@ -9465,7 +9472,9 @@ func (c *Client) Read() (ok bool) {
 			if var10 != 0 {
 				var12 = signlink.CacheLoad(fmt.Sprintf("m%d_%d", var8, var9))
 				if var12 != nil {
-					if int(crc32.ChecksumIEEE(var12)) != var10 {
+					// Java: (int) this.crc32.getValue() != var10
+					// (client.java:9497 @cc3781d) — a signed compare.
+					if int(int32(crc32.ChecksumIEEE(var12))) != var10 {
 						var12 = nil
 					}
 				}
@@ -9482,7 +9491,8 @@ func (c *Client) Read() (ok bool) {
 			if var11 != 0 {
 				var12 = signlink.CacheLoad(fmt.Sprintf("l%d_%d", var8, var9))
 				if var12 != nil {
-					if int(crc32.ChecksumIEEE(var12)) != var11 {
+					// Java: client.java:9516 @cc3781d.
+					if int(int32(crc32.ChecksumIEEE(var12))) != var11 {
 						var12 = nil
 					}
 				}
