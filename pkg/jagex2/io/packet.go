@@ -353,7 +353,10 @@ func (p *Packet) GBit(n int) int {
 		value += (int(p.Data[bytePos]) >> (remainingBits - n)) & Bitmask[n]
 	}
 
-	return int(value)
+	// Java: the accumulator is an int, so a 32-bit read with the top bit set
+	// comes back negative (Packet.java:266-282 @cc3781d; bitmask has an entry
+	// for 32). Narrowing once here equals wrapping at every step.
+	return int(int32(value))
 }
 
 // Bytes
