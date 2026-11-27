@@ -76,6 +76,23 @@ func (e *ClientProj) UpdateVelocity(arg0, arg1, arg2, arg4 int) {
 	e.VelocityZ = (float64(arg1) - e.Z) / var6
 	e.Velocity = math.Sqrt(float64(e.VelocityX*e.VelocityX) + float64(e.VelocityZ*e.VelocityZ))
 	if !e.Mobile {
+		// DEVIATION: Java's `-velocity * Math.tan((double) angle *
+		// 0.02454369D)` (ClientProj.java:117 @01f1608) is not reproducible
+		// to the last bit. Math.tan is specified to within 1 ulp only, and
+		// Go's math.Tan is a different implementation: for the 256 possible
+		// launch angles it gives a result 1 ulp away from JDK 25's Math.tan
+		// (x86-64) for 78 on plain amd64 and for 76 on GOAMD64=v3, where
+		// the standard library's own polynomial is compiled with fused
+		// multiply-adds. Java disagrees with itself in the same way:
+		// StrictMath.tan differs from Math.tan for 7 of the 256 angles (and
+		// Math.sin / cos from StrictMath for about 3.4% of random
+		// arguments). So the projectile's vertical velocity, and the
+		// doubles derived from it, can be 1 ulp off a given JVM's; that
+		// reaches the screen only when a truncated coordinate sits on an
+		// integer boundary. Math.atan2 in Update is open to the same in
+		// principle (yaw and pitch matched Java in every replayed flight).
+		// Left as is; TestClientProjJavaRef skips flights whose angle
+		// disagrees and logs the count.
 		e.VelocityY = -e.Velocity * math.Tan(float64(e.PeakPitch)*0.02454369)
 	}
 	e.AccelerationY = (float64(arg0) - e.Y - float64(e.VelocityY*var6)) * 2.0 / (var6 * var6)
