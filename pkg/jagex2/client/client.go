@@ -4997,6 +4997,7 @@ func (c *Client) UseMenuOption(arg1 int) {
 		c.ObjInterface = var6
 		c.ObjSelectedName = objtype.Get(var6).Name
 		c.SpellSelected = 0
+		c.RedrawSidebar = true // Java: Client.java:10091 @01f1608 (new in 244)
 		return
 	}
 	if var5 == 44 && !c.PressedContinueOption {
@@ -5150,6 +5151,7 @@ func (c *Client) UseMenuOption(arg1 int) {
 		c.ActiveSpellID = var4
 		c.ActiveSpellFlags = var22.ActionTarget
 		c.ObjSelected = 0
+		c.RedrawSidebar = true // Java: Client.java:10167 @01f1608 (new in 244)
 		var18 = var22.ActionVerb
 		if strings.Contains(var18, " ") {
 			var18 = var18[0:strings.Index(var18, " ")]
