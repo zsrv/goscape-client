@@ -10582,9 +10582,7 @@ func (c *Client) Read() (ok bool) {
 	// Java: opcode 226 — varp set (g4) (Client.java:7613-7632)
 	if c.PacketType == io.SERVERPROT_VARP_LARGE {
 		var26 := c.In.G2()
-		// Java: g4 returns a signed 32-bit int; wrap so high-bit varps store
-		// negative like Java (Go's G4 yields the unsigned bit pattern).
-		var4 := int(int32(c.In.G4()))
+		var4 := c.In.G4()
 		c.VarCache[var26] = var4
 		if c.Varps[var26] != var4 {
 			c.Varps[var26] = var4
