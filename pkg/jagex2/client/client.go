@@ -1555,6 +1555,16 @@ func (c *Client) DrawScene(arg0 int) {
 }
 
 func (c *Client) RunMidi() {
+	// Java: an exception here ends the midi thread, not the client — a length
+	// word read by g4() is a signed int, and `new byte[var4]` / `new
+	// byte[var6]` throw NegativeArraySizeException for a negative one
+	// (client.java:2153 inside the empty catch, :2176 uncaught in run()). A
+	// panic in this goroutine would take the whole process down instead.
+	defer func() {
+		if r := recover(); r != nil {
+			log.Printf("client: RunMidi stopped: %v", r)
+		}
+	}()
 	c.StartMidiThread = false
 	for c.MidiThreadActive {
 		time.Sleep(50 * time.Millisecond)
