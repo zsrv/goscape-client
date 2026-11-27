@@ -8,7 +8,6 @@ import (
 	"io"
 	"log"
 	"net"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -421,26 +420,25 @@ func ReadWaveVol() int {
 	return WaveVol
 }
 
+// ReportErrorFunc prints the error and sends nothing.
+//
+// Java: reporterror (signlink.java:357-371 @cc3781d) prints "Error: " + e
+// and then asks openurl for "reporterror225.cgi?error=<errorname> <msg>". The
+// signlink thread serves that with `new URL(mainapp.getCodeBase(), urlreq)`
+// (signlink.java:160), and `mainapp` (signlink.java:68) is never assigned by
+// the standalone client — only the applet loader set it — so the request dies
+// on a NullPointerException before any connection is made: openurl throws
+// "could not open", reporterror's empty catch swallows it, and no HTTP request
+// ever leaves the standalone client. (client.openUrl bypasses signlink.openurl
+// for the same reason — client.java:6653.) Run against the reference:
+// "Error: …" on stdout, zero requests.
+//
+// DEVIATION: Java's caller is held for one or two signlink polls (50 ms each,
+// the Thread.sleep in openurl) while the doomed request is picked up; Go
+// returns at once. The `!active` early return is not ported (see StartPriv).
 func ReportErrorFunc(e string) {
 	if !ReportError {
 		return
 	}
-	fmt.Println("Error: " + e) // Java: System.out.println("Error: " + e) (sign/signlink.java:361)
-	var3 := strings.ReplaceAll(e, "@", "_")
-	var4 := strings.ReplaceAll(var3, "&", "_")
-	var5 := strings.ReplaceAll(var4, "#", "_")
-	// Java: sign/signlink.java:366-368 explicitly does
-	//   DataInputStream var1 = openurl(...);
-	//   var1.readLine();
-	//   var1.close();
-	// Go's OpenURL reads the full response body (and closes the
-	// connection) before returning, so the readLine + close pair
-	// is subsumed by the call itself. Discarding the body is the
-	// equivalent of Java's readLine-then-close pattern; the HTTP
-	// transaction is observably identical.
-	_, err := OpenURL("reporterror" + strconv.Itoa(225) + ".cgi?error=" + ErrorName + " " + var5)
-	if err != nil {
-		log.Printf("signlink: failed to open url: %v", err)
-		return
-	}
+	fmt.Println("Error: " + e) // Java: System.out.println("Error: " + e) (signlink.java:361 @cc3781d)
 }
