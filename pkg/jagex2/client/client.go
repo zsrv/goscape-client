@@ -4260,7 +4260,7 @@ func (c *Client) UpdateClientPlayer(arg0 *playerentity.ClientPlayer) {
 	if arg0.ForceMoveEndCycle > clientextras.LoopCycle {
 		c.UpdateForceMovement(&arg0.ClientEntity)
 	} else if arg0.ForceMoveStartCycle >= clientextras.LoopCycle {
-		c.StartForceMovement(&arg0.ClientEntity, 0)
+		c.StartForceMovement(&arg0.ClientEntity)
 	} else {
 		c.RouteMove(&arg0.ClientEntity)
 	}
@@ -4281,7 +4281,7 @@ func (c *Client) UpdateClientNpc(arg0 *entity.ClientNpc) {
 	if arg0.ForceMoveEndCycle > clientextras.LoopCycle {
 		c.UpdateForceMovement(&arg0.ClientEntity)
 	} else if arg0.ForceMoveStartCycle >= clientextras.LoopCycle {
-		c.StartForceMovement(&arg0.ClientEntity, 0)
+		c.StartForceMovement(&arg0.ClientEntity)
 	} else {
 		c.RouteMove(&arg0.ClientEntity)
 	}
@@ -4308,8 +4308,9 @@ func (c *Client) UpdateForceMovement(arg0 *entity.ClientEntity) {
 	}
 }
 
-func (c *Client) StartForceMovement(arg0 *entity.ClientEntity, arg1 int) {
-	c.PacketSize += arg1
+// Java: exactMove2(ClientEntity) (Client.java:4586 @2e62978) takes the entity
+// only; an older deob's dummy int, which this port added to PacketSize, is gone.
+func (c *Client) StartForceMovement(arg0 *entity.ClientEntity) {
 	if arg0.ForceMoveStartCycle == clientextras.LoopCycle || arg0.PrimarySeqID == -1 || arg0.PrimarySeqDelay != 0 || arg0.PrimarySeqCycle+1 > seqtype.List[arg0.PrimarySeqID].GetDuration(arg0.PrimarySeqFrame) {
 		var3 := arg0.ForceMoveStartCycle - arg0.ForceMoveEndCycle
 		var4 := clientextras.LoopCycle - arg0.ForceMoveEndCycle
@@ -6762,7 +6763,7 @@ func (c *Client) OtherOverlays() {
 	}
 }
 
-func (c *Client) UpdateOrbitCamera(arg0 int) {
+func (c *Client) UpdateOrbitCamera() {
 	// Java: Client.java:4476-4480 — the catch reports camera state via
 	// signlink.reporterror then rethrows RuntimeException("eek").
 	defer func() {
@@ -6798,7 +6799,6 @@ func (c *Client) UpdateOrbitCamera(arg0 int) {
 		c.OrbitCameraPitchVelocity /= 2
 	}
 	c.OrbitCameraYaw = (c.OrbitCameraYaw + c.OrbitCameraYawVelocity/2) & 0x7FF
-	c.PacketSize += arg0
 	c.OrbitCameraPitch += c.OrbitCameraPitchVelocity / 2
 	if c.OrbitCameraPitch < 128 {
 		c.OrbitCameraPitch = 128
@@ -8395,7 +8395,7 @@ func (c *Client) GameLoop() {
 		c.DragCycles++
 	}
 	if c.SceneState == 2 {
-		c.UpdateOrbitCamera(0)
+		c.UpdateOrbitCamera()
 	}
 	if c.SceneState == 2 && c.Cutscene {
 		c.ApplyCutscene()
