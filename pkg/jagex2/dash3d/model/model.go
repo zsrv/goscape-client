@@ -372,10 +372,19 @@ func Request(id int) bool {
 	return true
 }
 
+// defaultMinY is the value of Java's ModelSource.minY field initialiser
+// (ModelSource.java:12 @01f1608: `public int minY = 1000`): what a Model has
+// until calculateBoundsCylinder / calculateBoundsY / calculateBoundsAABB
+// computes it. Model(int), Model(int, Model[]) and Model(Model, boolean,
+// boolean, boolean) leave it there; Model(boolean, int, Model[]) computes the
+// bounds and Model(boolean, boolean, Model) copies the source's.
+const defaultMinY = 1000
+
 func NewModel1(arg1 int) *Model {
 	// Java: Model(int):loaded++ — the very first statement of the constructor.
 	Loaded++
 	var m Model
+	m.MinY = defaultMinY
 	if Metadata == nil {
 		return &m
 	}
@@ -543,6 +552,7 @@ func NewModel1(arg1 int) *Model {
 
 func NewModel2(arg1 []*Model, arg2 int) *Model {
 	var m Model
+	m.MinY = defaultMinY
 
 	var4 := false
 	var5 := false
@@ -765,6 +775,7 @@ func NewModel3(arg0 []*Model, arg2 int) *Model {
 
 func NewModel4(arg0 *Model, arg1 bool, arg2 bool, arg4 bool) *Model {
 	var m Model
+	m.MinY = defaultMinY
 
 	m.VertexCount = arg0.VertexCount
 	m.FaceCount = arg0.FaceCount
