@@ -7211,6 +7211,11 @@ func (c *Client) ShowContextMenu() {
 	c.MenuHeight = c.MenuSize*15 + 22
 }
 
+// jaggrabReadTimeout is the JAGGRAB socket's read timeout. Java:
+// jaggrabSocket.setSoTimeout(10000) (Client.java:6514 @32f3062). A variable
+// so tests can shorten it.
+var jaggrabReadTimeout = 10 * time.Second
+
 func (c *Client) OpenURL(arg0 string) (*bytes.Reader, error) {
 	// JAGGRAB fallback (NEW in 274): a one-shot socket protocol on port
 	// 43595 — write "JAGGRAB /<path>\n\n", read the response, the server
@@ -7218,26 +7223,37 @@ func (c *Client) OpenURL(arg0 string) (*bytes.Reader, error) {
 	// stream over the socket and closes it on the NEXT openUrl call; the Go
 	// shape slurps and closes eagerly to keep OpenURL's *bytes.Reader
 	// contract (jaggrabSocket field not ported, see the JaggrabEnabled
-	// declaration). The 10s deadline mirrors setSoTimeout(10000). Dialing
-	// goes through OpenSocket → signlink.OpenSocket so the TCP/WebSocket
-	// transport seam is preserved. The port is the Java literal 43595, NOT
-	// derived from -world-server: Java's port-offset applies only to the
-	// game socket.
+	// declaration). Dialing goes through OpenSocket → signlink.OpenSocket so
+	// the TCP/WebSocket transport seam is preserved. The port is the Java
+	// literal 43595, NOT derived from -world-server: Java's port-offset
+	// applies only to the game socket.
 	if c.JaggrabEnabled {
 		conn, err := c.OpenSocket(43595)
 		if err != nil {
 			return nil, fmt.Errorf("jaggrab open: %w", err)
 		}
 		defer func() { _ = conn.Close() }()
-		if err := conn.SetDeadline(time.Now().Add(10 * time.Second)); err != nil {
-			return nil, fmt.Errorf("jaggrab deadline: %w", err)
-		}
 		if _, err := conn.Write([]byte("JAGGRAB /" + arg0 + "\n\n")); err != nil {
 			return nil, fmt.Errorf("jaggrab write: %w", err)
 		}
-		b, err := io2.ReadAll(conn)
-		if err != nil {
-			return nil, fmt.Errorf("jaggrab read: %w", err)
+		// Java: jaggrabSocket.setSoTimeout(10000) (Client.java:6514 @32f3062)
+		// — SO_TIMEOUT bounds each blocking read, not the transfer: an
+		// archive that keeps arriving may take as long as it needs, and only
+		// a 10 s silence fails. So the deadline is re-armed before every read.
+		var b []byte
+		chunk := make([]byte, 4096)
+		for {
+			if err := conn.SetReadDeadline(time.Now().Add(jaggrabReadTimeout)); err != nil {
+				return nil, fmt.Errorf("jaggrab deadline: %w", err)
+			}
+			n, err := conn.Read(chunk)
+			b = append(b, chunk[:n]...)
+			if errors.Is(err, io2.EOF) {
+				break
+			}
+			if err != nil {
+				return nil, fmt.Errorf("jaggrab read: %w", err)
+			}
 		}
 		return bytes.NewReader(b), nil
 	}
