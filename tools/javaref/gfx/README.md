@@ -24,7 +24,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | `Fuzz2D` | every `Pix2D` primitive; `Pix8` and `Pix32` constructors, transforms and blits; `PixFont` (constructor, widths, all string routines); `Pix3D.unpackTextures` / `getTexels` / `getTextureAverage` / the texel pool | `pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt` |
 | `FuzzCollision` | `CollisionMap` (every edit and reach test) | `pkg/jagex2/dash3d/testdata/javaref_collision.txt` |
 | `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `prepareAnim` / `animate` / `maskAnimate` / `animate2`, `calculateNormals` / `light`, the bounds, `worldRender` / `objRender` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
-| `FuzzWorld` | `World` (every add / remove / query method, `shareLight`, `pushDown`, `render2DGround`, `calcOcclude` and the occlusion tests, `renderAll` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world/testdata/javaref_world.txt` |
+| `FuzzWorld` | `World` (every add / remove / query method, `shareLight`, `pushDown`, `render2DGround`, `calcOcclude` and the occlusion tests, `renderAll` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world/testdata/javaref_world.txt`, `javaref_world_extreme.txt` |
 | `FuzzWorldMath` | `World.insideTriangle` (which tile a ground click lands on), `World.getTable` | `pkg/jagex2/dash3d/world/testdata/javaref_worldmath.txt` |
 
 ### `FuzzPix3D`
@@ -86,8 +86,13 @@ through `addDynamic`), `render`. A `render` line reports the 512x334 frame
 hash, the picked typecodes, the clicked tile, `fillLeft`, the number of active
 occluders and the `minY` of each source afterwards.
 
-`FuzzWorld <cases> <out> <seed>`; the seed also fills the colour table and the
-texel buffers, so the Go test has to be given the same one.
+`FuzzWorld <cases> <out> <seed> [extreme]`; the seed also fills the colour
+table and the texel buffers, so the Go test has to be given the same one.
+`extreme` puts the camera 1400 to 40000 units above the scene, looking steeply
+down — the range a server-driven cutscene camera can reach, where the
+eye-relative heights times a 16.16 sine no longer fit an `int`
+(`javaref_world_extreme.txt`; most of its frames are blank because the scene
+leaves the view, 19 of 84 are not).
 
 ### `Fuzz2D`
 

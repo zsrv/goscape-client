@@ -7,6 +7,7 @@ import java.io.*;
 // frames, renders, and prints a script the Go interpreter replays.
 public class FuzzWorld {
 	static final int W = 512, H = 334, N = 20;
+	static boolean extreme;
 	static Fz z;
 	static PrintStream out;
 	static int[] buf = new int[W * H];
@@ -112,6 +113,7 @@ public class FuzzWorld {
 		int n = Integer.parseInt(args[0]);
 		out = new PrintStream(new BufferedOutputStream(new FileOutputStream(args[1]), 1 << 20));
 		z = new Fz(args.length > 2 ? Integer.parseInt(args[2]) : 0x3456789);
+		extreme = args.length > 3 && args[3].equals("extreme");
 		FuzzModel.z = z;
 		Pix2D.setPixels(W, H, buf);
 		Pix3D.setRenderClipping();
@@ -316,7 +318,13 @@ public class FuzzWorld {
 						emit("dyn " + l + " " + x + " " + zz + " " + yaw + " " + pad + " " + si + " " + tc, () ->
 							"" + world.addDynamic(heights[l][x >> 7][zz >> 7], ref(si), x, tc, zz, 60, yaw, l, pad));
 					}
-					int cx = z.r(-200, N * 128 + 200), cz = z.r(-200, N * 128 + 200), cy = -z.r(150, 1400), yaw = z.r(0, 2047), pitch = z.r(128, 383), ml = z.r(0, 3);
+					int cx = z.r(-200, N * 128 + 200), cz = z.r(-200, N * 128 + 200), cy0 = -z.r(150, 1400), yaw = z.r(0, 2047), pitch0 = z.r(128, 383), ml = z.r(0, 3);
+					// "extreme": a camera far above the scene, as a server-driven
+					// cutscene camera can be (its height is an unsigned short),
+					// looking steeply down so that tiles are still in view: the
+					// eye-relative heights times a 16.16 sine pass 2^31.
+					int cy = !extreme ? cy0 : -z.r(1400, 40000);
+					int pitch = !extreme ? pitch0 : z.r(0, 2) == 0 ? z.r(128, 383) : z.r(340, 383);
 					boolean click = z.b(), mc = z.r(0, 3) != 0;
 					int mx = z.r(0, W - 1), my = z.r(0, H - 1);
 					emit("render " + cx + " " + cz + " " + yaw + " " + cy + " " + ml + " " + pitch + " " + click + " " + mc + " " + mx + " " + my, () -> {
