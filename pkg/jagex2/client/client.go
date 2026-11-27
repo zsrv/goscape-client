@@ -6581,6 +6581,15 @@ func (c *Client) Draw3DEntityElements() {
 }
 
 func (c *Client) UpdateOrbitCamera() {
+	// Java: the whole body is in `try { ... } catch (Exception ignore)`
+	// (Client.java:4392-4470 @01f1608): the catch reports the camera state
+	// through SignLink.reporterror and rethrows RuntimeException("eek").
+	defer func() {
+		if r := recover(); r != nil {
+			signlink.ReportErrorFunc("glfc_ex " + strconv.Itoa(c.LocalPlayer.X) + "," + strconv.Itoa(c.LocalPlayer.Z) + "," + strconv.Itoa(c.OrbitCameraX) + "," + strconv.Itoa(c.OrbitCameraZ) + "," + strconv.Itoa(c.SceneCenterZoneX) + "," + strconv.Itoa(c.SceneCenterZoneZ) + "," + strconv.Itoa(c.SceneBaseTileX) + "," + strconv.Itoa(c.SceneBaseTileZ))
+			panic("eek")
+		}
+	}()
 	var2 := c.LocalPlayer.X + c.CameraAnticheatOffsetX
 	var3 := c.LocalPlayer.Z + c.CameraAnticheatOffsetZ
 	if c.OrbitCameraX-var2 < -500 || c.OrbitCameraX-var2 > 500 || c.OrbitCameraZ-var3 < -500 || c.OrbitCameraZ-var3 > 500 {
