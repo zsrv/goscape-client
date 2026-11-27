@@ -2588,17 +2588,41 @@ func (c *Client) UpdateTitle() {
 	}
 }
 
-// Java: loadArchive (deob/client.java:3046-3047) — renamed to GetJagFile.
+// jagRetryTick is one step of getJagFile's retry countdown: Java's
+// Thread.sleep(1000L) (Client.java:2408 @01f1608). A variable so that a test
+// can run the countdown without waiting for it.
+var jagRetryTick = 1 * time.Second
+
+// jagCacheLoad / jagCacheSave are getJagFile's file store
+// (fileStreams[0].read / .write, Client.java:2308, 2373 @01f1608): signlink's
+// store, which needs the signlink goroutine running. Variables so that a
+// test can stand in a store of its own.
+var (
+	jagCacheLoad = signlink.CacheLoad
+	jagCacheSave = signlink.CacheSave
+)
+
+// Java: getJagFile (Client.java:2302-2425 @01f1608).
 func (c *Client) GetJagFile(displayName string, crc int, name string, progress int) *io.Jagfile {
 	retry := 5
-	data := signlink.CacheLoad(name)
+	data := jagCacheLoad(name)
 	checksum := 0
 
+	// Java: `int loops = 0;` (Client.java:2327 @01f1608) — downloads whose
+	// CRC did not match. From the third on, the retry countdown below pins
+	// its counter at 10 and shows the reload banner for good: the server
+	// has a newer cache than the checksum table this client was given.
+	loops := 0
 	loadingError := func() {
 		data = nil
 		for checksum = retry; checksum > 0; checksum-- {
-			c.DrawProgress("Error loading - Will retry in "+strconv.Itoa(checksum)+" secs.", progress)
-			time.Sleep(1 * time.Second)
+			if loops >= 3 {
+				c.DrawProgress("Game updated - please reload page", progress)
+				checksum = 10
+			} else {
+				c.DrawProgress("Error loading - Will retry in "+strconv.Itoa(checksum)+" secs.", progress)
+			}
+			time.Sleep(jagRetryTick)
 		}
 		retry *= 2
 		if retry > 60 {
@@ -2684,8 +2708,18 @@ func (c *Client) GetJagFile(displayName string, crc int, name string, progress i
 		if readFailed {
 			continue
 		}
+		// Java: Client.java:2371-2388 @01f1608 — the download is stored
+		// first and only then validated: a body whose CRC is not the one
+		// asked for is dropped (data = null; loops++) and the request is
+		// retried after the countdown. (A later good download overwrites the
+		// stored copy.) The comparison is on the 32-bit pattern, so it holds
+		// whether crc is carried signed or unsigned.
+		jagCacheSave(name, data)
+		if uint32(crc) != crc32.ChecksumIEEE(data) {
+			loops++
+			loadingError()
+		}
 	}
-	signlink.CacheSave(name, data)
 	return io.NewJagfile(data)
 }
 
