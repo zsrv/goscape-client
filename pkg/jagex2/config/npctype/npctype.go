@@ -264,8 +264,13 @@ func (t *NpcType) GetTempModel(target *model.Model, arg0 int, arg1 int, arg2 []i
 	var4.CalcBoundingCylinder()
 	var4.LabelFaces = nil
 	var4.LabelVertices = nil
+	// Java: `if (size == 1) var11.useAABBMouseCheck = true;` on the shared
+	// temp model (NpcType.java:271-273 @2e62978) — set, never cleared, and
+	// set() leaves it alone, so a larger npc built afterwards has it too.
+	// The model package carries that flag (ResetFromModel6 hands it to
+	// target; SetUseAABBMouseCheck records the write).
 	if t.Size == 1 {
-		var4.UseAABBMouseCheck = true
+		var4.SetUseAABBMouseCheck()
 	}
 	return var4
 }

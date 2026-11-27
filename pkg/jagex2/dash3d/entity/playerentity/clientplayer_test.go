@@ -3,7 +3,10 @@ package playerentity
 import (
 	"testing"
 
+	"github.com/zsrv/goscape-client/pkg/jagex2/config/npctype"
 	"github.com/zsrv/goscape-client/pkg/jagex2/dash3d/entity"
+	"github.com/zsrv/goscape-client/pkg/jagex2/dash3d/model"
+	"github.com/zsrv/goscape-client/pkg/jagex2/datastruct"
 )
 
 // Java: ClientPlayer extends ClientEntity extends ModelSource, so a player
@@ -16,5 +19,74 @@ func TestClientPlayerCarriesSourceMinY(t *testing.T) {
 	src.SetSourceMinY(231)
 	if got := src.SourceMinY(); got != 231 {
 		t.Fatalf("SourceMinY() = %d, want 231", got)
+	}
+}
+
+// TestPlayerSetsTempModelMouseCheck replays Model.empty.useAABBMouseCheck
+// across npc and player builds. Java: ClientPlayer.getTempModel sets the flag
+// on whatever getTempModel2 returned (ClientPlayer.java:170 @2e62978) — the
+// shared Model.empty in high memory and for a transmogged player, the
+// cached composite in low memory — and Model.set() never clears it, so a
+// size-2 npc built into the temp model afterwards is picked by bounding box.
+//
+// Expected values from RUNNING the Java (JDK 25, 254 cache; npc 49 has size
+// 2): npc 49 → false; player.getTempModel() → true; then npc 49 through
+// NpcType.getTempModel and through ClientNpc.getTempModel → true, true in
+// every mode except low memory without transmog, where both stay false.
+func TestPlayerSetsTempModelMouseCheck(t *testing.T) {
+	savedNpc, savedPlayer := npctype.ModelCache, ModelCache
+	t.Cleanup(func() {
+		npctype.ModelCache, ModelCache = savedNpc, savedPlayer
+		model.Reset()
+	})
+
+	for _, tc := range []struct {
+		name     string
+		lowMem   bool
+		transmog bool
+		want     bool // the size-2 npc after the player
+	}{
+		{"high memory", false, false, true},
+		{"low memory", true, false, false},
+		{"low memory, transmogged", true, true, true},
+		{"high memory, transmogged", false, true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			model.Reset() // clears the temp model's flag
+			npctype.ModelCache = datastruct.NewLruCache[*model.Model](30)
+			ModelCache = datastruct.NewLruCache[*model.Model](260)
+
+			big := npctype.NewNpcType()
+			big.Index = 49
+			big.Size = 2
+			npctype.ModelCache.Put(49, &model.Model{})
+
+			player := NewClientPlayer()
+			player.Visible = true
+			player.LowMemory = tc.lowMem
+			if tc.transmog {
+				player.Transmog = big
+			}
+			// The composite comes straight from the cache: no model data needed.
+			ModelCache.Put(player.AppearanceHashCode, &model.Model{})
+
+			npcTarget := &model.Model{}
+			if big.GetTempModel(npcTarget, -1, -1, nil).UseAABBMouseCheck {
+				t.Fatal("size-2 npc has the flag before anything set it")
+			}
+			if m := player.GetTempModel(); m == nil || !m.UseAABBMouseCheck {
+				t.Fatal("player model does not have useAABBMouseCheck")
+			}
+			// Nothing is drawn in between: Java's write lands on the temp
+			// model at once.
+			if got := big.GetTempModel(npcTarget, -1, -1, nil).UseAABBMouseCheck; got != tc.want {
+				t.Errorf("NpcType.GetTempModel after the player: flag = %t, Java %t", got, tc.want)
+			}
+			npc := entity.NewClientNpc()
+			npc.Type = big
+			if got := npc.GetTempModel().UseAABBMouseCheck; got != tc.want {
+				t.Errorf("ClientNpc.GetTempModel after the player: flag = %t, Java %t", got, tc.want)
+			}
+		})
 	}
 }
