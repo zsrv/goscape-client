@@ -8538,7 +8538,10 @@ func (c *Client) ExecuteClientscript1(arg0 *component.Component, arg2 int) (resu
 		var7 := var4[var6]
 		var6++
 		if var7 == 0 {
-			return var5
+			// Java: var5 is an int and every `var5 += ...` below wraps mod
+			// 2^32 (client.java:8658-8718 @cc3781d). Addition is modular,
+			// so narrowing the 64-bit sum once here gives the same value.
+			return int(int32(var5))
 		}
 		if var7 == 1 {
 			var5 += c.SkillLevel[var4[var6]]
@@ -8575,7 +8578,9 @@ func (c *Client) ExecuteClientscript1(arg0 *component.Component, arg2 int) (resu
 			var6++
 		}
 		if var7 == 7 {
-			var5 += c.Varps[var4[var6]] * 100 / 46875
+			// Java: varps[...] * 100 is a 32-bit product that wraps before
+			// the division (client.java:8685 @cc3781d).
+			var5 += int(int32(c.Varps[var4[var6]]*100)) / 46875
 			var6++
 		}
 		if var7 == 8 {
@@ -8613,7 +8618,10 @@ func (c *Client) ExecuteClientscript1(arg0 *component.Component, arg2 int) (resu
 			var6++
 			var9 = var4[var6]
 			var6++
-			if var12&(0x1<<var9) == 0 {
+			// Java: `var12 & 0x1 << var9` on ints (client.java:8718
+			// @cc3781d) — the shift count is taken mod 32, and a negative
+			// one does not throw.
+			if int32(var12)&(int32(1)<<(uint(var9)&31)) == 0 {
 				var5 += 0
 			} else {
 				var5 += 1
