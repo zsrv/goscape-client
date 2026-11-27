@@ -58,8 +58,13 @@ func (d *diskStore) save(name string, data []byte) {
 	}
 }
 
+// cacheRoots is findcachedir's candidate list (signlink.java:181 @cc3781d), in
+// Java's order. A variable only so tests can point the search at a temp dir
+// instead of creating .file_store_32 under /tmp or the package directory.
+var cacheRoots = []string{"c:/windows/", "c:/winnt/", "d:/windows/", "d:/winnt/", "e:/windows/", "e:/winnt/", "f:/windows/", "f:/winnt/", "c:/", "~/", "/tmp/", ""}
+
 func FindCacheDir() string {
-	var0 := []string{"c:/windows/", "c:/winnt/", "d:/windows/", "d:/winnt/", "e:/windows/", "e:/winnt/", "f:/windows/", "f:/winnt/", "c:/", "~/", "/tmp/", ""}
+	var0 := cacheRoots
 	var1 := ".file_store_32"
 	for i := range len(var0) {
 		var3 := var0[i]
