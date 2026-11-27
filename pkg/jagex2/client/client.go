@@ -2466,10 +2466,14 @@ func (c *Client) UpdateTitle() {
 					break
 				}
 			}
+			// Java: client.java:3007-3033 @cc3781d — length() and
+			// substring() count UTF-16 chars. CHARSET admits '£' (two UTF-8
+			// bytes), so the backspace and the 12/20 caps work on runes, not
+			// bytes: a byte slice would leave half a '£' behind.
 			switch c.TitleLoginField {
 			case 0:
-				if var5 == 8 && len(c.Username) > 0 {
-					c.Username = c.Username[0 : len(c.Username)-1]
+				if r := []rune(c.Username); var5 == 8 && len(r) > 0 {
+					c.Username = string(r[:len(r)-1])
 				}
 				if var5 == 9 || var5 == 10 || var5 == 13 {
 					c.TitleLoginField = 1
@@ -2477,12 +2481,12 @@ func (c *Client) UpdateTitle() {
 				if var6 {
 					c.Username = c.Username + string(rune(var5))
 				}
-				if len(c.Username) > 12 {
-					c.Username = c.Username[:12]
+				if r := []rune(c.Username); len(r) > 12 {
+					c.Username = string(r[:12])
 				}
 			case 1:
-				if var5 == 8 && len(c.Password) > 0 {
-					c.Password = c.Password[0 : len(c.Password)-1]
+				if r := []rune(c.Password); var5 == 8 && len(r) > 0 {
+					c.Password = string(r[:len(r)-1])
 				}
 				if var5 == 9 || var5 == 10 || var5 == 13 {
 					c.TitleLoginField = 0
@@ -2490,8 +2494,8 @@ func (c *Client) UpdateTitle() {
 				if var6 {
 					c.Password = c.Password + string(rune(var5))
 				}
-				if len(c.Password) > 20 {
-					c.Password = c.Password[:20]
+				if r := []rune(c.Password); len(r) > 20 {
+					c.Password = string(r[:20])
 				}
 			}
 		}
