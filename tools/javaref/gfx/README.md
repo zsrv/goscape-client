@@ -22,6 +22,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 |---|---|---|
 | `FuzzPix3D` | `Pix3D.gouraudTriangle` / `flatTriangle` / `textureTriangle` and the three span rasterisers, on a 96x64 frame | `pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt` |
 | `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `prepareAnim` / `animate` / `maskAnimate` / `animate2`, `calculateNormals` / `light`, the bounds, `worldRender` / `objRender` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
+| `FuzzWorld` | `World` (every add / remove / query method, `shareLight`, `pushDown`, `render2DGround`, `calcOcclude` and the occlusion tests, `renderAll` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world/testdata/javaref_world.txt` |
 | `FuzzWorldMath` | `World.insideTriangle` (which tile a ground click lands on), `World.getTable` | `pkg/jagex2/dash3d/world/testdata/javaref_worldmath.txt` |
 
 ### `FuzzPix3D`
@@ -69,3 +70,19 @@ case with a `reset` operation (temp-model flag and the static animation origin
 back to their initial values), which makes its cases independent:
 `javaref_model_extreme.txt` is the 48 cases named in `model_extreme_cases.txt`
 out of a 12000-case run.
+
+### `FuzzWorld`
+
+Same script form as `FuzzModel`. A case builds a 20x20-tile, four-level scene:
+heights from a formula (`world` line), the ground from a seed (`grounds`; the
+Go interpreter runs the same generator), six small models, six non-Model
+sources (`src`, a `ModelSource` subclass standing in for the client's
+entities), then walls, decor, ground decor, scenery, obj stacks, occluders,
+draw levels, `sharelight`, bridges. `wdump` hashes the whole scene graph.
+Three frames follow: `removesprites`, a few edits, `dyn` (entities re-added
+through `addDynamic`), `render`. A `render` line reports the 512x334 frame
+hash, the picked typecodes, the clicked tile, `fillLeft`, the number of active
+occluders and the `minY` of each source afterwards.
+
+`FuzzWorld <cases> <out> <seed>`; the seed also fills the colour table and the
+texel buffers, so the Go test has to be given the same one.
