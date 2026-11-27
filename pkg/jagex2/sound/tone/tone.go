@@ -155,9 +155,7 @@ func (t *Tone) Generate(samples, length int) []int {
 
 		for harmonic := range 5 {
 			if t.HarmonicVolume[harmonic] != 0 {
-				// Java: var13 + fDel[var20] is an int add; fDel can be a
-				// saturated cast, so the sum wraps negative and still indexes.
-				pos := int(int32(sample) + int32(TmpDelays[harmonic]))
+				pos := sample + TmpDelays[harmonic]
 				if pos < samples {
 					phase := int32(TmpPhases[harmonic])
 					Buffer[pos] = int(int32(Buffer[pos]) + waveFunc(t.FrequencyBase.Form, phase, (amplitude*int32(TmpVolumes[harmonic]))>>15))
