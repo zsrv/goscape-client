@@ -85,6 +85,8 @@ pjstr 612062 6120620a
 pjstr c2a3313030 a33130300a
 pjstr 636166c3a920c3bfc280 636166e920ff800a
 pjstr 78c48079e282ac7a 780079ac7a0a
+pjstr 61f09f988062 613d00620a
+pjstr f0908080 00000a
 gjstrraw 6869 3 a3ff80 7  8
 psize 63050304050607 0000000003040500
 `
@@ -178,7 +180,7 @@ func goPacketVectors() string {
 	}
 	q.AccessBytes()
 	fmt.Fprintf(&sb, " end=%d\n", q.Pos)
-	for _, s := range []string{"", "hello", "a b", "\u00a3100", "caf\u00e9 \u00ff\u0080", "x\u0100y\u20acz"} {
+	for _, s := range []string{"", "hello", "a b", "\u00a3100", "caf\u00e9 \u00ff\u0080", "x\u0100y\u20acz", "a\U0001F600b", "\U00010000"} {
 		p.Pos = 0
 		p.PJStr(s)
 		fmt.Fprintf(&sb, "pjstr %s %s\n", hex.EncodeToString([]byte(s)), hex.EncodeToString(p.Data[:p.Pos]))
