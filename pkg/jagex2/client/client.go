@@ -7480,6 +7480,17 @@ func (c *Client) Unload() {
 	}
 	c.Stream = nil
 	c.StopMidi()
+	// Java: mouseTracking.active = false / mouseTracking = null
+	// (Client.java:2035-2038 @01f1608) — MouseTracking is not ported.
+	// Java: this.onDemand.stop(); this.onDemand = null; (Client.java:2040-2041
+	// @01f1608). DEVIATION: with no OnDemand yet (unload before load got
+	// that far) Java throws a NullPointerException here, out of
+	// GameShell.shutdown (GameShell.java:256, no handler); the nil test lets
+	// the shutdown finish instead.
+	if c.OnDemand != nil {
+		c.OnDemand.Stop()
+	}
+	c.OnDemand = nil
 	c.Out = nil
 	c.Login = nil
 	c.In = nil
