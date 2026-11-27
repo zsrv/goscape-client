@@ -8,7 +8,7 @@ values come from running the Java, not from reading it.
 
 ## Regenerating
 
-    tools/javaref/gfx/run.sh <path to the Client-Java checkout> <scratch dir>
+    tools/javaref/gfx/run.sh <path to the Client-Java checkout> <scratch dir> [<packed cache dir>]
 
 needs a JDK (`javac`, `java`) on `PATH`. It compiles the reference sources and
 the harnesses into `<scratch dir>/classes`, runs every harness and rewrites the
@@ -25,6 +25,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | `FuzzCollision` | `CollisionMap` (every edit and reach test) | `pkg/jagex2/dash3d/testdata/javaref_collision.txt` |
 | `FuzzModel` | `Model` (both merges, the copy constructors, the transforms, `createLabelReferences` / `applyTransform` / `applyTransforms`, `calculateNormals` / `applyLighting`, the bounds, `draw` / `drawSimple` with mouse picking) | `pkg/jagex2/graphics/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
 | `FuzzWorld` | `World3D` (every add / remove / set / query method, `buildModels` with `mergeLocNormals` / `mergeGroundDecorationNormals` / `mergeNormals`, `setBridge`, `drawMinimapTile`, `updateActiveOccluders` and the occlusion tests, `draw` / `drawTile` / `drawTileUnderlay` / `drawTileOverlay` with mouse picking and ground clicks) and the scene types | `pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt`, `javaref_world_extreme.txt` |
+| `MapRun` | `World` (`loadGround`, `clearLandscape`, `loadLocations`, both `addLoc`s, `build`) with `World3D`, `LocType`, `FloType`, `Model` and `CollisionMap` behind it, over every map square of the packed cache | `pkg/jagex2/dash3d/world/testdata/javaref_maps.txt` (only with the third argument) |
 | `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness`, `World3D.updateActiveOccluders` / `occluded` for one occluder on a full-size scene | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
 
 ### `FuzzPix3D`
@@ -110,6 +111,28 @@ mostly looking steeply down — the range a server-driven cutscene camera can
 reach (its height is an unsigned short) — where the eye-relative heights times
 a 16.16 sine no longer fit an `int`: `javaref_world_extreme.txt` is the 15
 cases named in `world_extreme_cases.txt` out of a 1000-case run.
+
+### `MapRun`
+
+`MapRun <packed client cache dir> <out> [detail] [mx_mz ...]` needs the packed
+225 cache (the directory with the `config`, `models` and `textures` archives
+and `maps/`), which is not in the repository; `run.sh` runs it only when given
+that directory, and the Go test (`world.TestMapBuildJavaRef`) skips unless
+`ICONDUMP_TEST_JAGDIR` points at it. For every map square it does what
+`client.buildScene` does — the 104x104 scene whose middle is the square, with
+the up to eight squares around it and water where one is missing: `loadGround`
+/ `clearLandscape`, `loadLocations`, `build` — in high memory, and for every
+third square again in low memory on one of the four levels. Each build is
+followed by hashes of the height map, the tile flags, the shade and occlusion
+maps, the collision maps, the animated-loc list and the whole scene graph
+(`FuzzWorld.wdump` with the contents of every model), then by `dyn`: forty
+calls of the static `World.addLoc` on the built scene, as a loc packet makes
+them, and the hashes again. What is random in the client is pinned: the
+colour table is an index-revealing fill (so the minimap colours show which
+entry was read), each floor's `hsl` is recomputed without `setColor`'s jitter,
+and the two colour offsets `build` lets drift by -2..2 start far outside
+their clamp, so they end on one of its four corners. `detail` adds one line
+per tile, for finding a difference.
 
 ### `Fuzz2D`
 

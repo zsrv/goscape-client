@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# run.sh <Client-Java checkout> <work dir>
+# run.sh <Client-Java checkout> <work dir> [<packed 225 client cache dir>]
 #
 # Compiles the Java reference client and the harnesses in this directory, runs
-# them, and rewrites the javaref_* fixtures under pkg/. See README.md.
+# them, and rewrites the javaref_* fixtures under pkg/. See README.md. The map
+# build fixture needs the packed cache (config, models, textures, maps/), which
+# is not in the repository; it is regenerated only when the directory is given.
 set -euo pipefail
 ref=$1
 work=$2
@@ -51,3 +53,8 @@ run Fuzz2D 24 "$root/pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt"
 
 # CollisionMap: 25 maps.
 run FuzzCollision 25 "$root/pkg/jagex2/dash3d/testdata/javaref_collision.txt"
+
+# World / World3D map build over the packed cache: every map square.
+if [ $# -ge 3 ]; then
+	run MapRun "$3" "$root/pkg/jagex2/dash3d/world/testdata/javaref_maps.txt"
+fi

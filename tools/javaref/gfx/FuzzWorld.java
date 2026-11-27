@@ -11,7 +11,8 @@ import java.util.ArrayList;
 // interpreter replays. Script arguments are in an order of their own; every
 // call below puts them where the 225 method takes them.
 public class FuzzWorld {
-	static final int W = 512, H = 334, N = 20;
+	static final int W = 512, H = 334;
+	static int N = 20; // tiles per side; MapRun hashes full-size scenes with wdump
 	static boolean extreme;
 	static Fz z;
 	static PrintStream out;
@@ -51,8 +52,11 @@ public class FuzzWorld {
 	}
 
 	static int mix(int h, int v) { return h * 31 + v; }
+	// set by MapRun, whose models come from the cache: a hash of the model's contents
+	static java.util.function.ToIntFunction<Model> modelHash;
 	static int hashModel(Model s) {
 		if (s == null) return -7;
+		if (modelHash != null) return modelHash.applyAsInt(s);
 		for (int i = 0; i < 8; i++) if (models[i] == s) return i;
 		return -9;
 	}
