@@ -34,5 +34,8 @@ awk 'NR == FNR { pick[$1] = 1; next } ($1 in pick)' "$here/model_extreme_cases.t
 # World3D.pointInsideTriangle / mulLightness: 60 lines per triangle-size tier.
 run FuzzWorldMath 60 "$root/pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt"
 
+# Pix2D / Pix8 / Pix32 / PixFont / texture set-up: 24 cases.
+run Fuzz2D 24 "$root/pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt"
+
 # CollisionMap: 25 maps.
 run FuzzCollision 25 "$root/pkg/jagex2/dash3d/testdata/javaref_collision.txt"

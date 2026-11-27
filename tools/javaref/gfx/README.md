@@ -21,6 +21,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | harness | reference code exercised | fixture |
 |---|---|---|
 | `FuzzPix3D` | `Pix3D.gouraudTriangle` / `flatTriangle` / `textureTriangle` and the three span rasterisers, on a 96x64 frame | `pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt` |
+| `Fuzz2D` | every `Pix2D` primitive; `Pix8` and `Pix32` constructors, transforms and blits; `PixFont` (constructor, widths, all six string routines); `Pix3D.unpackTextures` / `getTexels` / `getAverageTextureRGB` / the texel pool | `pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt` |
 | `FuzzCollision` | `CollisionMap` (every edit and reach test) | `pkg/jagex2/dash3d/testdata/javaref_collision.txt` |
 | `FuzzModel` | `Model` (both merges, the copy constructors, the transforms, `createLabelReferences` / `applyTransform` / `applyTransforms`, `calculateNormals` / `applyLighting`, the bounds, `draw` / `drawSimple` with mouse picking) | `pkg/jagex2/graphics/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
 | `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness` | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
@@ -76,6 +77,27 @@ units across and transform arguments up to ±20000, where Java's 32-bit
 arithmetic overflows. Every case resets the static transform origin first, so
 cases are independent: `javaref_model_extreme.txt` is the 48 cases named in
 `model_extreme_cases.txt` out of a 12000-case run.
+
+### `Fuzz2D`
+
+Same script form. A case creates a frame (`target w h seed`: the pixels come
+from a formula both sides share — 24 bits of colour, one pixel in eight with
+the top byte set, i.e. a negative Java int, one in eight with only the top
+byte), a sprite group (`sprites`, hex of the `.dat` and `index.dat`; the
+archive object is filled in through `Jagfile`'s public fields, so nothing is
+compressed), `pix8` / `pix32` sprites read from it, a `pix32gen` sprite with
+top-byte pixels and a 94-glyph `font` generated from a seed (some mask bytes
+negative), then about forty random operations. Script arguments are in an
+order of their own (`x y [w] [h] colour ...`); harness and interpreter each
+put them where the 225 method takes them. Drawing operations report the frame
+hash on all 32 bits; the others a dump of the object. `p32scale` is
+`Pix32.crop` (the scaled draw; a zero size divides by zero inside its `try`),
+`p32scanrot` is `drawRotatedMasked` in the minimap's call shape, `fanti` is
+`drawStringTooltip` (alpha and spacing from `java.util.Random`). `p32scan`
+(`drawMasked`) and `p8halve` (`shrink`) usually throw on the generated sizes
+and are run last. One case in eight ends with `textures` (three textures
+generated from a seed; `setBrightness` is skipped because it jitters the
+gamma with `Math.random`, the palettes are used as stored).
 
 ### `FuzzCollision`
 
