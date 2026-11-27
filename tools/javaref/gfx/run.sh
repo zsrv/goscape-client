@@ -3,9 +3,9 @@
 #
 # Compiles the Java reference client and the harnesses in this directory, runs
 # them, and rewrites the javaref_* fixtures under pkg/. See README.md.
-# The fixtures made from the real cache (javaref_maps.txt, the map squares) are
-# only rewritten when a directory with a rev-244 main_file_cache.dat / .idx0-4
-# is given.
+# The fixtures made from the real cache (javaref_font.txt, the fonts of the
+# title archive, and javaref_maps.txt, the map squares) are only rewritten when
+# a directory with a rev-244 main_file_cache.dat / .idx0-4 is given.
 set -euo pipefail
 ref=$1
 work=$2
@@ -55,6 +55,14 @@ run FuzzWorld 10 "$root/pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt" 20
 run FuzzWorld 1000 "$work/out/world_extreme.txt" 204 extreme
 awk 'NR == FNR { pick[$1] = 1; next } ($1 in pick)' "$here/world_extreme_cases.txt" "$work/out/world_extreme.txt" \
 	>"$root/pkg/jagex2/dash3d/world3d/testdata/javaref_world_extreme.txt"
+
+# Pix2D / Pix8 / Pix32 / PixFont / texture set-up: 24 cases.
+run Fuzz2D 24 "$root/pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt"
+
+# PixFont over the four fonts of the cache's title archive.
+if [ -n "$cache" ]; then
+	run Fuzz2D font "$cache" "$root/pkg/jagex2/graphics/pix32/testdata/javaref_font.txt"
+fi
 
 # World / World3D map build over every map square of the cache.
 if [ -n "$cache" ]; then

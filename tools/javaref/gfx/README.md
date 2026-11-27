@@ -29,6 +29,7 @@ given; their Go tests need it too (`ICONDUMP_TEST_CACHE`) and skip without it.
 | `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness` | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
 | `FuzzWorld` | `World3D` (every add / remove / query method, `buildModels` with its three normal merges, `setBridge`, `drawMinimapTile`, `updateActiveOccluders` and the occlusion tests, `draw` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt`, `javaref_world_extreme.txt` |
 | `FuzzGround` | `World3D.drawTileUnderlay` / `drawTileOverlay`, called directly the way `drawTile` calls them, on a 512x334 frame with the click test on | `pkg/jagex2/dash3d/world3d/testdata/javaref_ground.txt`, `javaref_ground_extreme.txt` |
+| `Fuzz2D` | `Pix2D`, `Pix8`, `Pix32`, `PixFont` and the texture set-up of `Pix3D` (`unpackTextures`, `getTexels`, `getAverageTextureRgb`, the texel pool) | `pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt`, `javaref_font.txt` |
 | `MapRun` | `World` (the map loader: `loadGround`, `spreadHeight`, `loadLocations`, `build`, the static `addLoc`), `World3D`, `LocType`, `FloType`, `Model`, `CollisionMap`, `ClientLocAnim` over every map square of the cache | `pkg/jagex2/dash3d/world3d/testdata/javaref_maps.txt` |
 
 ### `FuzzPix3D`
@@ -140,6 +141,50 @@ up the eye-relative heights times a 16.16 sine no longer fit an `int`, and
 products. `javaref_world_extreme.txt` is the 17 scenes named in
 `world_extreme_cases.txt` out of a 1000-scene run: the first four and the
 fourteen whose frame a Go `World3D` without that wrapping gets wrong.
+
+### `Fuzz2D`
+
+Same script form. A case creates a frame (`target w h seed`: the pixels come
+from a formula both sides share — 24 bits of colour, one pixel in eight with
+the top byte set, i.e. a negative Java int, one in eight with only the top
+byte), a sprite group (`sprites`, hex of the `.dat` and `index.dat`; the
+archive object is filled in through `Jagfile`'s public fields, so nothing is
+compressed), `pix8` / `pix32` sprites read from it, a `pix32gen` sprite with
+top-byte pixels and a 94-glyph `font` generated from a seed, then about thirty
+random operations. Drawing operations report the frame hash on all 32 bits; the
+others a dump of the object. `p32scan` and `p8halve` usually throw on the
+generated sizes and are run last. One case in eight ends with `textures`
+(three textures generated from a seed; `initColourTable` is skipped because it
+jitters the gamma with `Math.random`, the palettes are used as stored).
+
+Everything but the `PixFont` part is the rev-274 harness with the argument
+orders of the 244 signatures; it draws from the generator in the same order,
+and the script keeps the rev-274 argument order on every line (x y [w] [h]
+colour [alpha] for `Pix2D`).
+
+The rev-244 `PixFont` is rev-254's class, not rev-274's: `PixFont(Jagfile,
+String)`, 94 glyphs, a `CHAR_LOOKUP` table from Latin-1 to glyph and a
+256-entry `drawWidth`. Its operations follow the others in each case, drawn
+from a generator of their own (seeded from the font's seed), fourteen to
+twenty-six of: `fwid` (`stringWid`), `fstr` (`drawString`, which also reports
+the width), `fcentre` (`centreString`), `ftag` / `fcentretag` (`drawStringTag`
+/ `centreStringTag`; they report `strikeout` too), `fwave`
+(`centreStringWave`), `fanti` (`drawStringAntiMacro`, with its
+`java.util.Random` seed), and `clip` / `reclip`. Their arguments are x y
+colour, then shadow, then seed or phase, then the string as `x` + hex of its
+chars. The strings hold any char below 256 (control characters and 127-255
+included), colour tags known and unknown, `@str@`, lone and doubled `@`, and a
+tag or half a tag in the last five characters, where the look-ahead of the tag
+test reaches the end of the string. Chars from 256 up are not generated: Java
+indexes `CHAR_LOOKUP` / `drawWidth` with the char and throws; the client only
+ever holds Latin-1 text.
+
+`Fuzz2D font <cache dir> <out>` builds the four fonts the client loads from the
+title archive (file 1 of cache index 0) and runs, for each: the width of all
+256 chars in one string, every char drawn alone, the 256 chars through
+`drawStringTag` with a shadow in eight rows, and 120 generated operations as
+above, on a 420x130 frame. The Go test of this fixture
+(`TestRealFontsJavaRef`) needs the cache too (`ICONDUMP_TEST_CACHE`).
 
 ### `MapRun`
 
