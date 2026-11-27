@@ -24,6 +24,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 | `Fuzz2D` | every `Pix2D` primitive; `Pix8` and `Pix32` constructors, transforms and blits; `PixFont` (constructor, widths, all six string routines); `Pix3D.unpackTextures` / `getTexels` / `getAverageTextureRGB` / the texel pool | `pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt` |
 | `FuzzCollision` | `CollisionMap` (every edit and reach test) | `pkg/jagex2/dash3d/testdata/javaref_collision.txt` |
 | `FuzzModel` | `Model` (both merges, the copy constructors, the transforms, `createLabelReferences` / `applyTransform` / `applyTransforms`, `calculateNormals` / `applyLighting`, the bounds, `draw` / `drawSimple` with mouse picking) | `pkg/jagex2/graphics/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
+| `FuzzWorld` | `World3D` (every add / remove / set / query method, `buildModels` with `mergeLocNormals` / `mergeGroundDecorationNormals` / `mergeNormals`, `setBridge`, `drawMinimapTile`, `updateActiveOccluders` and the occlusion tests, `draw` / `drawTile` / `drawTileUnderlay` / `drawTileOverlay` with mouse picking and ground clicks) and the scene types | `pkg/jagex2/dash3d/world3d/testdata/javaref_world.txt` |
 | `FuzzWorldMath` | `World3D.pointInsideTriangle` (which tile a ground click lands on), `World3D.mulLightness` | `pkg/jagex2/dash3d/world3d/testdata/javaref_worldmath.txt` |
 
 ### `FuzzPix3D`
@@ -77,6 +78,34 @@ units across and transform arguments up to ±20000, where Java's 32-bit
 arithmetic overflows. Every case resets the static transform origin first, so
 cases are independent: `javaref_model_extreme.txt` is the 48 cases named in
 `model_extreme_cases.txt` out of a 12000-case run.
+
+### `FuzzWorld`
+
+Same script form as `FuzzModel`, whose `model` lines and dumps it reuses. A
+case builds a 20x20-tile, four-level scene: heights from a formula (`world`
+line; every other scene is level), six models — three free-form ones from
+`FuzzModel.genModel` and three whose vertices lie on a lattice that repeats
+from tile to tile, so that neighbouring pieces share vertices the way wall
+sections do — each lit at once or left for `buildModels` (`light`), six
+entities (`src`, an `Entity` subclass standing in for the client's players
+and npcs), the ground from a seed (`grounds`; the Go interpreter runs the same
+generator), then walls, wall decoration, ground decoration, locs, obj stacks,
+occluders, draw levels, `buildmodels`, bridges. Walls, ground decoration and
+locs are placed in runs of neighbouring tiles. `wdump` hashes the whole scene
+graph. Three frames follow: `cleartemp`, a few edits (removals, model
+replacements, the decoration offset), temporary locs through both
+`addTemporary` forms (`temp`, `temp2`), `render`. Two frames in three the
+mouse is put on a face of a temporary loc that is in view. A `render` line
+reports the 512x334 frame hash, the picked bitsets, the clicked tile,
+`takingInput`, `tilesRemaining`, the number of active occluders and `st`, a
+hash of the flags the draw left on every tile, loc and occlusion-cache entry.
+Script arguments are in an order of their own; harness and interpreter each
+put them where the 225 method takes them.
+
+`FuzzWorld <cases> <out> <seed> [extreme]`; the seed also fills the colour
+table and the texel buffers, so the Go test has to be given the same one.
+Every case resets the static click state and draw queue, so cases are
+independent.
 
 ### `Fuzz2D`
 
