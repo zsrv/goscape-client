@@ -40,3 +40,6 @@ run FuzzWorld 10 "$root/pkg/jagex2/dash3d/world/testdata/javaref_world.txt" 204
 
 # Pix2D / Pix8 / Pix32 / PixFont / texture set-up: 24 cases.
 run Fuzz2D 24 "$root/pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt"
+
+# CollisionMap: 25 maps.
+run FuzzCollision 25 "$root/pkg/jagex2/dash3d/testdata/javaref_collision.txt"

@@ -22,6 +22,7 @@ from `Fz`, a 32-bit xorshift generator that the Go tests re-implement
 |---|---|---|
 | `FuzzPix3D` | `Pix3D.gouraudTriangle` / `flatTriangle` / `textureTriangle` and the three span rasterisers, on a 96x64 frame | `pkg/jagex2/graphics/pix3d/testdata/javaref_triangles.txt` |
 | `Fuzz2D` | every `Pix2D` primitive; `Pix8` and `Pix32` constructors, transforms and blits; `PixFont` (constructor, widths, all string routines); `Pix3D.unpackTextures` / `getTexels` / `getTextureAverage` / the texel pool | `pkg/jagex2/graphics/pix32/testdata/javaref_2d.txt` |
+| `FuzzCollision` | `CollisionMap` (every edit and reach test) | `pkg/jagex2/dash3d/testdata/javaref_collision.txt` |
 | `FuzzModel` | `Model` (decode, both merges, the copy constructors, `set`, the transforms, `prepareAnim` / `animate` / `maskAnimate` / `animate2`, `calculateNormals` / `light`, the bounds, `worldRender` / `objRender` with mouse picking) and `AnimFrame.unpack` / `AnimBase` | `pkg/jagex2/dash3d/model/testdata/javaref_model.txt`, `javaref_model_extreme.txt` |
 | `FuzzWorld` | `World` (every add / remove / query method, `shareLight`, `pushDown`, `render2DGround`, `calcOcclude` and the occlusion tests, `renderAll` with mouse picking and ground clicks) and `Ground` | `pkg/jagex2/dash3d/world/testdata/javaref_world.txt` |
 | `FuzzWorldMath` | `World.insideTriangle` (which tile a ground click lands on), `World.getTable` | `pkg/jagex2/dash3d/world/testdata/javaref_worldmath.txt` |
@@ -102,3 +103,11 @@ others a dump of the object. `p32scan` and `p8halve` usually throw on the
 generated sizes and are run last. One case in eight ends with `textures`
 (three textures generated from a seed; `initColourTable` is skipped because it
 jitters the gamma with `Math.random`, the palettes are used as stored).
+
+### `FuzzCollision`
+
+One map per case (`new sizeZ sizeX`, never square, so a transposed argument
+shows), then 30-80 operations with their arguments in the Java methods' own
+order. Edits print the size and a hash of the whole flag grid; the three
+`test*` methods print their boolean. About one position in twenty is on or
+over the map edge, where both sides must throw.
