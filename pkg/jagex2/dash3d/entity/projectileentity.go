@@ -52,13 +52,20 @@ func NewProjectileEntity(offsetY, peakPitch, srcZ, lastCycle, level, target, sta
 	}
 }
 
+// The float64(...) conversions around products in UpdateVelocity and Update
+// are deliberate: Java rounds every product to a double before adding it
+// (ProjectileEntity.java:98-124 @cc3781d), while the Go compiler may fuse
+// x*y + z into one FMA instruction (arm64, GOAMD64=v3, ...), which skips that
+// rounding; an explicit conversion forbids the fusion (Go spec,
+// "Floating-point operators"). The state is carried from frame to frame and
+// truncated to ints for drawing, so the low bits matter.
 func (e *ProjectileEntity) UpdateVelocity(arg0, arg1, arg2, arg4 int) {
 	if !e.Mobile {
 		// Java: double var6 = arg2 - srcX — a double, so var6*var6 is a double
 		// multiply. Kept as float64 to match Java's arithmetic exactly.
 		var6 := float64(arg2 - e.SrcX)
 		var8 := float64(arg1 - e.SrcZ)
-		var10 := math.Sqrt(var6*var6 + var8*var8)
+		var10 := math.Sqrt(float64(var6*var6) + float64(var8*var8))
 		e.X = float64(e.SrcX) + var6*float64(e.Arc)/var10
 		e.Z = float64(e.SrcZ) + var8*float64(e.Arc)/var10
 		e.Y = float64(e.SrcY)
@@ -67,19 +74,35 @@ func (e *ProjectileEntity) UpdateVelocity(arg0, arg1, arg2, arg4 int) {
 	var6 := float64(e.LastCycle + 1 - arg4)
 	e.VelocityX = (float64(arg2) - e.X) / var6
 	e.VelocityZ = (float64(arg1) - e.Z) / var6
-	e.Velocity = math.Sqrt(e.VelocityX*e.VelocityX + e.VelocityZ*e.VelocityZ)
+	e.Velocity = math.Sqrt(float64(e.VelocityX*e.VelocityX) + float64(e.VelocityZ*e.VelocityZ))
 	if !e.Mobile {
+		// DEVIATION: Java's `-velocity * Math.tan((double) peakPitch *
+		// 0.02454369D)` (ProjectileEntity.java:113 @cc3781d) is not
+		// reproducible to the last bit. Math.tan is specified to within 1 ulp
+		// only, and Go's math.Tan is a different implementation: for the 256
+		// possible launch angles it gives a result 1 ulp away from JDK 25's
+		// Math.tan (x86-64) for 78 on plain amd64 and for 76 on GOAMD64=v3,
+		// where the standard library's own polynomial is compiled with fused
+		// multiply-adds. Java disagrees with itself in the same way:
+		// StrictMath.tan differs from Math.tan for 7 of the 256 angles. So
+		// the projectile's vertical velocity, and the doubles derived from
+		// it, can be 1 ulp off a given JVM's; that reaches the screen only
+		// when a truncated coordinate sits on an integer boundary. Math.atan2
+		// in Update is open to the same in principle (yaw and pitch matched
+		// Java in every replayed flight). Left as is;
+		// TestProjectileEntityJavaRef skips flights whose angle disagrees and
+		// logs the count.
 		e.VelocityY = -e.Velocity * math.Tan(float64(e.PeakPitch)*0.02454369)
 	}
-	e.AccelerationY = (float64(arg0) - e.Y - e.VelocityY*var6) * 2.0 / (var6 * var6)
+	e.AccelerationY = (float64(arg0) - e.Y - float64(e.VelocityY*var6)) * 2.0 / (var6 * var6)
 }
 
 func (e *ProjectileEntity) Update(arg1 int) {
 	e.Mobile = true
-	e.X += e.VelocityX * float64(arg1)
-	e.Z += e.VelocityZ * float64(arg1)
-	e.Y += e.VelocityY*float64(arg1) + e.AccelerationY*0.5*float64(arg1)*float64(arg1)
-	e.VelocityY += e.AccelerationY * float64(arg1)
+	e.X += float64(e.VelocityX * float64(arg1))
+	e.Z += float64(e.VelocityZ * float64(arg1))
+	e.Y += float64(float64(e.VelocityY*float64(arg1)) + float64(e.AccelerationY*0.5*float64(arg1)*float64(arg1)))
+	e.VelocityY += float64(e.AccelerationY * float64(arg1))
 	e.Yaw = (int(math.Atan2(e.VelocityX, e.VelocityZ)*325.949) + 0x400) & 0x7FF
 	e.Pitch = int(math.Atan2(e.VelocityY, e.Velocity)*325.949) & 0x7FF
 	if e.SpotAnim.Seq == nil {

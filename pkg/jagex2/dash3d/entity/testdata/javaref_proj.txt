@@ -1,0 +1,2386 @@
+tan 0 0
+tan 1 3f992345f7ad9ac8
+tan 2 3fa927275d5958c9
+tan 3 3fb2e239ab3be68a
+tan 4 3fb936bb5f25ee92
+tan 5 3fbf931801bc32b6
+tan 6 3fc2fcac51545389
+tan 7 3fc635c96872ca00
+tan 8 3fc975f5b1c9a021
+tan 9 3fccbe4cb662401e
+tan 10 3fd007fa57c8e1df
+tan 11 3fd1b6101c11f017
+tan 12 3fd36a0810b0ccac
+tan 13 3fd5248ab916d231
+tan 14 3fd6e649cba6392e
+tan 15 3fd8b001667b3497
+tan 16 3fda827965884c5f
+tan 17 3fdc5e86df730dc5
+tan 18 3fde450dcf83ea28
+tan 19 3fe01b817a089076
+tan 20 3fe11ab6f50db628
+tan 21 3fe220b5c8349599
+tan 22 3fe32e185f2d5d67
+tan 23 3fe44386ae86fdba
+tan 24 3fe561b7fa256559
+tan 25 3fe68974e020c032
+tan 26 3fe7bb99b4c61cee
+tan 27 3fe8f9193f2f343a
+tan 28 3fea42ffe953fc88
+tan 29 3feb9a777ac76639
+tan 30 3fed00cb7ac36c02
+tan 31 3fee776e5d1811a1
+tan 32 3fefffffa673e2c9
+tan 33 3ff0ce299ffa1236
+tan 34 3ff1a73d2069b336
+tan 35 3ff28c66c44b1a66
+tan 36 3ff37efd4ef32d5d
+tan 37 3ff48089b45c732c
+tan 38 3ff592d0c658985c
+tan 39 3ff6b7df33dbdd16
+tan 40 3ff7f21887b10463
+tan 41 3ff9444a102b9eea
+tan 42 3ffab1c2ee5ea593
+tan 43 3ffc3e7304b46480
+tan 44 3ffdef132cb62c3a
+tan 45 3fffc95a1f1b2afb
+tan 46 4000ea217f119cc1
+tan 47 40020c36628b774c
+tan 48 4003504ec09930b0
+tan 49 4004bd3d03a9a7d7
+tan 50 40065bc632685a59
+tan 51 40083761b823822c
+tan 52 400a5f59112a6d13
+tan 53 400ce884609382d5
+tan 54 400ff011c5fcf8d1
+tan 55 4011d013760fef3b
+tan 56 40141bfde0ec8222
+tan 57 40170d73c3f3d118
+tan 58 401af73d7579e863
+tan 59 4020372e5b18f062
+tan 60 40244e6a3738b2b4
+tan 61 402b1cffe68a47c2
+tan 62 40345afb872afd6b
+tan 63 40445e1b670aff4f
+tan 64 4156deded150742f
+tan 65 c0445e2d8d5fbd62
+tan 66 c0345b049bbbc42c
+tan 67 c02b1d07fae59076
+tan 68 c0244e6ec44f319e
+tan 69 c0203731461a806d
+tan 70 c01af74185481a59
+tan 71 c0170d76c1e42be0
+tan 72 c0141c002d1e6979
+tan 73 c011d01548671513
+tan 74 c00ff014bc5ba3e6
+tan 75 c00ce886d5fd07f6
+tan 76 c00a5f5b248216f5
+tan 77 c00837637f2c51e0
+tan 78 c0065bc7bce851cc
+tan 79 c004bd3e5d57132f
+tan 80 c003504ff25508a8
+tan 81 c0020c37733039b7
+tan 82 c000ea2273ff3283
+tan 83 bfffc95bda148250
+tan 84 bffdef14bfb01f2f
+tan 85 bffc3e74754a48ee
+tan 86 bffab1c4412d5687
+tan 87 bff9444b49079772
+tan 88 bff7f219a9cf3e17
+tan 89 bff6b7e041f113df
+tan 90 bff592d1c2b17bd0
+tan 91 bff4808aa0f09245
+tan 92 bff37efe2d73e767
+tan 93 bff28c67962f86ff
+tan 94 bff1a73de6f83345
+tan 95 bff0ce2a5c500f2b
+tan 96 bff0000086522ec5
+tan 97 bfee776fb287a929
+tan 98 bfed00ccc0fa64e7
+tan 99 bfeb9a78b322cf11
+tan 100 bfea4301150ba44d
+tan 101 bfe8f91a5f5aad25
+tan 102 bfe7bb9aca60f887
+tan 103 bfe68975ec0e276e
+tan 104 bfe561b8fd332991
+tan 105 bfe44387a97038f1
+tan 106 bfe32e19529cb4e9
+tan 107 bfe220b6b4c62dad
+tan 108 bfe11ab7db50e3ba
+tan 109 bfe01b825a81529a
+tan 110 bfde450f85d47e92
+tan 111 bfdc5e888c04c5a2
+tan 112 bfda827b092d664f
+tan 113 bfd8b00301f7de64
+tan 114 bfd6e64b5fb22188
+tan 115 bfd5248c465e8ed6
+tan 116 bfd36a0997d71baf
+tan 117 bfd1b6119db0d8e1
+tan 118 bfd007fbd472baf9
+tan 119 bfccbe4fa6e2fa03
+tan 120 bfc975f89a82b69c
+tan 121 bfc635cc4a655076
+tan 122 bfc2fcaf2d788fb1
+tan 123 bfbf931db049bb8b
+tan 124 bfb936c105cdd3ae
+tan 125 bfb2e23f4bc98481
+tan 126 bfa9273295c78226
+tan 127 bf99235c5e29318e
+tan 128 be9663076d234d36
+tan 129 3f99232f913209ad
+tan 130 3fa9271c24eb359b
+tan 131 3fb2e2340aae4d1d
+tan 132 3fb936b5b87e0fb5
+tan 133 3fbf9312532eb19e
+tan 134 3fc2fca975301c25
+tan 135 3fc635c686804917
+tan 136 3fc975f2c9109024
+tan 137 3fccbe49c5e18d90
+tan 138 3fd007f8db1f0cf3
+tan 139 3fd1b60e9a730bf1
+tan 140 3fd36a06898a82dd
+tan 141 3fd524892bcf1b45
+tan 142 3fd6e648379a572c
+tan 143 3fd8afffcafe91b6
+tan 144 3fda8277c1e33a0d
+tan 145 3fdc5e8532e15e32
+tan 146 3fde450c19335ed4
+tan 147 3fe01b80998fd341
+tan 148 3fe11ab60eca8dfb
+tan 149 3fe220b4dba3035e
+tan 150 3fe32e176bbe0c49
+tan 151 3fe44385b39dc973
+tan 152 3fe561b6f717a8b9
+tan 153 3fe68973d4336136
+tan 154 3fe7bb989f2b4a5c
+tan 155 3fe8f9181f03c525
+tan 156 3fea42febd9c5f8c
+tan 157 3feb9a76426c0929
+tan 158 3fed00ca348c8012
+tan 159 3fee776d07a88851
+tan 160 3feffffe404377ba
+tan 161 3ff0ce28e3a41de7
+tan 162 3ff1a73c59db3cb7
+tan 163 3ff28c65f266b86c
+tan 164 3ff37efc70727f2e
+tan 165 3ff48088c7c86155
+tan 166 3ff592cfc9ffc3c3
+tan 167 3ff6b7de25c6b70b
+tan 168 3ff7f2176592ddab
+tan 169 3ff94448d74fbbfd
+tan 170 3ffab1c19b900d4e
+tan 171 3ffc3e71941e9c7d
+tan 172 3ffdef1199bc5a3b
+tan 173 3fffc9586421fa21
+tan 174 4000ea208a241d9e
+tan 175 40020c3551e6cfc0
+tan 176 4003504d8edd7904
+tan 177 4004bd3ba9fc63b3
+tan 178 40065bc4a7e8931c
+tan 179 4008375ff11aeead
+tan 180 400a5f56fdd30fd4
+tan 181 400ce881eb2a612d
+tan 182 400ff00ecf9ed21e
+tan 183 4011d011a3b9242a
+tan 184 40141bfb94bb1c24
+tan 185 40170d70c604375b
+tan 186 401af73965ace8ed
+tan 187 4020372b70186921
+tan 188 40244e65aa24391e
+tan 189 402b1cf7d233c92b
+tan 190 40345af272a24b92
+tan 191 40445e0940d69494
+tan 192 413e7e7e6bf70693
+tan 193 c0445e3fb3d4cf24
+tan 194 c0345b0db0549fe1
+tan 195 c02b1d100f45a34b
+tan 196 c0244e735167b5dd
+tan 197 c0203734311d1941
+tan 198 c01af74595177ece
+tan 199 c0170d79bfd547b3
+tan 200 c0141c027950d229
+tan 201 c011d0171abe95b4
+tan 202 c00ff017b2bad35b
+tan 203 c00ce8894b66f091
+tan 204 c00a5f5d37da0d7a
+tan 205 c008376546355dc9
+tan 206 c0065bc947687974
+tan 207 c004bd3fb704a5b8
+tan 208 c0035051241100ed
+tan 209 c0020c3883d51700
+tan 210 c000ea2368ecdeed
+tan 211 bfffc95d950e001f
+tan 212 bffdef1652aa332a
+tan 213 bffc3e75e5e049c6
+tan 214 bffab1c593fc2037
+tan 215 bff9444c81e3a593
+tan 216 bff7f21acbed8ad1
+tan 217 bff6b7e150065b66
+tan 218 bff592d2bf0a6e27
+tan 219 bff4808b8d84be9f
+tan 220 bff37eff0bf4ad53
+tan 221 bff28c686813fe36
+tan 222 bff1a73ead86bcea
+tan 223 bff0ce2b18a614c7
+tan 224 bff00001396a73f8
+tan 225 bfee777107f74eee
+tan 226 bfed00ce07316aaf
+tan 227 bfeb9a79eb7e43b2
+tan 228 bfea430240c356cf
+tan 229 bfe8f91b7f862feb
+tan 230 bfe7bb9bdffbdd17
+tan 231 bfe68976f7fb96ea
+tan 232 bfe561ba0040f558
+tan 233 bfe44388a4597b22
+tan 234 bfe32e1a460c12c6
+tan 235 bfe220b7a157cb9f
+tan 236 bfe11ab8c19416ab
+tan 237 bfe01b833afa19b4
+tan 238 bfde45113c251c00
+tan 239 bfdc5e8a389685cf
+tan 240 bfda827cacd287d6
+tan 241 bfd8b0049d748f2e
+tan 242 bfd6e64cf3be1028
+tan 243 bfd5248dd3a6513a
+tan 244 bfd36a0b1efd6fe0
+tan 245 bfd1b6131f4fc662
+tan 246 bfd007fd511c9834
+tan 247 bfccbe529763bb52
+tan 248 bfc975fb833bd38f
+tan 249 bfc635cf2c57dc9c
+tan 250 bfc2fcb2099cd086
+tan 251 bfbf93235ed74c45
+tan 252 bfb936c6ac75bf02
+tan 253 bfb2e244ec57274c
+tan 254 bfa9273dce35b16d
+tan 255 bf992372c4a4ceba
+new 86 35 10411 1098 0 0 1044 175 -1196 0 7738
+target -1660 9618 3950 1044 => 437590cb
+move 1 => a309524d
+target -1660 9622 3949 1045 => 15834299
+move 3 => 2221745a
+target -1658 9623 3953 1048 => 3933f403
+move 2 => 854843d0
+target -1658 9625 3949 1050 => 4533d4bf
+move 1 => 62fb4425
+target -1659 9625 3951 1051 => 6334fb7
+move 1 => 5cfb4fb6
+target -1661 9622 3949 1052 => f9c9be19
+move 1 => 110c0c38
+target -1662 9620 3952 1053 => 173fe1b9
+move 2 => 813f79af
+target -1660 9618 3955 1055 => 6dbd026e
+move 2 => 5db4a9b
+target -1661 9621 3951 1057 => 7f071ceb
+move 3 => 5bb98f7d
+target -1659 9622 3951 1060 => 14a4ba2c
+move 1 => 9af42ba
+target -1660 9621 3947 1061 => 889d74f
+move 1 => 8a434713
+target -1660 9617 3945 1062 => 59428bed
+move 2 => 301aa91c
+target -1662 9620 3946 1064 => a9140d29
+move 1 => 64810888
+target -1664 9619 3945 1065 => fcb0545c
+move 1 => 505fff37
+target -1665 9615 3946 1066 => d125ffc3
+move 3 => 4741bf6
+target -1665 9619 3946 1069 => 3f1f864d
+move 1 => 326a868
+target -1666 9616 3944 1070 => d9799013
+move 2 => 86d7710
+target -1668 9617 3945 1072 => 336c2bf9
+move 1 => 6d40b92d
+target -1669 9615 3942 1073 => 2025045a
+move 2 => fd60fb6b
+target -1668 9612 3946 1075 => 51c62354
+move 3 => 97b2af2c
+target -1668 9610 3947 1078 => d6c96ca
+move 2 => d1241ea6
+target -1669 9612 3943 1080 => 7892c13f
+move 2 => 822027c2
+target -1667 9612 3947 1082 => 505389fb
+move 3 => 603c800c
+target -1669 9611 3945 1085 => baa54ec3
+move 3 => 1fa865e8
+target -1671 9608 3946 1088 => e86b61a5
+move 3 => 49bfc0a2
+target -1669 9611 3949 1091 => ca129dd8
+move 2 => 8c23bd16
+target -1669 9609 3947 1093 => f0238501
+move 1 => a6ee79e7
+target -1671 9606 3949 1094 => be876750
+move 1 => 5b12bf44
+target -1670 9603 3947 1095 => 7ba421dc
+move 2 => bcdb1e42
+target -1671 9604 3950 1097 => 836584a4
+move 3 => e58cd45f
+new 65 32 7241 1111 0 0 1047 59 -1383 0 9283
+target -234 2209 6628 1047 => a02f3b6f
+move 3 => ccb23ba8
+target -232 2212 6627 1050 => 28789ad6
+move 2 => 36cd5e3c
+target -230 2211 6631 1052 => 85a3d611
+move 1 => e75300b1
+target -230 2210 6633 1053 => d1340b18
+move 1 => 5e9ee0f3
+target -232 2206 6631 1054 => 4c365f49
+move 2 => 5a5fa87d
+target -233 2205 6627 1056 => a173399
+move 3 => acb910b9
+target -234 2203 6628 1059 => 326f7b97
+move 1 => 7aaf7706
+target -233 2207 6625 1060 => 1f6e6e02
+move 3 => 517f5654
+target -233 2210 6627 1063 => 3b19166d
+move 1 => cbbd3b93
+target -234 2211 6629 1064 => 7366518f
+move 1 => 50cbe36c
+target -235 2207 6627 1065 => 835be180
+move 1 => 89a78046
+target -236 2205 6626 1066 => e53e557e
+move 3 => 53a05775
+target -236 2201 6625 1069 => 7b38d9c7
+move 1 => 204c0055
+target -234 2197 6621 1070 => 62f7ea5a
+move 1 => b59739d0
+target -235 2196 6623 1071 => 6dbe3567
+move 1 => aa341b84
+target -234 2197 6625 1072 => ed4dad42
+move 2 => fbc5d58e
+target -233 2200 6626 1074 => 721844b9
+move 3 => 7bda4bc6
+target -234 2196 6623 1077 => ec71ae5e
+move 2 => 949056ae
+target -233 2192 6624 1079 => 2ac38932
+move 3 => db9ee288
+target -232 2188 6627 1082 => baa86525
+move 1 => 98a0cb5a
+target -234 2191 6626 1083 => 593d6715
+move 1 => 49d69f15
+target -235 2187 6627 1084 => 33a31760
+move 3 => ea4abfa2
+target -237 2186 6627 1087 => b19552bb
+move 2 => a88ae01e
+target -238 2189 6628 1089 => 7b4de965
+move 3 => 23a0913e
+target -239 2192 6632 1092 => c7227447
+move 3 => 9c514a1
+target -241 2189 6636 1095 => 46b52ec7
+move 3 => 94f432d3
+target -240 2193 6640 1098 => f1c48b2
+move 3 => bc8e01df
+target -241 2196 6641 1101 => 9bd82464
+move 3 => bbce9457
+target -242 2198 6641 1104 => d84de055
+move 2 => 875a3dde
+target -244 2202 6640 1106 => f5d95df8
+move 3 => 11f30184
+target -242 2200 6636 1109 => 82546f82
+move 3 => 273d235
+new 114 62 12113 1054 0 0 1037 235 -1299 0 12805
+target -261 8132 925 1037 => 1f5b7222
+move 1 => 94e60fdb
+target -262 8134 928 1038 => 591a853e
+move 2 => b38cfd8a
+target -260 8137 924 1040 => b9598d7f
+move 1 => 75aa2caf
+target -261 8137 927 1041 => 7594a99a
+move 1 => 9862e101
+target -259 8138 926 1042 => 4268bffe
+move 1 => 107642ce
+target -260 8141 922 1043 => dfb8c8e3
+move 1 => fcca49ee
+target -262 8139 926 1044 => 5a4c851e
+move 2 => 8f76aaa
+target -260 8143 922 1046 => adf425f1
+move 1 => 5c2bbfea
+target -261 8144 925 1047 => f3205225
+move 1 => 9f4800b5
+target -263 8144 926 1048 => 9793ce6c
+move 1 => f426764a
+target -264 8142 925 1049 => 10aa68ca
+move 2 => 6372e3e3
+target -262 8144 922 1051 => d2e34fa
+move 2 => 7c9220f7
+target -263 8146 925 1053 => f7c84ee5
+move 2 => b9e1c10
+new 82 55 4057 1065 0 0 1031 54 -838 0 7321
+target -1054 3054 11833 1031 => 10e24d38
+move 2 => b29b4de2
+target -1053 3057 11832 1033 => 46b8882f
+move 3 => fd97eeef
+target -1054 3059 11830 1036 => 12a734e
+move 3 => 778083bc
+target -1055 3055 11829 1039 => 3f0cbad3
+move 1 => 975f6478
+target -1057 3051 11832 1040 => cec30767
+move 1 => 5ab9d507
+target -1058 3048 11828 1041 => 894cb4ca
+move 3 => 98ef35dc
+target -1056 3046 11830 1044 => 20bf292f
+move 2 => a9cc0ed1
+target -1057 3043 11826 1046 => 47459373
+move 3 => f79ae4b0
+target -1057 3039 11828 1049 => 2f1dbb8b
+move 1 => adf6489a
+target -1057 3036 11831 1050 => 8d53ae56
+move 1 => 33ce04fe
+target -1057 3040 11829 1051 => e05de1aa
+move 2 => e8686d43
+target -1056 3040 11828 1053 => 63bcf321
+move 3 => bed68954
+target -1056 3039 11825 1056 => ce3ec65f
+move 3 => 3c1b3792
+target -1058 3035 11825 1059 => 130cdb09
+move 1 => 4151834c
+target -1057 3031 11825 1060 => 497c6822
+move 2 => 38eb3cdb
+target -1059 3034 11823 1062 => 965db0d0
+move 2 => a1efe0bd
+target -1057 3034 11826 1064 => 84132081
+move 2 => e56c436
+new 173 9 10902 1073 0 0 1012 233 -608 0 9012
+target -1413 2335 5564 1012 => 211adc45
+move 3 => c971fc32
+target -1411 2337 5566 1015 => 9c414859
+move 2 => fe63fc08
+target -1409 2337 5564 1017 => 65514652
+move 2 => 1bed66d5
+target -1411 2340 5560 1019 => 638e2205
+move 2 => ffd4fea5
+target -1413 2339 5557 1021 => 91cb78d5
+move 1 => af33db1a
+target -1413 2342 5560 1022 => a88d3536
+move 1 => 13bf945a
+target -1415 2346 5562 1023 => 8b8b6325
+move 3 => 5100b022
+target -1417 2343 5559 1026 => b50cdc45
+move 2 => 6c666745
+target -1419 2341 5556 1028 => ed931360
+move 2 => 8a744e7d
+target -1418 2342 5559 1030 => f7ea6cfa
+move 1 => ad646024
+target -1420 2339 5560 1031 => efb570e1
+move 3 => d8274450
+target -1418 2339 5563 1034 => 80be6415
+move 2 => 7607567e
+target -1416 2338 5563 1036 => d35ad0be
+move 2 => c126917d
+target -1414 2336 5565 1038 => 2967b096
+move 1 => 4bc9ace4
+target -1412 2339 5564 1039 => a886051a
+move 2 => 34aefd64
+target -1410 2342 5562 1041 => d62e2332
+move 2 => b798bae6
+target -1411 2340 5559 1043 => 2471074
+move 1 => 78532c05
+target -1409 2342 5555 1044 => 14a3d2f4
+move 1 => 30d3f775
+target -1411 2339 5558 1045 => b3df4913
+move 3 => cb1f6c9
+target -1411 2338 5559 1048 => f149d33c
+move 1 => d978ea3e
+target -1412 2334 5556 1049 => d49f6fcd
+move 1 => 32e87092
+target -1412 2335 5552 1050 => cb1bf7f0
+move 1 => e3a91170
+target -1414 2337 5553 1051 => 43cd3f76
+move 2 => 2ed2bd45
+target -1415 2333 5555 1053 => 9cf82092
+move 2 => 6da7ed1d
+target -1413 2336 5556 1055 => 64073f40
+move 2 => 2c365c0c
+target -1415 2340 5558 1057 => 3299ea93
+move 3 => 3daf9767
+target -1413 2342 5560 1060 => 843e37a5
+move 2 => 95e19cc0
+target -1412 2343 5558 1062 => 71f1966a
+move 3 => 6adef627
+target -1410 2343 5557 1065 => 4eefc322
+move 2 => 3249dfc5
+target -1412 2339 5557 1067 => 211d8fe
+move 2 => c388767d
+target -1410 2340 5555 1069 => fdaa6b1a
+move 3 => 27bbb70e
+target -1412 2338 5552 1072 => c88ebbd4
+move 3 => b3c644bf
+new 118 12 9290 1078 0 0 1042 12 -1278 0 13033
+target -1449 8771 5021 1042 => 3b73f14e
+move 2 => 420b7362
+target -1447 8772 5020 1044 => 9c916549
+move 2 => 5f56d54e
+target -1445 8776 5018 1046 => 7d0dc353
+move 1 => b6bb1527
+target -1446 8780 5015 1047 => 6136d0b0
+move 1 => 90d4f57c
+target -1447 8782 5018 1048 => 80f9e81d
+move 3 => df14085
+target -1448 8784 5015 1051 => 1672fa41
+move 1 => b8632cdd
+target -1448 8783 5015 1052 => c17739ae
+move 3 => 586cf8af
+target -1450 8783 5015 1055 => d039dcae
+move 1 => cbf1f8d2
+target -1449 8785 5012 1056 => 93e46fb1
+move 2 => 5f6aa1f
+target -1450 8782 5012 1058 => 3e693bb8
+move 3 => fb7b757b
+target -1449 8783 5011 1061 => 486ea79f
+move 2 => f109979a
+target -1448 8783 5012 1063 => 7d36749e
+move 1 => d2f542f2
+target -1450 8787 5016 1064 => 21ed6794
+move 2 => 9e7ac988
+target -1450 8784 5018 1066 => 37bc381d
+move 3 => 3d6112cc
+target -1448 8785 5020 1069 => 4ddb1402
+move 2 => 2d6e0c75
+target -1447 8785 5021 1071 => 495f6125
+move 3 => 6f26f7fb
+target -1448 8786 5021 1074 => 56eae237
+move 1 => 60f97080
+target -1449 8782 5021 1075 => f42d8df8
+move 2 => d5030d06
+target -1450 8779 5018 1077 => 1a38323d
+move 2 => f5a4061b
+new 142 61 6298 1102 0 0 1045 151 -244 0 6399
+target -1436 4715 2550 1045 => 5c84d24a
+move 1 => 2b75041d
+target -1438 4715 2549 1046 => 7307b9bf
+move 3 => 4d6f030e
+target -1439 4716 2545 1049 => 557a37d2
+move 2 => cdf067c3
+target -1440 4713 2544 1051 => 33e9a47e
+move 2 => f8ee572f
+target -1441 4709 2541 1053 => d1822e46
+move 3 => 6068993d
+target -1439 4709 2541 1056 => f7de3852
+move 2 => 7688ed81
+target -1441 4709 2538 1058 => e6f0624e
+move 1 => 32b72479
+target -1439 4712 2536 1059 => bd76a6f1
+move 3 => 367564c4
+target -1440 4709 2539 1062 => 302a4c1b
+move 2 => 4c8dcf66
+target -1442 4708 2538 1064 => c7fe2e58
+move 3 => 87ddde58
+target -1443 4708 2535 1067 => afba5cb
+move 3 => edd950ad
+target -1444 4710 2536 1070 => 6ab1ae6c
+move 2 => abbfa196
+target -1442 4712 2535 1072 => 3f638d4a
+move 1 => e4c1d0c
+target -1440 4716 2535 1073 => 9f9120c8
+move 1 => 7b034a5d
+target -1439 4715 2533 1074 => 74b8e854
+move 3 => a2cacb49
+target -1439 4713 2529 1077 => ad02ba28
+move 1 => 55062034
+target -1440 4717 2530 1078 => 268e3bc0
+move 3 => 6b03a2f4
+target -1441 4716 2533 1081 => a78b7b94
+move 1 => 5df6752c
+target -1440 4716 2537 1082 => 36859156
+move 1 => 2b1e2978
+target -1441 4714 2539 1083 => b1e6c4ab
+move 1 => 6f889aa4
+target -1441 4716 2540 1084 => c018a90b
+move 2 => 365fa23e
+target -1439 4713 2542 1086 => 2b3254c5
+move 3 => fbed782a
+target -1438 4716 2546 1089 => e69ef764
+move 2 => 6bd6810c
+target -1438 4718 2550 1091 => b5989ae5
+move 1 => dd2895d4
+target -1439 4714 2552 1092 => 4bc25b3b
+move 2 => 507225c2
+target -1439 4712 2549 1094 => d6a3a86e
+move 1 => 3a744fd8
+target -1437 4712 2552 1095 => 3424ef1a
+move 1 => d2be0413
+target -1439 4708 2549 1096 => f29d47a
+move 1 => 501d6351
+target -1439 4711 2552 1097 => 31b67ee0
+move 1 => 44450c42
+target -1438 4707 2556 1098 => fcd82c45
+move 1 => ef41b4b
+target -1436 4705 2559 1099 => efa8af5c
+move 2 => 75d0b71a
+target -1437 4703 2558 1101 => 71ccdbf4
+move 3 => 26bc57a
+new 161 51 10205 1012 0 0 1000 15 -924 0 2179
+target -1556 719 8300 1000 => 1a0a92eb
+move 3 => aeb99c4e
+target -1555 722 8301 1003 => d6e879af
+move 3 => 93b474f6
+target -1553 720 8297 1006 => 8ad8d027
+move 3 => e2799bb7
+target -1554 717 8301 1009 => 756c8234
+move 3 => 630adf4a
+new 82 15 10846 1014 0 0 1000 116 -1424 0 9816
+target -1418 2012 4492 1000 => 778ff539
+move 3 => ea34e2e6
+target -1420 2016 4488 1003 => 6368e810
+move 1 => b1b17dc4
+target -1421 2020 4486 1004 => 8396a01
+move 2 => 2f6184bb
+target -1421 2016 4487 1006 => 735401d
+move 2 => 9884f766
+target -1423 2015 4490 1008 => e2b77f8b
+move 2 => 911af37d
+target -1425 2016 4494 1010 => 91a1dcd0
+move 2 => 453434de
+target -1425 2015 4498 1012 => cd90df0d
+move 1 => 5d9e61ed
+target -1425 2019 4501 1013 => a926dbba
+move 2 => 8ecf4a78
+new 40 9 11274 1094 0 0 1049 75 -1444 0 6988
+target -521 4631 10186 1049 => baa2a933
+move 1 => eafff531
+target -523 4629 10190 1050 => 853ec6b3
+move 2 => c17a6b37
+target -525 4631 10192 1052 => fa4a4eba
+move 2 => d27491e4
+target -526 4632 10193 1054 => 5d6405fc
+move 1 => db802a37
+target -524 4629 10197 1055 => 53986bef
+move 2 => 8c8dc1ed
+target -522 4625 10193 1057 => 22b216c5
+move 1 => 7235d907
+target -524 4626 10193 1058 => d7a84e50
+move 1 => c82cadc9
+target -524 4624 10190 1059 => e972677d
+move 3 => bb1ed5d1
+target -523 4627 10194 1062 => 73e40880
+move 2 => 55bd0d87
+target -523 4626 10198 1064 => 1111f9e8
+move 2 => 57dfacb0
+target -522 4629 10199 1066 => 629ba542
+move 1 => e756716b
+target -520 4629 10202 1067 => fa7b6fcd
+move 1 => ca2d1256
+target -522 4626 10200 1068 => 4f8a63eb
+move 2 => e97e806
+target -522 4623 10201 1070 => 99c97f80
+move 1 => 7bfaea46
+target -523 4622 10204 1071 => 35c09ed0
+move 1 => d04bd94c
+target -525 4622 10200 1072 => 6864dab5
+move 3 => 3c38de8d
+target -524 4626 10200 1075 => f03ea714
+move 3 => ce3894ad
+target -526 4627 10198 1078 => 5d0d8be6
+move 3 => c5f8b02a
+target -524 4629 10195 1081 => c95c9558
+move 1 => 378cad6d
+target -523 4628 10197 1082 => 4cd477a7
+move 1 => 34492198
+target -521 4627 10199 1083 => 5435e95d
+move 1 => 2d451ad7
+target -521 4626 10196 1084 => e644f996
+move 3 => 793c640d
+target -521 4623 10194 1087 => 4202114
+move 1 => 5f5b2080
+target -520 4620 10194 1088 => 91956a4d
+move 1 => edec7189
+target -519 4618 10192 1089 => e4befdd5
+move 3 => 22faf10c
+target -518 4621 10195 1092 => 9bfea1e
+move 3 => dfc334be
+new 7 45 4653 1044 0 0 1006 2 -1013 0 5976
+target -1674 10246 12018 1006 => 136e1011
+move 3 => fb960da7
+target -1674 10247 12021 1009 => 93d86064
+move 2 => 79a863f8
+target -1673 10244 12018 1011 => 30d3a3ca
+move 1 => b68ed57
+target -1671 10241 12022 1012 => c7da5be3
+move 1 => 3207cb29
+target -1672 10237 12025 1013 => 1b02a038
+move 2 => f2adb3fe
+target -1672 10236 12029 1015 => 1b7cfaf6
+move 2 => e7f6efad
+target -1672 10236 12033 1017 => 97bd241e
+move 1 => d45de295
+target -1674 10237 12035 1018 => 8b0b1af7
+move 3 => 4d908b5b
+target -1674 10240 12031 1021 => 83f6a99b
+move 2 => fe216e84
+target -1672 10242 12027 1023 => ca151b22
+move 3 => 4bda6160
+target -1672 10238 12030 1026 => 9c8cd918
+move 2 => 11cfa24d
+target -1674 10242 12026 1028 => eb2e7daf
+move 2 => 7f0688b8
+target -1673 10242 12026 1030 => b6f741b
+move 1 => c5655a35
+target -1671 10243 12024 1031 => c5070cfb
+move 1 => 394d4974
+target -1670 10243 12028 1032 => b89d8675
+move 2 => 17d166b3
+target -1668 10244 12024 1034 => c3ecaf04
+move 1 => 60ff1ba9
+target -1669 10241 12026 1035 => 69476c69
+move 3 => f200f0c1
+target -1671 10238 12029 1038 => dfc5af60
+move 2 => 5210ab51
+target -1672 10234 12028 1040 => b3804605
+move 1 => 1e21cc61
+target -1674 10234 12032 1041 => f8458ec8
+move 1 => 5cfecd00
+target -1675 10230 12031 1042 => 919ac11c
+move 2 => b490136d
+new 144 58 1852 1042 0 0 1023 79 -1453 0 3944
+target -601 3168 3389 1023 => ec5dfc25
+move 3 => 8e730b09
+target -600 3168 3392 1026 => 53856551
+move 2 => 52cde209
+target -598 3171 3392 1028 => a9284642
+move 3 => 9e0d74b
+target -599 3171 3395 1031 => 71e1665
+move 3 => aa0a828c
+target -597 3173 3393 1034 => 8eb24e08
+move 1 => a3712d0c
+target -597 3171 3390 1035 => ae4df3ec
+move 2 => 8f4eb248
+target -595 3169 3390 1037 => 4c3754bf
+move 2 => e2c4fceb
+target -596 3172 3391 1039 => 587311d8
+move 3 => 231eb378
+new 160 21 4628 1032 0 0 1013 63 -480 0 1342
+target -1916 11935 6903 1013 => 349d97e7
+move 2 => 4b1af0e8
+target -1916 11938 6902 1015 => 5c6b20ae
+move 2 => 18135a2c
+target -1915 11941 6902 1017 => 554a9fc4
+move 3 => 89bd67b4
+target -1916 11940 6904 1020 => 3975d912
+move 3 => e81d5277
+target -1914 11937 6908 1023 => af2c4167
+move 3 => c1025b51
+target -1914 11939 6908 1026 => a2f29a7d
+move 3 => 7c9d0fc0
+target -1912 11938 6912 1029 => 9fb1fed7
+move 2 => ed03a8b9
+target -1911 11942 6911 1031 => 88f7a7d1
+move 3 => a52cad14
+new 185 24 4965 1064 0 0 1035 55 -48 0 1925
+target -959 2874 5616 1035 => fef2bd7e
+move 1 => dccf8279
+target -958 2874 5613 1036 => 77354cff
+move 1 => 91139b05
+target -960 2874 5611 1037 => a0b9350e
+move 3 => 606fe663
+target -962 2878 5607 1040 => 72d0f99f
+move 2 => bd6e6660
+target -960 2877 5610 1042 => fc1cee0b
+move 3 => 1357faf8
+target -958 2874 5607 1045 => 5d03cd2f
+move 2 => a21601c9
+target -958 2875 5607 1047 => 679db2ce
+move 2 => a35cd588
+target -957 2877 5604 1049 => 716b9c43
+move 2 => afeeb406
+target -957 2875 5604 1051 => 66792d72
+move 1 => c9d3d53d
+target -959 2873 5607 1052 => cde30527
+move 3 => 7a0c43cc
+target -961 2874 5610 1055 => 4d5e12f
+move 1 => f0531c6c
+target -959 2871 5607 1056 => bc6061bc
+move 2 => 209f85c5
+target -960 2870 5606 1058 => 80548d6d
+move 2 => c10edd9c
+target -959 2874 5608 1060 => d6c4d75f
+move 1 => 63c56c15
+target -959 2871 5611 1061 => e5b7129f
+move 3 => 8c6e946f
+new 12 47 9652 1022 0 0 1013 153 -1048 0 2177
+target -95 3669 3269 1013 => 2d87108
+move 1 => ec15d4d8
+target -94 3667 3273 1014 => 4559b61
+move 1 => f5392cd0
+target -94 3670 3276 1015 => 5827affa
+move 1 => f5b508ea
+target -96 3669 3279 1016 => c87c654e
+move 3 => f388bd09
+target -98 3670 3278 1019 => ef2ccdec
+move 2 => d3cecc0c
+target -99 3674 3279 1021 => f944e8a1
+move 2 => 4a2fbba5
+new 186 48 5917 1097 0 0 1044 113 -537 0 9433
+target -1485 3521 8909 1044 => f75547ce
+move 3 => 7fa9d0a1
+target -1486 3518 8913 1047 => 4bac538
+move 1 => d6c7799a
+target -1486 3517 8914 1048 => 8295bba3
+move 3 => b4750fc0
+target -1486 3519 8912 1051 => d5ceb99
+move 3 => 300937ae
+target -1485 3520 8908 1054 => 533ab9da
+move 3 => 14acc2a
+target -1487 3522 8912 1057 => 1ef5fd86
+move 2 => 5a6f9a6d
+target -1487 3521 8909 1059 => ef9a5fac
+move 2 => 1ee6c6cf
+target -1488 3520 8905 1061 => 57b70e0f
+move 2 => 8f0129dc
+target -1489 3518 8903 1063 => a3da5844
+move 3 => f4b7c4bd
+target -1490 3516 8905 1066 => da6cb49d
+move 3 => a1f6ea7d
+target -1492 3513 8907 1069 => a32eff85
+move 2 => c454b42a
+target -1494 3512 8909 1071 => 1723b6d1
+move 2 => 889f22cd
+target -1496 3509 8909 1073 => 8aac9b5a
+move 3 => c2e15aa1
+target -1496 3512 8910 1076 => d0f159dc
+move 2 => 656d926c
+target -1495 3513 8913 1078 => f78dea80
+move 1 => 3e87922a
+target -1496 3515 8917 1079 => 29811e7f
+move 1 => 8484e028
+target -1498 3517 8919 1080 => c8af570a
+move 1 => f6ae6b2c
+target -1499 3514 8918 1081 => 4ae93a3
+move 3 => bce33057
+target -1500 3514 8921 1084 => a8831132
+move 2 => 7e995854
+target -1499 3514 8922 1086 => 993649a1
+move 1 => 7d4afa59
+target -1499 3516 8923 1087 => 49169927
+move 1 => d7bf133
+target -1498 3520 8922 1088 => b792ddff
+move 1 => 344ec9e2
+target -1500 3519 8918 1089 => e68439b0
+move 3 => bd5c16ce
+target -1500 3523 8914 1092 => 7ae66229
+move 3 => dbab70ef
+target -1500 3522 8913 1095 => 861675ba
+move 2 => 5863de01
+new 199 3 1461 1091 0 0 1045 208 -1727 0 7386
+target -528 4157 1145 1045 => bdd03066
+move 2 => ad36bca2
+target -530 4161 1141 1047 => d87eed8f
+move 2 => fcbbc3b5
+target -530 4157 1142 1049 => d73a451f
+move 1 => b6297d89
+target -532 4156 1143 1050 => a5ba9180
+move 3 => 8669a784
+target -533 4153 1147 1053 => 82750997
+move 2 => 89381a7e
+target -534 4149 1144 1055 => c03c689d
+move 1 => b256c0be
+target -533 4146 1147 1056 => 6418b12f
+move 1 => 67832f04
+target -532 4146 1145 1057 => 46f226c7
+move 2 => c46629ef
+target -532 4144 1149 1059 => a3af3e77
+move 1 => feb34272
+target -530 4144 1145 1060 => 7d3b751e
+move 1 => cee57926
+target -532 4146 1144 1061 => 70dbf45d
+move 1 => 40d1ea3a
+target -531 4143 1147 1062 => 1e350ec
+move 1 => 7120746f
+target -532 4143 1146 1063 => d2f3b39
+move 3 => fe67e7f4
+target -534 4147 1143 1066 => 239eefc4
+move 3 => 31e38ba4
+target -536 4143 1146 1069 => 1e839f4b
+move 1 => 87be8c5
+target -538 4139 1144 1070 => fbcd141d
+move 3 => 1c9989fb
+target -539 4135 1141 1073 => 8765141a
+move 2 => cba96d92
+target -540 4139 1140 1075 => b3a82b02
+move 3 => 403257e7
+target -540 4139 1139 1078 => b7d7b771
+move 2 => ac85f126
+target -542 4140 1136 1080 => 90a8082b
+move 3 => 304a9c91
+target -544 4141 1137 1083 => 8b16366a
+move 3 => 9f7256e
+target -543 4137 1138 1086 => a47dd03e
+move 3 => f36446a9
+target -543 4141 1139 1089 => 5e9a694a
+move 1 => e8293016
+target -541 4141 1138 1090 => 799e63e7
+move 3 => 55465a0a
+new 88 20 10396 1059 0 0 1018 138 -1619 0 925
+target -68 1355 13268 1018 => a2c0dba5
+move 3 => 47ebbf60
+target -69 1359 13268 1021 => 1a7004a3
+move 3 => 846b9bbb
+target -71 1359 13265 1024 => b82e31b2
+move 2 => 1b6e162
+target -72 1357 13262 1026 => d4c468b8
+move 1 => 6fde44e4
+target -70 1360 13265 1027 => 745dad8f
+move 3 => f0f01de3
+target -68 1359 13263 1030 => 1c993657
+move 2 => 46948da6
+target -67 1359 13267 1032 => 1c54a348
+move 2 => 92406079
+target -67 1360 13269 1034 => 872513b7
+move 1 => 2addd0f9
+target -67 1361 13270 1035 => ffdc663d
+move 1 => 38e89ddd
+target -65 1363 13267 1036 => d28bcd67
+move 2 => b1302f5e
+target -67 1361 13270 1038 => a686ed6d
+move 1 => 6826b136
+target -66 1359 13269 1039 => 4e4c4a40
+move 3 => 41e43294
+target -65 1359 13272 1042 => 27e78b75
+move 3 => aeb76dab
+target -64 1356 13269 1045 => f9fa0eb0
+move 1 => 9f15b2ef
+target -62 1358 13272 1046 => e42c4c63
+move 3 => f2d2a4e
+target -62 1354 13275 1049 => 30138d25
+move 2 => c76a9f33
+target -60 1351 13273 1051 => 42ab2826
+move 3 => 919382e0
+target -62 1348 13275 1054 => 8c128b7a
+move 1 => a5c3f33c
+target -63 1347 13273 1055 => 645cab4e
+move 2 => 786999d6
+target -64 1351 13272 1057 => ec49d81c
+move 3 => 816544c5
+new 9 62 1238 1092 0 0 1033 75 -1979 0 9878
+target -1678 9648 650 1033 => 76952e66
+move 2 => e573ae45
+target -1678 9645 649 1035 => 1a4ccfa8
+move 3 => 6feb84ec
+target -1676 9644 652 1038 => 48118a38
+move 2 => 13f3557a
+target -1674 9640 652 1040 => b1bf122
+move 3 => b021c7ff
+target -1676 9636 649 1043 => ca7d39e8
+move 2 => 5753e6af
+target -1676 9640 647 1045 => 655ec7b5
+move 1 => acba0f06
+target -1675 9644 645 1046 => ff233846
+move 1 => 9a3a0b99
+target -1673 9645 645 1047 => 10e536f7
+move 1 => 39eed341
+target -1671 9641 648 1048 => f6dacc42
+move 2 => e101a34d
+target -1673 9644 650 1050 => 78889cb8
+move 2 => b0f512d
+target -1671 9646 646 1052 => e05e1869
+move 2 => e80f4288
+target -1669 9644 642 1054 => 18f4e8a2
+move 1 => 9fd49790
+target -1670 9642 646 1055 => ae528957
+move 2 => bb5d8cb7
+target -1671 9638 646 1057 => ea20491f
+move 1 => bee6e7f7
+target -1672 9634 646 1058 => 2d3ec212
+move 2 => 99b97570
+target -1672 9638 645 1060 => 27e792b3
+move 3 => a4e24f26
+target -1674 9637 646 1063 => c1cde3a9
+move 2 => bcd166fc
+target -1672 9639 649 1065 => f6b3b4aa
+move 1 => c9722687
+target -1671 9636 650 1066 => 4ea3b035
+move 3 => e22f94cf
+target -1669 9640 652 1069 => c664bf2a
+move 3 => 16f16e95
+target -1667 9644 648 1072 => fa095d33
+move 1 => 3e5c8635
+target -1666 9640 650 1073 => 5badf9bf
+move 2 => 7d53545
+target -1666 9636 647 1075 => 6b0acccf
+move 3 => 3ec65ec6
+target -1664 9632 645 1078 => ffc116ec
+move 1 => f23a1723
+target -1665 9630 642 1079 => 5ad69dd5
+move 1 => 3cc6a53f
+target -1666 9634 644 1080 => a7be497b
+move 3 => 8215527
+target -1668 9638 646 1083 => ec440b7e
+move 3 => 27e50dce
+target -1670 9639 642 1086 => 5426b87f
+move 2 => b3647f2a
+target -1669 9635 641 1088 => 7eac173e
+move 1 => e6741f55
+target -1669 9634 637 1089 => e82e954a
+move 2 => 256ba317
+target -1668 9631 640 1091 => 50393b8a
+move 2 => bf1c4ce
+new 114 27 1129 1057 0 0 1016 103 -1571 0 1276
+target -1527 6370 5085 1016 => ae57f043
+move 3 => 39750d54
+target -1528 6374 5089 1019 => 8d254333
+move 2 => fb0a77d4
+target -1528 6378 5092 1021 => 7e417a45
+move 1 => 37667d8a
+target -1526 6376 5095 1022 => eb1ba39c
+move 2 => 9cedb4e3
+target -1528 6380 5095 1024 => 330e2efd
+move 3 => 1a3f6ac9
+target -1526 6376 5093 1027 => e144f9bc
+move 2 => a1b59e6d
+target -1527 6376 5093 1029 => 9c377ba3
+move 3 => 513ba674
+target -1528 6375 5096 1032 => 8cd8f161
+move 2 => 813f5f32
+target -1530 6377 5098 1034 => c601cdfe
+move 3 => 39a6a8f
+target -1528 6379 5096 1037 => cd43ec8e
+move 3 => 735165b5
+target -1530 6380 5095 1040 => afb91d36
+move 2 => 4696ba6e
+target -1529 6383 5099 1042 => c38e3495
+move 1 => 125e2821
+target -1528 6382 5100 1043 => bafb4848
+move 1 => 74a2cd76
+target -1527 6378 5101 1044 => 5b15971e
+move 3 => 7721f137
+target -1526 6381 5103 1047 => 2ebbbdb8
+move 3 => cca3e176
+target -1528 6377 5102 1050 => 78d23b0a
+move 2 => 2e35970f
+target -1528 6375 5106 1052 => c6f65ac0
+move 2 => 1ddb2fc6
+target -1526 6374 5105 1054 => b609c6fb
+move 3 => 24eae27a
+new 166 20 10366 1046 0 0 1021 57 -1944 0 3351
+target -1996 12593 4668 1021 => ccf05795
+move 1 => 189b4a57
+target -1995 12589 4669 1022 => 7ef33d96
+move 2 => dbee943
+target -1995 12586 4668 1024 => 9b042aa9
+move 1 => 6b70f08
+target -1995 12582 4669 1025 => 5d829100
+move 1 => 1edb8d30
+target -1997 12586 4671 1026 => 4d16d2bc
+move 3 => 3571c9f6
+target -1996 12587 4667 1029 => 78c0f9d9
+move 3 => 4564a793
+target -1996 12587 4664 1032 => 72c11598
+move 2 => f098ba7e
+target -1997 12590 4664 1034 => d76b4521
+move 2 => 177cd062
+target -1995 12591 4660 1036 => 6165377d
+move 3 => 247dbb1
+target -1994 12588 4660 1039 => 7b9bdd78
+move 3 => 9d446ac5
+target -1995 12587 4656 1042 => affe01ae
+move 2 => ebc042df
+target -1996 12584 4656 1044 => f31d3a77
+move 1 => 950ba43f
+target -1996 12588 4657 1045 => 2af8c809
+move 3 => b62d3c82
+new 17 52 12310 1096 0 0 1034 87 -910 0 10768
+target -1305 11518 4285 1034 => 38b1efe9
+move 3 => 637e4a7d
+target -1305 11515 4281 1037 => 4986de39
+move 3 => 506abc6c
+target -1307 11513 4277 1040 => 69550c05
+move 2 => d75e71aa
+target -1307 11511 4280 1042 => 71f4dbac
+move 3 => 24341ebd
+target -1308 11510 4276 1045 => 5b0fa69e
+move 1 => 684c5329
+target -1308 11507 4277 1046 => d0bb8517
+move 2 => 8b70ee18
+target -1310 11504 4281 1048 => df64376
+move 2 => cb1efff8
+target -1312 11505 4285 1050 => 8184e4e0
+move 2 => 844af4b7
+target -1313 11508 4284 1052 => 73f26232
+move 1 => 60f027e0
+target -1311 11505 4288 1053 => 8fced272
+move 2 => 51356a6d
+target -1312 11505 4284 1055 => 56dff39e
+move 1 => e23e5ee7
+target -1313 11501 4287 1056 => 53d59ddb
+move 1 => ecb66596
+target -1313 11500 4290 1057 => 65b5f7fc
+move 1 => 6db4ee77
+target -1313 11499 4286 1058 => a04d9f86
+move 1 => 56dea844
+target -1315 11495 4290 1059 => def09ba0
+move 2 => 4f18c71c
+target -1314 11494 4287 1061 => 423cf3ac
+move 3 => 93893e34
+target -1314 11498 4288 1064 => a135627e
+move 3 => 869e2abb
+target -1315 11494 4288 1067 => 39e9492
+move 1 => 560b8a26
+target -1313 11496 4292 1068 => 5b5dd6bb
+move 2 => f0bb27bc
+target -1315 11494 4291 1070 => 3985d54d
+move 3 => cb33a8f5
+target -1316 11498 4288 1073 => ebca9ac5
+move 1 => 3f02f158
+target -1314 11502 4289 1074 => 4719fa51
+move 2 => 9a31576c
+target -1316 11503 4292 1076 => afa19e99
+move 1 => f68c46ed
+target -1314 11501 4291 1077 => 766d4407
+move 2 => e7fdea2a
+target -1316 11501 4289 1079 => b20b9556
+move 3 => a03231cb
+target -1314 11498 4288 1082 => bd6012a5
+move 1 => 3464386c
+target -1315 11498 4287 1083 => f776c333
+move 1 => 811fe10e
+target -1317 11501 4284 1084 => a098c2ef
+move 3 => 95753152
+target -1316 11497 4288 1087 => f1c2eda7
+move 2 => b59b0522
+target -1315 11494 4289 1089 => e8c1a22b
+move 2 => f3c7b0bc
+target -1315 11492 4289 1091 => 4c382211
+move 2 => 55081dc
+target -1316 11496 4290 1093 => bd653051
+move 1 => f2708b8a
+target -1315 11493 4286 1094 => c233b03
+move 2 => debe7ec2
+new 184 21 107 1040 0 0 1014 169 -1571 0 194
+target -1677 1429 154 1014 => b0415765
+move 1 => cedc8fde
+target -1675 1428 151 1015 => 8019dfb0
+move 1 => f37fa371
+target -1676 1431 154 1016 => aa7dcd1d
+move 3 => 27e22329
+target -1677 1430 150 1019 => 3e395453
+move 1 => 4b1cc5fb
+target -1679 1434 147 1020 => 8b9a60c0
+move 1 => 786cf9c
+target -1680 1436 147 1021 => 95bfd652
+move 1 => 3abfea3a
+target -1678 1434 143 1022 => f6401a23
+move 2 => ed2dbf8b
+target -1679 1433 145 1024 => 6e5ec540
+move 2 => 45d0a704
+target -1680 1433 148 1026 => b1518ccf
+move 3 => dc092464
+target -1680 1436 147 1029 => 22594a5b
+move 1 => b824c02d
+target -1680 1435 146 1030 => a51b7ccd
+move 2 => a584b853
+target -1679 1434 150 1032 => e1c3cd10
+move 1 => 6d8aabd9
+target -1677 1430 154 1033 => 7ce2e4cf
+move 1 => f016d591
+target -1678 1431 151 1034 => 4510d557
+move 1 => d0739e90
+target -1677 1427 155 1035 => c7b538e0
+move 1 => ca5e104e
+target -1678 1424 155 1036 => add46901
+move 1 => 8c87dc02
+target -1680 1424 151 1037 => 15e9ed0c
+move 2 => 288306d6
+target -1682 1421 154 1039 => 3cf7409d
+move 3 => 909421ce
+new 96 50 2196 1082 0 0 1043 239 -32 0 12874
+target -1119 5852 7662 1043 => 3619ca9
+move 2 => 7c548ae7
+target -1119 5853 7660 1045 => 9d58f994
+move 1 => 684f1e2d
+target -1121 5854 7664 1046 => 278d46a4
+move 3 => e010a593
+target -1123 5857 7666 1049 => ade1577c
+move 2 => f815c0ad
+target -1123 5857 7668 1051 => 15f345cb
+move 1 => 23317959
+target -1124 5856 7664 1052 => 42f9e068
+move 2 => 8d2e264d
+target -1124 5855 7668 1054 => 2a265f24
+move 3 => 835a2ba7
+target -1125 5857 7672 1057 => 7d518cec
+move 2 => 37d3cf90
+target -1125 5854 7672 1059 => 39fcd776
+move 1 => 8e11344c
+target -1123 5852 7672 1060 => 3f4a073f
+move 2 => 1823ce42
+target -1125 5854 7676 1062 => 40a0ebbe
+move 3 => 9ea257ee
+target -1127 5856 7673 1065 => 819d9b73
+move 3 => 9c81a8b7
+target -1128 5853 7673 1068 => 30fbd560
+move 2 => 615ac5cc
+target -1128 5856 7675 1070 => 673990a9
+move 3 => 8a42c0f5
+target -1126 5852 7671 1073 => daf844a
+move 1 => 2e6a7ff0
+target -1124 5851 7671 1074 => 5c177796
+move 1 => 9c596bb9
+target -1124 5854 7668 1075 => 34d5022a
+move 1 => ad02a823
+target -1126 5854 7665 1076 => 220bf34
+move 3 => 42ae7a2e
+target -1128 5853 7666 1079 => 5f3e2577
+move 3 => 5fbd973b
+new 36 55 5408 1046 0 0 1016 93 -745 0 4424
+target -1494 2885 11961 1016 => dd523bd3
+move 3 => 8a68e2c2
+target -1493 2888 11964 1019 => 25eab575
+move 1 => f8784975
+target -1494 2888 11962 1020 => 74692195
+move 2 => 914b09a
+target -1496 2885 11963 1022 => aae7e63f
+move 2 => e84dcf46
+target -1496 2882 11959 1024 => 641c49a
+move 2 => 2a2f6fd1
+target -1496 2879 11955 1026 => 9de81331
+move 3 => 50584d50
+target -1497 2879 11956 1029 => 3993d7f4
+move 1 => a4352fbd
+target -1496 2882 11957 1030 => 435705b8
+move 2 => d49f1432
+target -1498 2878 11953 1032 => bc9f32b4
+move 2 => 3fe35c05
+target -1500 2877 11957 1034 => e536330a
+move 2 => 51781e4c
+target -1500 2879 11961 1036 => 63f993b5
+move 1 => fa473347
+target -1501 2880 11961 1037 => db0e54c1
+move 2 => 1c78021c
+target -1503 2876 11961 1039 => a542e3ce
+move 1 => 2074d450
+target -1502 2876 11958 1040 => 793b77c3
+move 2 => 300de871
+target -1504 2878 11962 1042 => ad67e0e3
+move 1 => 6d9cf220
+target -1504 2874 11962 1043 => eb844a7e
+move 3 => 17766b0d
+new 166 41 3659 1079 0 0 1042 163 -1155 0 11957
+target -1777 11326 120 1042 => aab4865
+move 1 => 3bfd2570
+target -1775 11326 120 1043 => 39c00c85
+move 1 => 3a5bc56a
+target -1775 11329 123 1044 => eee51662
+move 3 => 5546af79
+target -1777 11331 120 1047 => c12ffc71
+move 3 => c714b183
+target -1778 11334 118 1050 => 658a0cc1
+move 3 => b59b6ffd
+target -1779 11335 122 1053 => a050a235
+move 1 => 91ded89d
+target -1780 11339 119 1054 => e5ea58e0
+move 2 => 7641f6a1
+target -1781 11336 117 1056 => e571d2d4
+move 3 => 5a9c4e3b
+target -1782 11339 117 1059 => e4d0a509
+move 2 => 48367a0
+target -1783 11335 121 1061 => c6cd2e17
+move 2 => 358a218e
+target -1782 11334 117 1063 => d988e575
+move 2 => 84ca869e
+target -1782 11331 117 1065 => c6025fc8
+move 3 => 3d9ea757
+target -1783 11333 117 1068 => ac40ef7d
+move 1 => 8e10eb34
+target -1781 11333 121 1069 => 4f7a1980
+move 2 => daf0bb17
+target -1782 11332 121 1071 => 9266fd49
+move 3 => 4debe307
+target -1783 11336 117 1074 => dd33d07a
+move 3 => f4e95ee2
+target -1781 11335 118 1077 => 1530e801
+move 2 => 241ea0a1
+new 102 14 12411 1082 0 0 1041 45 -1578 0 9518
+target -812 8698 907 1041 => 8bbcc5e1
+move 2 => ebd44571
+target -810 8699 908 1043 => 4f2ba3cd
+move 2 => 8685dae3
+target -809 8696 904 1045 => aae0d628
+move 2 => 26cc44b4
+target -808 8696 908 1047 => c8490f5d
+move 3 => eff7d3ed
+target -808 8696 904 1050 => e73c5b07
+move 1 => df3d8efb
+target -809 8697 906 1051 => 1da637f7
+move 1 => 8cdcd680
+target -808 8694 902 1052 => c0dd3cff
+move 1 => 865cd685
+target -810 8691 903 1053 => d2787808
+move 3 => 52bdaee3
+target -810 8690 906 1056 => 4333d2a0
+move 1 => fa71f28c
+target -812 8687 908 1057 => 6d5492da
+move 2 => 2d2cb399
+target -813 8689 908 1059 => 5065e947
+move 3 => 55d8fc5e
+target -811 8692 911 1062 => f7dd4286
+move 3 => c4fc2aea
+target -811 8692 915 1065 => 63e3cb67
+move 2 => 4fdfb793
+target -809 8695 919 1067 => dd2f09e
+move 3 => fa485640
+target -808 8694 915 1070 => 587247c8
+move 1 => 5d1921e5
+target -806 8698 915 1071 => f5504683
+move 1 => 8b2b7e5c
+target -805 8699 918 1072 => ea03a2d7
+move 3 => f90459b8
+target -807 8696 918 1075 => de7075f5
+move 1 => c69e133a
+target -805 8693 920 1076 => 5c6dec82
+move 1 => 8a84f81b
+target -805 8694 919 1077 => ddaa7256
+move 1 => eb613789
+target -806 8695 922 1078 => 47a26acc
+move 3 => fb03466c
+target -805 8696 921 1081 => 5dff5aa2
+move 3 => 1bdfafde
+new 77 35 483 1052 0 0 1024 229 -454 0 5637
+target -1139 11902 3382 1024 => 77f6cd60
+move 2 => bae04283
+target -1139 11898 3382 1026 => 5b877757
+move 1 => ac2b3595
+target -1141 11901 3383 1027 => 57ce4b01
+move 1 => fc1bbec6
+target -1140 11903 3379 1028 => 37d63430
+move 3 => 57533abb
+target -1141 11901 3376 1031 => 9616a057
+move 1 => e4985b54
+target -1140 11901 3380 1032 => 8ce71814
+move 1 => 8c16e171
+target -1140 11898 3379 1033 => 1b78994e
+move 1 => 9b3e8d5a
+target -1142 11894 3380 1034 => 7131b5
+move 1 => fd9e1ef1
+target -1140 11892 3379 1035 => f83efb91
+move 2 => 691677fc
+target -1141 11888 3382 1037 => 5cd8a2fa
+move 3 => 3272cc05
+target -1139 11890 3380 1040 => 28da9aaf
+move 2 => 7fc502cf
+target -1139 11892 3384 1042 => f1db9fce
+move 3 => 73b7de44
+target -1137 11895 3380 1045 => aad692e3
+move 1 => e39f610c
+target -1136 11899 3382 1046 => cabeee87
+move 2 => c97752dc
+target -1137 11897 3386 1048 => 5930544d
+move 3 => 66d44581
+target -1137 11896 3386 1051 => f7c1296
+move 2 => acf05d6c
+new 198 10 7031 1052 0 0 1005 96 -1269 0 11690
+target -142 6093 3885 1005 => 40577d25
+move 3 => ce818922
+target -142 6092 3888 1008 => 8709bae
+move 1 => 8a2f9671
+target -142 6093 3891 1009 => 1c98d3eb
+move 3 => d1a67272
+target -142 6092 3894 1012 => a53cf767
+move 1 => 4a24c814
+target -144 6096 3892 1013 => bef502d3
+move 1 => 19aa217b
+target -142 6096 3890 1014 => f8fe3929
+move 3 => ac7d685f
+target -144 6095 3888 1017 => 622022f
+move 3 => 3bb42b2f
+target -144 6099 3892 1020 => 4f01421d
+move 3 => 1e1efbf2
+target -145 6103 3893 1023 => 5b0ebb2
+move 1 => 6f48255d
+target -145 6103 3896 1024 => bc1c1dc8
+move 1 => 1e0e1723
+target -147 6102 3897 1025 => c137135e
+move 2 => 1800ca8c
+target -149 6100 3894 1027 => bb51b804
+move 2 => 18b57045
+target -150 6102 3895 1029 => 8f102e37
+move 2 => 9dfdb65c
+target -152 6102 3894 1031 => e20e120
+move 2 => 1b373ea4
+target -152 6105 3892 1033 => 9b5bc569
+move 3 => 8f2fdc16
+target -153 6103 3895 1036 => 4712a710
+move 1 => 251333c5
+target -154 6106 3897 1037 => 18ef5d9b
+move 3 => e6fe5a26
+target -153 6110 3901 1040 => 188bea38
+move 1 => addcb21c
+target -152 6110 3898 1041 => 285975c6
+move 1 => a5c7213b
+target -151 6106 3897 1042 => 340e9663
+move 3 => bc06d1ec
+target -151 6102 3895 1045 => 132a96d1
+move 3 => 9a93fb35
+target -149 6099 3898 1048 => 471d01ee
+move 3 => 1eaad7c5
+target -147 6100 3900 1051 => 27cafaa6
+move 2 => e785aa99
+new 115 60 11744 1069 0 0 1039 222 -17 0 11044
+target -1680 325 12957 1039 => 52ca9a31
+move 3 => e0194047
+target -1680 327 12954 1042 => 7d63e9e1
+move 2 => 74314cde
+target -1680 326 12957 1044 => 2463111c
+move 3 => 2fc02627
+target -1678 330 12958 1047 => 2824b47c
+move 2 => 7ca24854
+target -1680 332 12957 1049 => 850b1f9d
+move 2 => 1431338f
+target -1678 329 12953 1051 => 71fc4129
+move 1 => 816f78f
+target -1676 330 12956 1052 => 997c753
+move 1 => 7acc42fc
+target -1676 328 12954 1053 => 9d0afe09
+move 3 => c8a8a9ef
+target -1678 328 12954 1056 => df9beda6
+move 2 => bf8526c5
+target -1680 331 12950 1058 => d11a380b
+move 2 => 7ac6fd30
+target -1678 333 12953 1060 => f76fd78
+move 2 => cc45ceb6
+target -1679 331 12957 1062 => 82fa9335
+move 2 => 8f0374d6
+target -1679 333 12959 1064 => 7356f5da
+move 1 => b770cccf
+target -1677 333 12957 1065 => c3b4f1a0
+move 2 => 54ef9c88
+target -1679 337 12954 1067 => 903c338d
+move 3 => bb0557b8
+new 158 4 12987 1051 0 0 1038 82 -1058 0 7292
+target -1727 11883 6277 1038 => 60c38450
+move 1 => 97dd3c3d
+target -1727 11885 6274 1039 => f6fea400
+move 3 => 77fe62b6
+target -1729 11884 6271 1042 => eabd7575
+move 3 => 9b5d77fa
+target -1731 11882 6271 1045 => b2f15e46
+move 1 => f3eb3912
+target -1732 11881 6275 1046 => 4875fc93
+move 3 => 16eb63c7
+target -1731 11883 6271 1049 => bdb44a67
+move 1 => f33da93d
+target -1729 11882 6275 1050 => c54e2a24
+move 3 => b45533a8
+new 69 3 12636 1028 0 0 1014 56 -1298 0 10477
+target -1404 2290 823 1014 => 97eae4d8
+move 1 => 2fc519c
+target -1402 2292 820 1015 => f21d6ea0
+move 2 => 8e3533ca
+target -1402 2291 821 1017 => 17fc6f22
+move 1 => dcff9912
+target -1404 2291 825 1018 => 83a9995e
+move 2 => 9c6d8fb
+target -1404 2291 821 1020 => e475395e
+move 2 => b4e60397
+target -1404 2293 819 1022 => 5dd4e168
+move 3 => 925d59d0
+target -1405 2297 815 1025 => 19ceba79
+move 3 => c462bb7f
+new 165 61 7568 1036 0 0 1024 181 -830 0 2576
+target -1214 1287 615 1024 => d93cf73d
+move 1 => 83d2bafd
+target -1214 1291 616 1025 => fa78021
+move 2 => 331a7bdb
+target -1214 1295 619 1027 => 9d44d3c9
+move 1 => 6a1bf822
+target -1216 1299 621 1028 => af21ce94
+move 2 => 44b25035
+target -1215 1298 625 1030 => afde4b0d
+move 3 => 79014e34
+target -1214 1294 627 1033 => 225181e2
+move 2 => ba01f1cd
+target -1212 1293 627 1035 => d7698cd2
+move 1 => 2cddd43f
+new 33 25 3205 1081 0 0 1019 144 -376 0 1517
+target -182 1006 12143 1019 => d55cc6f1
+move 3 => 58c03e12
+target -184 1007 12146 1022 => 45271a9e
+move 3 => 85490992
+target -186 1004 12150 1025 => 1b1e8d09
+move 3 => cfc86395
+target -188 1003 12151 1028 => 903a0d0a
+move 3 => 4da0cb33
+target -187 1006 12152 1031 => c932deb3
+move 1 => da780bb0
+target -188 1003 12151 1032 => ec1ebaa
+move 1 => fe197d33
+target -190 999 12147 1033 => abeba2fe
+move 3 => 583e0a1b
+target -191 1000 12145 1036 => 937a81ce
+move 3 => 5876825d
+target -189 1004 12146 1039 => 6ea730f2
+move 1 => 6074e7cf
+target -190 1002 12147 1040 => c29ca72d
+move 3 => 4121ad6b
+target -191 1006 12145 1043 => 8616d0ae
+move 3 => 8a2e2879
+target -190 1010 12146 1046 => 2a405bc3
+move 3 => c02e8249
+target -192 1011 12142 1049 => a25b27ad
+move 2 => 3e18d9e8
+target -191 1007 12142 1051 => 428e1822
+move 2 => 7fb76bb8
+target -192 1007 12138 1053 => de68337c
+move 3 => 1ca9cb88
+target -190 1011 12139 1056 => b55e75cd
+move 3 => 52adc137
+target -190 1010 12139 1059 => a6c2adac
+move 3 => 470d0498
+target -188 1010 12137 1062 => fdb31df8
+move 2 => f1990bd2
+target -189 1007 12138 1064 => 7672253f
+move 1 => 8910ad09
+target -191 1004 12139 1065 => 581bc2cd
+move 1 => c44c59e5
+target -191 1001 12139 1066 => 20515f0f
+move 3 => ca22647
+target -190 997 12143 1069 => b1c28c5f
+move 1 => dd56047a
+target -189 1000 12140 1070 => d305d653
+move 3 => 602021b0
+target -189 1003 12140 1073 => 91473fae
+move 3 => 9c5d54e3
+target -188 1001 12137 1076 => f20fa55b
+move 1 => b57cda2f
+target -190 1001 12137 1077 => 97334525
+move 2 => b4304a3b
+target -190 997 12137 1079 => b191b396
+move 3 => 798d5b69
+new 178 59 2068 1097 0 0 1049 136 -1451 0 6984
+target -323 7995 8900 1049 => 3c6f118f
+move 3 => bbefa572
+target -324 7991 8902 1052 => 899d019b
+move 3 => 10008bc
+target -325 7987 8903 1055 => c8da1287
+move 3 => 4a6dc6a7
+target -323 7991 8906 1058 => 33ab86ee
+move 1 => 53c2743
+target -322 7989 8906 1059 => c0435f1c
+move 1 => 398653ed
+target -322 7985 8905 1060 => 27c1bc6d
+move 1 => a3cc6fbd
+target -320 7985 8901 1061 => 15fb98f1
+move 3 => d6e07496
+target -321 7989 8898 1064 => 2062f266
+move 2 => e89f086c
+target -321 7988 8901 1066 => 4bc57f09
+move 2 => 283b69ae
+target -319 7987 8900 1068 => 6d75798d
+move 3 => 579f2d46
+target -318 7991 8898 1071 => b79534c5
+move 3 => 5b342df6
+target -316 7989 8901 1074 => f4737cc4
+move 2 => f831043
+target -314 7992 8899 1076 => 5fa7019c
+move 2 => 2b7f7f6b
+target -312 7996 8895 1078 => 92fdafaa
+move 2 => 7138dd0e
+target -312 7996 8895 1080 => 85e3f5c2
+move 1 => 4415bfde
+target -310 7995 8895 1081 => 889b004e
+move 1 => 4553d350
+target -311 7997 8892 1082 => bca378ef
+move 2 => bd824eb7
+target -313 8000 8893 1084 => 1fa1306c
+move 1 => 21e7b5c2
+target -313 8001 8894 1085 => 8faa9ae4
+move 3 => f98e5dd8
+target -313 8004 8896 1088 => e0b4d780
+move 2 => 44431cb8
+target -311 8001 8899 1090 => 18058a1c
+move 1 => d7c4e567
+target -311 8000 8899 1091 => 42e4577e
+move 3 => 93410139
+target -313 8001 8903 1094 => 3f607d68
+move 2 => f64f6ce1
+target -314 7998 8901 1096 => 15a6eaf2
+move 1 => 92f813fb
+new 103 15 6114 1027 0 0 1008 14 -853 0 8847
+target -1931 2445 8006 1008 => d862fb8
+move 3 => 2b0c94d
+target -1931 2449 8002 1011 => 3a1d781d
+move 3 => e0f5b526
+target -1932 2448 7999 1014 => eb333582
+move 3 => 706cbe66
+target -1930 2450 8003 1017 => f5a7eaf
+move 1 => 5e78aa1b
+target -1931 2453 8006 1018 => df6e1639
+move 2 => b34ff579
+target -1930 2456 8004 1020 => 14fd929c
+move 2 => 57ad6d06
+target -1929 2452 8005 1022 => 5b3639e5
+move 1 => d93b9def
+target -1927 2451 8005 1023 => b430d28b
+move 1 => df62fe21
+target -1929 2449 8003 1024 => 74c9d443
+move 3 => 1b07950e
+new 108 53 11954 1034 0 0 1001 152 -974 0 12278
+target -1447 5870 13048 1001 => d3680915
+move 3 => b023cc3a
+target -1448 5869 13046 1004 => 498e2437
+move 1 => 9bad6b1d
+target -1449 5873 13048 1005 => fc8a3bb6
+move 2 => b7b5dce3
+target -1448 5871 13051 1007 => 3a720bff
+move 2 => b553b858
+target -1449 5867 13055 1009 => 491c0c2d
+move 1 => 46669851
+target -1451 5869 13054 1010 => 92413a65
+move 1 => 717f4eee
+target -1450 5865 13057 1011 => 1ca84dde
+move 3 => e0589792
+target -1448 5868 13057 1014 => 9fe6eba
+move 1 => e33a874f
+target -1446 5870 13053 1015 => 7f1b96a8
+move 2 => 24e450d2
+target -1445 5869 13055 1017 => d9cff7e2
+move 3 => 1bb5a4c0
+target -1443 5869 13058 1020 => 4c4a119
+move 2 => 9e7e0bc3
+target -1443 5872 13057 1022 => 81cafda9
+move 3 => 17a7aa03
+target -1442 5873 13054 1025 => f391ee22
+move 1 => 1a5f831f
+target -1444 5874 13058 1026 => 54db5adc
+move 3 => 4ed81372
+target -1446 5875 13060 1029 => a36fb3c3
+move 2 => 9b2b99a4
+target -1447 5878 13064 1031 => e4aa83cd
+move 1 => a93496cd
+target -1447 5876 13064 1032 => 14d139e2
+move 1 => 404a8660
+target -1447 5875 13063 1033 => 8c7921f7
+move 3 => ae5f870b
+new 99 9 7317 1063 0 0 1020 109 -891 0 11171
+target -1200 2464 5480 1020 => ef287d9
+move 3 => dd3c5fcc
+target -1200 2466 5480 1023 => 570bedfe
+move 3 => 33e00624
+target -1201 2463 5477 1026 => 1e7fa74a
+move 3 => a7b77aff
+target -1201 2463 5473 1029 => 2526f7d7
+move 3 => 591485e6
+target -1200 2462 5474 1032 => 2ec3ad43
+move 1 => 40b01f3b
+target -1198 2460 5474 1033 => 8612444e
+move 2 => c6fc97eb
+target -1198 2461 5477 1035 => cd1e052b
+move 2 => c29e49bb
+target -1197 2463 5474 1037 => e2d7e72a
+move 2 => 76f10915
+target -1198 2460 5478 1039 => 2df5cb04
+move 2 => e2803b55
+target -1198 2462 5480 1041 => b3a827ef
+move 2 => 8f726d3e
+target -1197 2464 5476 1043 => 4e0bd721
+move 1 => 7fabb087
+target -1195 2460 5478 1044 => e5630e24
+move 1 => e6fbe1e0
+target -1195 2459 5482 1045 => 1323f3c7
+move 1 => 4ceb0e8d
+target -1193 2456 5478 1046 => ebe90349
+move 2 => 5227816f
+target -1193 2457 5475 1048 => 8c59cf8f
+move 3 => 11e333f4
+target -1192 2460 5472 1051 => b8bba05
+move 3 => f4597a87
+target -1192 2458 5468 1054 => 19c5b2da
+move 2 => 3787392b
+target -1193 2457 5466 1056 => 4426c267
+move 3 => 825b2c41
+target -1195 2457 5465 1059 => f14ea304
+move 2 => f5a78216
+target -1197 2453 5467 1061 => 1cc95e50
+move 2 => d88588b0
+new 54 43 1860 1075 0 0 1030 7 -684 0 7171
+target -1603 10454 9122 1030 => af3bb927
+move 3 => fa624d12
+target -1601 10450 9120 1033 => 2161a8a2
+move 1 => 2734396d
+target -1601 10448 9116 1034 => d533a9c2
+move 2 => b815fa46
+target -1603 10449 9112 1036 => a9777b4f
+move 3 => 3bb1a39b
+target -1604 10449 9111 1039 => a480804d
+move 3 => b01de960
+target -1604 10447 9108 1042 => f00b60d4
+move 1 => de835c4f
+target -1604 10450 9105 1043 => 4bf72298
+move 3 => 59a8ebfc
+target -1604 10447 9103 1046 => 3d6fa2bd
+move 1 => 11ec9c7
+target -1605 10443 9099 1047 => e7e32fc8
+move 1 => 3942ac57
+target -1603 10445 9095 1048 => a5cedffc
+move 1 => e8160cfa
+target -1604 10443 9093 1049 => fb60c8c3
+move 1 => 112bf27
+target -1602 10443 9090 1050 => 7b700b0e
+move 2 => 574668ff
+target -1603 10447 9086 1052 => 87512b09
+move 1 => 14b1c4e9
+target -1603 10451 9083 1053 => 5c59959f
+move 3 => e4420875
+target -1601 10447 9085 1056 => b12ad134
+move 1 => 855ee6f3
+target -1599 10446 9086 1057 => 6812d8f8
+move 3 => c79ced50
+target -1599 10442 9089 1060 => ab2eb74e
+move 3 => 8cc92d4e
+target -1600 10444 9087 1063 => 1e9cc86d
+move 2 => eec2d8a7
+target -1598 10441 9084 1065 => ec40771c
+move 2 => a5c78a1c
+target -1597 10442 9084 1067 => 1b9baaa9
+move 1 => 875a6b10
+target -1598 10438 9082 1068 => 6e934e01
+move 3 => 69f57cee
+target -1599 10441 9079 1071 => b4f9238
+move 2 => 814ba551
+target -1597 10441 9081 1073 => 26e8ae6b
+move 1 => c90376a9
+target -1597 10440 9079 1074 => dc809e19
+move 3 => 5edc0e04
+new 96 25 5726 1071 0 0 1049 51 -38 0 604
+target -738 10441 11477 1049 => f4b214f9
+move 3 => c6f6ca80
+target -739 10439 11477 1052 => c2d7411d
+move 3 => d4ff7392
+target -738 10435 11480 1055 => 2574732f
+move 3 => d0df9337
+target -736 10439 11479 1058 => 876058fe
+move 1 => 2decffb2
+target -736 10437 11476 1059 => 53a601d1
+move 3 => 30206987
+target -737 10438 11475 1062 => 522cd3e7
+move 2 => 8c5e2277
+target -739 10435 11472 1064 => d8be6568
+move 2 => add10715
+target -737 10431 11471 1066 => 6165ae03
+move 1 => 7961cfbb
+target -739 10434 11474 1067 => f6f34a7d
+move 2 => 667f3080
+target -737 10430 11473 1069 => cacb30d8
+move 1 => cde444a1
+target -736 10431 11472 1070 => fdc4a9c6
+move 3 => 9c464b84
+new 108 59 6686 1035 0 0 1023 195 -1681 0 8076
+target -424 12975 6865 1023 => f7be4b5a
+move 2 => fe9c318b
+target -424 12975 6862 1025 => e93f3b0f
+move 1 => cc80310d
+target -425 12975 6861 1026 => bf3a7051
+move 1 => d1e467be
+target -424 12975 6859 1027 => c8383fe3
+move 2 => 9dc2249e
+target -425 12979 6855 1029 => 9ba0eb2e
+move 1 => c20d8986
+target -427 12977 6853 1030 => 8ccb50c1
+move 2 => 351cbb1d
+target -427 12977 6851 1032 => 4eeef1c9
+move 3 => 9028736
+new 41 1 1836 1026 0 0 1015 137 -281 0 1821
+target -391 4231 12963 1015 => b1197839
+move 2 => f17a860e
+target -393 4232 12965 1017 => 79d8024d
+move 3 => 5b1e014d
+target -391 4234 12967 1020 => d55809df
+move 1 => 4c5b6cb6
+target -390 4230 12966 1021 => e6cceeb3
+move 1 => 3f58d12e
+target -392 4227 12962 1022 => ac5ab3bb
+move 1 => af0ea2fb
+target -390 4225 12961 1023 => 7327cbde
+move 2 => bbaddc1f
+target -388 4226 12961 1025 => 26f6d5b9
+move 3 => 6da54518
+new 97 6 10151 1081 0 0 1045 251 -1578 0 8654
+target -1621 6808 6453 1045 => 7251d279
+move 1 => 75ad0a2c
+target -1623 6812 6449 1046 => 9742e407
+move 2 => cd5f5e61
+target -1621 6810 6452 1048 => 73bfdec6
+move 1 => 95956b59
+target -1621 6814 6451 1049 => 35c54e2b
+move 3 => b860b0a9
+target -1623 6818 6454 1052 => a3465c95
+move 1 => 8d0c3519
+target -1623 6814 6457 1053 => 3d8bcf33
+move 1 => ef816fda
+target -1624 6817 6455 1054 => dfc1d37b
+move 1 => 57a69cf2
+target -1625 6813 6454 1055 => 94b999d2
+move 3 => b1be144a
+target -1626 6811 6450 1058 => 9e381c1f
+move 3 => c36571ef
+target -1628 6810 6454 1061 => 61d8e19c
+move 2 => 14426804
+target -1630 6808 6455 1063 => 5f59ecfd
+move 3 => 1650bfdf
+target -1628 6804 6454 1066 => 2b013d97
+move 2 => 5b1799ff
+target -1626 6804 6451 1068 => 488ddc9b
+move 3 => 284927f8
+target -1628 6804 6452 1071 => 3306c5b2
+move 1 => 2149833f
+target -1627 6804 6448 1072 => 945fe563
+move 3 => a28dac09
+target -1629 6800 6446 1075 => 31c2230c
+move 3 => cd5697fd
+target -1631 6804 6443 1078 => 1aaf86b8
+move 1 => 854fe350
+target -1632 6807 6442 1079 => c38c18e6
+move 2 => d6e26177
+new 78 32 5926 1044 0 0 1014 203 -1008 0 7291
+target -753 8312 8763 1014 => 58e35ef7
+move 1 => 94726633
+target -751 8309 8762 1015 => aa4bdb53
+move 3 => 47c47db1
+target -753 8310 8758 1018 => 48a79b0c
+move 3 => 469bc92b
+target -755 8313 8761 1021 => ce6b7f59
+move 1 => f5bf80d4
+target -755 8311 8765 1022 => a65261f
+move 3 => 42523aae
+target -753 8311 8761 1025 => 2237422d
+move 2 => 78c218b5
+target -754 8308 8764 1027 => 272829c5
+move 2 => d2f1a164
+target -755 8306 8764 1029 => edf91591
+move 2 => 814a7069
+target -756 8310 8761 1031 => 4cbe375d
+move 1 => 783bda21
+target -758 8314 8758 1032 => c95a5754
+move 3 => baaec0c2
+target -760 8317 8754 1035 => 2d8077e9
+move 3 => e8127138
+target -758 8317 8752 1038 => 3dfbdad7
+move 2 => 5cab640d
+target -756 8316 8754 1040 => 63165f09
+move 1 => a2969574
+target -758 8314 8754 1041 => 7110965e
+move 2 => cd2de9f4
+target -759 8316 8757 1043 => 98be387d
+move 1 => c6eead0b
+new 76 13 909 1084 0 0 1033 213 -1909 0 2393
+target -1202 8684 6221 1033 => 7d133bd6
+move 3 => 8eb9eeb2
+target -1202 8686 6221 1036 => c6e50801
+move 2 => b03e4fb5
+target -1202 8690 6224 1038 => d71e6506
+move 1 => 7d97c782
+target -1200 8690 6220 1039 => d92e941c
+move 3 => ec55cbb
+target -1200 8688 6222 1042 => dbf57a9
+move 3 => e2b57a31
+target -1201 8692 6222 1045 => a579ea70
+move 1 => 3605a15
+target -1201 8696 6224 1046 => 35b6dc07
+move 2 => f8b52f4b
+target -1199 8693 6228 1048 => 3d3debf9
+move 3 => 3c2f9565
+target -1200 8693 6228 1051 => 49fa50c2
+move 2 => 6c315c5
+target -1200 8694 6226 1053 => 2fa1d6ca
+move 1 => 51c18851
+target -1202 8694 6227 1054 => 8a4717ac
+move 2 => 8b861c7c
+target -1200 8692 6225 1056 => 9794c690
+move 2 => 394fbe44
+target -1202 8696 6223 1058 => afdf20bf
+move 3 => dfb6ad2e
+target -1204 8699 6225 1061 => edccb1e
+move 2 => e5839b5f
+target -1206 8698 6223 1063 => a4461d29
+move 3 => 50f0199e
+target -1204 8698 6223 1066 => 98661111
+move 2 => 1695b87b
+target -1204 8702 6224 1068 => 3a27ad0b
+move 2 => e21652da
+target -1204 8706 6223 1070 => edc2397b
+move 2 => 20c347a6
+target -1204 8704 6227 1072 => 3a1937a4
+move 3 => 31c0f3ca
+target -1202 8706 6230 1075 => dc2fc0ec
+move 1 => ea0d1b29
+target -1200 8704 6233 1076 => a1a66cc4
+move 3 => 22d01e0c
+target -1202 8701 6230 1079 => 26bf439e
+move 2 => 6dc17917
+target -1203 8702 6230 1081 => 8b5e163
+move 3 => abbcde36
+new 86 55 8973 1062 0 0 1041 48 -1948 0 11843
+target -779 8923 5218 1041 => fdd782f4
+move 1 => 1cfe675c
+target -777 8920 5222 1042 => d1b04178
+move 2 => c71c8986
+target -779 8917 5223 1044 => b9ea401d
+move 3 => fc0f6187
+target -778 8921 5225 1047 => e45adb14
+move 1 => 8ea9be54
+target -776 8920 5225 1048 => 6e8314d2
+move 2 => cec9689f
+target -775 8923 5225 1050 => a7808705
+move 2 => f503de9e
+target -776 8919 5224 1052 => 8b6bd3ab
+move 2 => 231ee9a2
+target -778 8916 5223 1054 => 7ea1b339
+move 1 => baf09026
+target -779 8920 5226 1055 => 37572ce5
+move 3 => d3a56b57
+target -781 8922 5226 1058 => 78c4b879
+move 2 => 753623d1
+target -780 8925 5227 1060 => 3b40b9de
+move 1 => 5155d77e
+target -781 8927 5229 1061 => 734f305d
+move 1 => 789d7659
+new 139 50 8755 1034 0 0 1011 165 -569 0 2698
+target -269 2694 8535 1011 => 5aecee3e
+move 1 => 2cdadda7
+target -268 2698 8538 1012 => cd339ab6
+move 1 => ab088602
+target -267 2694 8541 1013 => 7cb9e080
+move 1 => 69ce85f6
+target -269 2696 8540 1014 => 7d13b1a7
+move 3 => d609c668
+target -269 2700 8543 1017 => dfd52c49
+move 2 => 873af6ff
+target -271 2696 8543 1019 => 6ef169a
+move 1 => 9321e62e
+target -272 2696 8542 1020 => 4b254f53
+move 1 => 1265fbff
+target -270 2695 8545 1021 => 3909ad28
+move 3 => 18e812ae
+target -272 2691 8542 1024 => 67bf9b03
+move 1 => 4fd5697a
+target -271 2688 8544 1025 => 465bb4d0
+move 1 => 99905bc3
+target -273 2688 8542 1026 => ccdc8835
+move 1 => 689a7b73
+target -274 2690 8543 1027 => 74bc36b8
+move 2 => 56cf53eb
+target -273 2694 8541 1029 => eede7d2
+move 3 => a89027de
+target -273 2694 8543 1032 => 67c1b15e
+move 2 => 5461530b
+new 67 27 2393 1047 0 0 1018 96 -1807 0 4460
+target -1071 6159 7605 1018 => a7ce1c9f
+move 1 => c520953d
+target -1072 6155 7608 1019 => ead46fa7
+move 1 => 7f2c4308
+target -1073 6152 7609 1020 => f97ad27c
+move 3 => adc78ac2
+target -1071 6148 7608 1023 => 3ed2a0d2
+move 3 => 37927d7
+target -1069 6152 7604 1026 => 87ab92b0
+move 2 => 904b5d29
+target -1067 6149 7600 1028 => 41eae730
+move 1 => 415d9fc0
+target -1069 6152 7604 1029 => 4eae9dfc
+move 1 => 7ed5db08
+target -1067 6149 7607 1030 => ffa9ab99
+move 1 => 78d97788
+target -1069 6151 7605 1031 => a15807d0
+move 3 => 30c35002
+target -1069 6150 7607 1034 => 55e1bc6f
+move 3 => 21d97f64
+target -1071 6148 7604 1037 => 9eed9e50
+move 2 => b6944e43
+target -1070 6150 7605 1039 => 30683c5a
+move 2 => 26673f2d
+target -1071 6152 7602 1041 => 79b7fa3
+move 2 => 67746cd4
+target -1072 6148 7598 1043 => c3510821
+move 1 => b084bc7
+target -1073 6150 7597 1044 => 2e8da7df
+move 2 => 9820ceb9
+target -1073 6147 7594 1046 => e3830307
+move 2 => 844756f4
+new 188 36 3010 1051 0 0 1030 235 -1169 0 13304
+target -894 10213 15 1030 => cdaf0972
+move 2 => ea1ccdb
+target -892 10215 15 1032 => f8d9f556
+move 3 => b7b78323
+target -893 10212 12 1035 => 69420f2e
+move 1 => d435d0cc
+target -891 10213 8 1036 => 7bb26c3e
+move 1 => b5b4441f
+target -890 10214 7 1037 => 9b363ba0
+move 1 => 9c10e3a9
+target -892 10218 10 1038 => 832cd7d9
+move 3 => f97ebbcf
+target -894 10215 6 1041 => 7673fc2f
+move 1 => 291cef9c
+target -894 10219 8 1042 => d4f2a80a
+move 1 => 37059386
+target -893 10218 10 1043 => bfe08369
+move 3 => 94501601
+target -894 10220 7 1046 => 49e2d49
+move 1 => 2918849c
+target -896 10221 9 1047 => e7e9c23b
+move 2 => 3f58b54f
+target -894 10219 8 1049 => 78c63454
+move 2 => 5b0fe899
+new 69 39 6512 1031 0 0 1003 47 -92 0 9838
+target -1477 473 7055 1003 => 451a5644
+move 1 => f82a90c0
+target -1479 476 7058 1004 => fe3bc557
+move 2 => 14bc897e
+target -1478 474 7058 1006 => fb864620
+move 3 => de9b6189
+target -1478 470 7062 1009 => f0551ce
+move 3 => c1de4bcc
+target -1477 470 7060 1012 => e38e2b56
+move 1 => c2408d7
+target -1478 472 7064 1013 => f3771842
+move 3 => e4de92e
+target -1479 474 7064 1016 => edf067e9
+move 1 => 2c8095b
+target -1479 472 7061 1017 => 157d0e31
+move 3 => 93a53d32
+target -1478 472 7057 1020 => a19a5c61
+move 3 => 58bf9b42
+target -1477 470 7059 1023 => 9557660a
+move 3 => 93219fb
+target -1477 474 7061 1026 => 17e2a441
+move 1 => 63dc6a49
+target -1476 471 7060 1027 => 6989feea
+move 1 => 17729db5
+target -1476 471 7064 1028 => bcea6891
+move 2 => 4d77a559
+target -1478 472 7061 1030 => 1acaf91e
+move 1 => f67dc77d
+new 113 31 2205 1072 0 0 1030 172 -1717 0 8515
+target -1889 263 7090 1030 => d74f7cb7
+move 3 => 383fc687
+target -1890 264 7092 1033 => 93476908
+move 2 => 84ce68ff
+target -1888 265 7092 1035 => 5a4e5a19
+move 2 => a675b978
+target -1886 261 7093 1037 => b3f987a2
+move 3 => dff603d
+target -1887 263 7097 1040 => c19a1fe6
+move 2 => 2e36087f
+target -1885 261 7094 1042 => d98afaa6
+move 3 => 57c8dfa6
+target -1885 258 7095 1045 => c1b46611
+move 3 => 4be12ec6
+target -1885 262 7091 1048 => 3983ba0c
+move 3 => 443a1e14
+target -1887 258 7088 1051 => 1c0c4a07
+move 1 => 990ab76b
+target -1886 257 7091 1052 => df7584b3
+move 2 => ea560181
+target -1888 254 7087 1054 => 3849101a
+move 2 => ee1a9513
+target -1888 252 7090 1056 => 667c005b
+move 2 => 34c4f865
+target -1887 256 7090 1058 => de38ae17
+move 1 => c740dc1d
+target -1889 257 7088 1059 => a3d902f
+move 1 => a21af2
+target -1888 258 7086 1060 => 928612b7
+move 1 => d36a94a
+target -1889 254 7084 1061 => 5eb738da
+move 3 => 883536b
+target -1887 257 7081 1064 => 41133e0b
+move 3 => 8863427f
+target -1887 256 7080 1067 => ec558b5e
+move 3 => 7044b202
+target -1885 253 7076 1070 => 96e6555b
+move 1 => d0f13ab6
+target -1886 250 7077 1071 => 35c38d40
+move 1 => 31bb057e
+new 127 61 3942 1035 0 0 1016 205 -747 0 655
+target -779 1896 616 1016 => cbda1ce1
+move 2 => 3c94b801
+target -777 1895 617 1018 => dcfa2574
+move 1 => 2e7c731
+target -777 1892 617 1019 => cccde14d
+move 1 => 2267b057
+target -776 1894 616 1020 => a066df12
+move 2 => 750d6d82
+target -774 1894 618 1022 => 6ccf1c35
+move 1 => b1d46aff
+target -776 1895 615 1023 => d674549e
+move 3 => 7740f2d1
+target -776 1896 613 1026 => 63e6a129
+move 2 => e2752cff
+target -774 1896 615 1028 => f632d937
+move 1 => 4e3c0f5a
+target -773 1894 617 1029 => 85db8855
+move 2 => 8f6550ab
+target -772 1892 617 1031 => ca74228c
+move 1 => 5ced1b95
+target -771 1894 620 1032 => ed2e64f6
+move 2 => a32dcde4
+target -773 1893 618 1034 => 427af340
+move 2 => 901b3631
+new 55 61 1747 1065 0 0 1013 221 -369 0 1198
+target -1423 9986 2742 1013 => 2d5d2450
+move 3 => 6f827264
+target -1423 9986 2740 1016 => e776c1d6
+move 3 => 956015fc
+target -1424 9983 2744 1019 => 85bbdd86
+move 3 => ba51903a
+target -1423 9981 2743 1022 => 2cbfe3cd
+move 2 => bd7e4491
+target -1421 9981 2741 1024 => d2de9a71
+move 2 => 66569e94
+target -1421 9985 2742 1026 => d4d31a09
+move 1 => 592e3691
+target -1420 9983 2742 1027 => 98f99523
+move 2 => 767334dd
+target -1419 9986 2745 1029 => 2007a0e9
+move 1 => 7ab2e075
+target -1420 9983 2742 1030 => 87ed7c88
+move 3 => 7112d1b1
+target -1418 9981 2745 1033 => 4b81e97f
+move 3 => 5b6980fe
+target -1417 9983 2744 1036 => 5e5538ce
+move 3 => 2e688904
+target -1416 9982 2743 1039 => 1ff2f67e
+move 2 => 1c337943
+target -1415 9983 2741 1041 => 1deb818f
+move 2 => 18708713
+target -1414 9980 2745 1043 => ca7eafdd
+move 3 => ed34f284
+target -1415 9977 2742 1046 => f5e7e300
+move 3 => 4af0ef12
+target -1413 9977 2742 1049 => 43062f0c
+move 2 => aac63e47
+target -1411 9981 2741 1051 => b8938b20
+move 1 => 53d08f14
+target -1412 9977 2737 1052 => acbb392e
+move 2 => 5d45465
+target -1410 9974 2735 1054 => cdc1d661
+move 3 => bce90dae
+target -1411 9974 2735 1057 => c2b4a255
+move 3 => 18ec2761
+target -1410 9978 2735 1060 => 40e4962c
+move 1 => 3ea37585
+target -1412 9979 2733 1061 => 52f2c014
+move 1 => 89fb1d50
+target -1412 9977 2735 1062 => 84852b47
+move 1 => 2240e41a
+target -1412 9978 2739 1063 => ba7e4308
+move 2 => 493fd135
+new 93 17 12947 1070 0 0 1049 67 -1129 0 5559
+target -1768 3292 4734 1049 => 8e679b5f
+move 3 => 43feaf81
+target -1768 3291 4733 1052 => 2221f8d5
+move 3 => a1438677
+target -1767 3292 4730 1055 => 19937fed
+move 3 => 5ea20cd8
+target -1766 3292 4732 1058 => 82230a4a
+move 1 => e0562624
+target -1767 3296 4732 1059 => 543b79d3
+move 3 => 11bf68eb
+target -1769 3294 4734 1062 => 129e910b
+move 2 => dadfb376
+target -1768 3298 4736 1064 => 485c4975
+move 1 => 3d56de0a
+target -1769 3301 4737 1065 => bb13d296
+move 1 => 16345cf6
+target -1767 3299 4738 1066 => 179fc884
+move 3 => 32026c77
+target -1769 3301 4736 1069 => 5260aaac
+move 2 => 3eb0166e
+new 67 8 7211 1076 0 0 1036 245 -1764 0 5058
+target -1415 11334 4614 1036 => 7487ab71
+move 3 => d8648b30
+target -1414 11335 4616 1039 => 705b3815
+move 2 => 6db93952
+target -1413 11337 4618 1041 => a8d5bb24
+move 1 => 1ff7b4e1
+target -1411 11334 4621 1042 => 7c67562f
+move 3 => 3b605119
+target -1409 11334 4621 1045 => b6202c62
+move 3 => d4401b8d
+target -1410 11335 4619 1048 => f8ca19a5
+move 1 => 6436eb55
+target -1412 11339 4620 1049 => 629d68ab
+move 2 => 8a6b44a0
+target -1414 11337 4619 1051 => 714fae7b
+move 2 => 331744d0
+target -1416 11340 4620 1053 => 8a025349
+move 3 => 38c2b50
+target -1414 11336 4623 1056 => b71849d1
+move 3 => 42f7900e
+target -1412 11332 4625 1059 => a45203d8
+move 1 => e9cc4841
+target -1410 11328 4621 1060 => 16e990c4
+move 3 => b14e977f
+target -1410 11329 4618 1063 => a55301c4
+move 1 => 49d2f279
+target -1411 11328 4616 1064 => 591a5b43
+move 1 => dc29b9b7
+target -1412 11331 4619 1065 => ce548232
+move 3 => 54fbab6
+target -1412 11328 4619 1068 => 40cc5cc5
+move 3 => 776cd26d
+target -1413 11327 4623 1071 => d4d15d5c
+move 1 => 224c8e63
+target -1414 11329 4623 1072 => d8ae1c8d
+move 3 => c5990b66
+target -1412 11332 4620 1075 => e35dcb48
+move 2 => 60a74e0b
+new 91 4 12030 1030 0 0 1010 64 -910 0 8520
+target -1004 5899 3090 1010 => 87da1279
+move 2 => a2b54fbd
+target -1004 5899 3088 1012 => 2408c5fd
+move 1 => 4d1fcc18
+target -1002 5895 3084 1013 => b19a028a
+move 2 => f2088fa8
+target -1001 5895 3083 1015 => d6cfa0fa
+move 1 => 196f8eb3
+target -1001 5894 3080 1016 => 7e266460
+move 3 => 716e7df3
+target -1001 5897 3084 1019 => fa0d1762
+move 3 => e0affcfb
+target -999 5897 3080 1022 => 7a930d46
+move 1 => cc14a089
+target -998 5901 3084 1023 => 54d64139
+move 3 => 2f924cee
+target -999 5900 3088 1026 => 2616fd1b
+move 3 => 9c0cc04d
+target -997 5901 3087 1029 => b92ed0bf
+move 3 => f585cc7f
+new 121 6 10551 1037 0 0 1006 86 -1770 0 8395
+target -1928 13047 12965 1006 => cf3e6c7b
+move 3 => 6b35c5b1
+target -1929 13050 12966 1009 => 517db9a6
+move 1 => 7f361de5
+target -1931 13046 12967 1010 => a96bf38
+move 3 => 50bbfe7c
+target -1930 13048 12969 1013 => 59202be9
+move 1 => fca76dab
+target -1932 13049 12966 1014 => 7e8668ed
+move 3 => 625db951
+target -1931 13050 12968 1017 => cc2f8164
+move 2 => 15fe057
+target -1933 13050 12967 1019 => 8a35926e
+move 2 => 873c158d
+target -1934 13046 12965 1021 => f095f907
+move 3 => ae41bee4
+target -1935 13042 12968 1024 => ed52bbae
+move 3 => 4f0c0ebc
+target -1936 13039 12970 1027 => 774b5d17
+move 2 => d4c1ce23
+target -1935 13035 12969 1029 => ece17643
+move 2 => a9915fa8
+target -1936 13034 12969 1031 => e24f3648
+move 2 => 72bb206
+target -1938 13036 12972 1033 => ce0921fc
+move 1 => a81a4089
+target -1939 13034 12974 1034 => 2eddc45a
+move 1 => 432bf345
+target -1937 13034 12971 1035 => 403b2bf5
+move 1 => 19711528
+target -1937 13034 12973 1036 => bcfa372d
+move 3 => ab5616c0
+new 139 61 4319 1015 0 0 1004 170 -752 0 10359
+target -1741 8125 596 1004 => c81adf70
+move 3 => 871d44cf
+target -1741 8129 595 1007 => 914d6680
+move 3 => 35d49897
+target -1740 8133 592 1010 => 4d4a9dbe
+move 1 => e09f352e
+target -1739 8132 595 1011 => 8e92e6c4
+move 1 => 7f3730d6
+target -1737 8131 598 1012 => f90e8d9e
+move 1 => 3d78476c
+target -1737 8132 596 1013 => 2864cba0
+move 3 => fde68ee4
+new 130 23 7994 1091 0 0 1033 14 -1095 0 8159
+target -875 4134 13309 1033 => c895234c
+move 2 => 640244ae
+target -874 4136 13309 1035 => 479be484
+move 1 => 2edd76a9
+target -873 4139 13308 1036 => 4dff63a3
+move 1 => c2f1e82c
+target -872 4141 13312 1037 => 9d288f5d
+move 1 => 2ca1419d
+target -872 4137 13308 1038 => 4c9018ed
+move 2 => 459a2372
+target -874 4135 13310 1040 => 299eb5c6
+move 3 => 9c6109ff
+target -874 4132 13309 1043 => 76a71eae
+move 3 => fd92b5ad
+target -873 4136 13313 1046 => 9e2708ef
+move 3 => 98a48db3
+target -873 4135 13317 1049 => c03b765b
+move 2 => 75e67363
+target -871 4135 13320 1051 => 35c20dd5
+move 1 => c3af4262
+target -872 4138 13317 1052 => 1ce3d641
+move 1 => d0d62f73
+target -871 4139 13320 1053 => c95aa7f9
+move 1 => 8e9ea491
+target -872 4142 13319 1054 => d48d8822
+move 1 => 44de1872
+target -870 4143 13318 1055 => fdbc06ee
+move 1 => baa5bd00
+target -868 4143 13318 1056 => a7275d57
+move 2 => d8dbb4db
+target -868 4143 13316 1058 => dadae885
+move 3 => d1392f55
+target -870 4143 13312 1061 => b13d9349
+move 1 => b85d6dbd
+target -870 4147 13309 1062 => f1de9d0a
+move 1 => 61e5e424
+target -870 4145 13309 1063 => 9fc8d7a2
+move 2 => aa5168b
+target -869 4148 13305 1065 => d3e357cc
+move 2 => eb40da52
+target -867 4146 13306 1067 => 2a01d0
+move 3 => cbf2f26a
+target -865 4145 13308 1070 => 58d02be6
+move 3 => d053cf61
+target -864 4141 13307 1073 => 6d296fa5
+move 1 => d66f4b28
+target -863 4144 13303 1074 => ab62de51
+move 3 => 4b1ac44f
+target -862 4145 13305 1077 => 6e13e345
+move 2 => 61f6cddd
+target -863 4141 13309 1079 => 515ce837
+move 2 => d49a1996
+target -861 4141 13313 1081 => 8086f67c
+move 1 => 70e55be4
+target -860 4138 13312 1082 => fb7247e3
+move 2 => d94a3cbb
+target -859 4137 13311 1084 => ce3aa4d6
+move 2 => 875b7937
+target -857 4137 13312 1086 => 349707d4
+move 3 => 7ba6d9c7
+target -855 4135 13316 1089 => 1e01d991
+move 1 => d3ea6ec4
+target -853 4135 13314 1090 => 19f7d722
+move 2 => 9a4caa5c
+new 51 50 12072 1040 0 0 1011 27 -1734 0 11727
+target -1369 9406 12153 1011 => 8ee5cea3
+move 3 => 79cfc394
+target -1370 9402 12156 1014 => 4d7fcaac
+move 3 => ff0763c3
+target -1368 9401 12158 1017 => cfcee921
+move 2 => f2e053ff
+target -1369 9403 12161 1019 => 6d408cbf
+move 3 => 3a5c03f1
+target -1367 9401 12157 1022 => 327cd286
+move 2 => 601fdc0b
+target -1368 9398 12161 1024 => afcefeeb
+move 2 => 85939fa5
+target -1368 9399 12159 1026 => 9ac11437
+move 3 => b90e1e76
+target -1366 9397 12163 1029 => 75ad2adb
+move 2 => e4c6d62e
+target -1367 9393 12159 1031 => 2010103e
+move 2 => b3d35e7
+target -1367 9396 12162 1033 => 942141ce
+move 1 => 9ecc2e5e
+target -1365 9397 12166 1034 => 434ee6f1
+move 1 => afb5ac3d
+target -1367 9400 12170 1035 => b5b1f528
+move 3 => a70a8885
+target -1368 9401 12170 1038 => 32870e60
+move 1 => 5b77f473
+target -1366 9399 12171 1039 => b36148e
+move 1 => 9ba045c4
