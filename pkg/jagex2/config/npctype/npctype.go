@@ -16,6 +16,15 @@ var (
 	Cache      []*NpcType
 	CachePos   int
 	ModelCache = datastruct.NewLruCache[*model.Model](30)
+	// TempModelAABB is the useAABBMouseCheck flag of Java's shared
+	// Model.tempModel (Model.java:16,52 @32f3062). Model.set() does not
+	// touch the flag and nothing ever clears it, so once a size-1 npc has
+	// been built (NpcType.java:273-275) every later npc built into
+	// tempModel — whatever its size — is picked by bounding box
+	// (Model.java:1573). The Go port builds into per-entity targets that
+	// ResetFromModel6 zeroes, so the flag has to be carried here.
+	// ClientPlayer.getTempModel sets the same Java flag (ClientPlayer.java:175).
+	TempModelAABB bool
 )
 
 type NpcType struct {
@@ -263,9 +272,12 @@ func (t *NpcType) GetTempModel(target *model.Model, arg0 int, arg1 int, arg2 []i
 	var4.CalcBoundingCylinder()
 	var4.LabelFaces = nil
 	var4.LabelVertices = nil
+	// Java: `if (size == 1) var10.useAABBMouseCheck = true;` on the shared
+	// tempModel (NpcType.java:273-275 @32f3062) — set, never cleared.
 	if t.Size == 1 {
-		var4.UseAABBMouseCheck = true
+		TempModelAABB = true
 	}
+	var4.UseAABBMouseCheck = TempModelAABB
 	return var4
 }
 
