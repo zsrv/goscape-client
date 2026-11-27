@@ -287,7 +287,17 @@ func GetTexels(arg0 int) []int {
 // jitter) so each run varies slightly; this faithful entry point preserves that.
 // The shared, jitter-free body lives in initColourTable.
 func SetBrightness(arg1 float64) {
-	initColourTable(arg1 + (rand.Float64()*0.03 - 0.015))
+	initColourTable(jitterBrightness(arg1, rand.Float64()))
+}
+
+// jitterBrightness is Java's `arg1 + (Math.random() * 0.03D - 0.015D)`
+// (Pix3D.java:261 @01f1608) for the random draw r: the two jitter terms are
+// combined first and then added — rev 274 drops the parentheses, which rounds
+// differently for about one draw in three, so the order here is this
+// revision's. The product is rounded before the subtraction (float64
+// conversion: no FMA fusion).
+func jitterBrightness(arg1, r float64) float64 {
+	return arg1 + (float64(r*0.03) - 0.015)
 }
 
 // InitColourTableDeterministic builds the same colour table and texture palettes
@@ -308,6 +318,12 @@ func InitColourTableDeterministic(brightness float64) {
 // initColourTable has NO transparent-collapse guard on the texture palette (that
 // guard is a 274-only addition — Pix3D.java:340-342 @32f30626 — deliberately not
 // ported here to stay faithful to the 01f16088 pin).
+//
+// The float64(...) conversions around products are deliberate: Java rounds
+// each product before adding to or subtracting from it (Pix3D.java:263-324
+// @01f1608), while the Go compiler may fuse x*y ± z into one FMA instruction
+// (arm64, GOAMD64=v3), which skips that rounding; an explicit conversion
+// forbids the fusion. Products with a power of two are exact and need none.
 func initColourTable(brightness float64) {
 	var28 := brightness
 	var3 := 0
@@ -324,7 +340,7 @@ func initColourTable(brightness float64) {
 				if var10 < 0.5 {
 					var18 = var10 * (var7 + 1.0)
 				} else {
-					var18 = var10 + var7 - var10*var7
+					var18 = var10 + var7 - float64(var10*var7)
 				}
 				var20 := var10*2.0 - var18
 				var22 := var5 + 0.3333333333333333
@@ -336,29 +352,29 @@ func initColourTable(brightness float64) {
 					var26++
 				}
 				if var22*6.0 < 1.0 {
-					var12 = var20 + (var18-var20)*6.0*var22
+					var12 = var20 + float64((var18-var20)*6.0*var22)
 				} else if var22*2.0 < 1.0 {
 					var12 = var18
 				} else if var22*3.0 < 2.0 {
-					var12 = var20 + (var18-var20)*(0.6666666666666666-var22)*6.0
+					var12 = var20 + float64((var18-var20)*(0.6666666666666666-var22)*6.0)
 				} else {
 					var12 = var20
 				}
 				if var5*6.0 < 1.0 {
-					var14 = var20 + (var18-var20)*6.0*var5
+					var14 = var20 + float64((var18-var20)*6.0*var5)
 				} else if var5*2.0 < 1.0 {
 					var14 = var18
 				} else if var5*3.0 < 2.0 {
-					var14 = var20 + (var18-var20)*(0.6666666666666666-var5)*6.0
+					var14 = var20 + float64((var18-var20)*(0.6666666666666666-var5)*6.0)
 				} else {
 					var14 = var20
 				}
 				if var26*6.0 < 1.0 {
-					var16 = var20 + (var18-var20)*6.0*var26
+					var16 = var20 + float64((var18-var20)*6.0*var26)
 				} else if var26*2.0 < 1.0 {
 					var16 = var18
 				} else if var26*3.0 < 2.0 {
-					var16 = var20 + (var18-var20)*(0.6666666666666666-var26)*6.0
+					var16 = var20 + float64((var18-var20)*(0.6666666666666666-var26)*6.0)
 				} else {
 					var16 = var20
 				}
