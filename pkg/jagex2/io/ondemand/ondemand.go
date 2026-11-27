@@ -96,8 +96,9 @@ type OnDemand struct {
 	versions [4][]int
 	// Java: vb.i — per-archive file CRC tables (4 archives)
 	crcs [4][]int
-	// Java: vb.j — per-archive per-file download priority — written in Unpack, read by the prefetch logic
-	priorities [4][]byte
+	// Java: vb.j — per-archive per-file download priority (byte[][], signed)
+	// — allocated in Unpack, written and read by the prefetch logic
+	priorities [4][]int8
 	// Java: vb.k
 	topPriority int
 
@@ -203,7 +204,7 @@ func (od *OnDemand) Unpack(versionlist Archive) {
 		buf := jio.NewPacket(data)
 
 		od.versions[i] = make([]int, count)
-		od.priorities[i] = make([]byte, count)
+		od.priorities[i] = make([]int8, count)
 
 		for j := range count {
 			od.versions[i][j] = buf.G2()
@@ -469,7 +470,7 @@ func (od *OnDemand) Cycle() *OnDemandRequest {
 //
 // A nil cache (the bundle-only default) makes this a no-op, matching Java's
 // app.fileStreams[0] == null guard.
-func (od *OnDemand) PrefetchPriority(archive, file int, priority byte) {
+func (od *OnDemand) PrefetchPriority(archive, file int, priority int8) {
 	if od.cache == nil || od.versions[archive][file] == 0 {
 		return
 	}
