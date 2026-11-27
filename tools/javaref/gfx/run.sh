@@ -24,3 +24,10 @@ awk '{ k = $1 " " $3; drawn = ($(NF-1) != "h=1475097681")
 # Model: 48 cases in the range of real content, replayed in order (they share
 # Java's one Model.tempModel).
 run FuzzModel 48 "$root/pkg/jagex2/dash3d/model/testdata/javaref_model.txt" 36984440 sane compact
+
+# Model, extreme range: 48 of 12000 independent cases — 44 that a Go Model
+# without 32-bit wrapping gets wrong (bounds, scaling, objRender projection)
+# and the first four. model_extreme_cases.txt lists the case numbers.
+run FuzzModel 12000 "$work/out/model_extreme.txt" 36984440 extreme compact
+awk 'NR == FNR { pick[$1] = 1; next } ($1 in pick)' "$here/model_extreme_cases.txt" "$work/out/model_extreme.txt" \
+	>"$root/pkg/jagex2/dash3d/model/testdata/javaref_model_extreme.txt"
