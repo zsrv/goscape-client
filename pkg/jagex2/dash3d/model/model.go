@@ -59,7 +59,7 @@ var (
 	// temp model inherits it, including NPCs larger than one tile, which never
 	// set it themselves (NpcType.java:273, ClientNpc.java:44). Go gives each
 	// entity its own model to animate into, so the flag is kept here and
-	// carried by ResetFromModel6 / syncTempAABB.
+	// carried by ResetFromModel6 / SetUseAABBMouseCheck / syncTempAABB.
 	tempUseAABBMouseCheck bool
 )
 
@@ -181,6 +181,16 @@ func (m *Model) syncTempAABB() {
 	if m.temp && m.UseAABBMouseCheck {
 		tempUseAABBMouseCheck = true
 	}
+}
+
+// SetUseAABBMouseCheck is Java's `model.useAABBMouseCheck = true` for a model
+// that may be the shared Model.tempModel (NpcType.java:274, ClientNpc.java:45,
+// ClientPlayer.java:175,229 @32f3062): on a model built by ResetFromModel6 the
+// write is recorded at once, so the next entity built into "the temp model"
+// has the flag even if this one is never drawn. See tempUseAABBMouseCheck.
+func (m *Model) SetUseAABBMouseCheck() {
+	m.UseAABBMouseCheck = true
+	m.syncTempAABB()
 }
 
 // GetTempModel makes *Model satisfy the entity.ModelSource interface (rev-244:

@@ -166,7 +166,13 @@ func (e *ClientPlayer) GetTempModel() *model.Model {
 		return nil
 	}
 	e.Height = var2.MinY // Java: super.height = model.minY
-	var2.UseAABBMouseCheck = true
+	// Java: `var2.useAABBMouseCheck = true` (ClientPlayer.java:175 @32f3062).
+	// var2 is the shared Model.tempModel whenever getTempModel2 went through
+	// it (always in high memory; in low memory only for a transmogged
+	// player), and the flag then stays on the temp model for every later npc
+	// and player built into it. In low memory it lands on the cached
+	// composite instead and the temp model is untouched.
+	var2.SetUseAABBMouseCheck()
 	if e.LowMemory {
 		return var2
 	}
@@ -225,7 +231,7 @@ func (e *ClientPlayer) GetTempModel() *model.Model {
 			var6.Translate(e.X-e.LocOffsetX, e.Y-e.LocOffsetY, e.Z-e.LocOffsetZ) // Java: ClientPlayer.java:226 @32f3062
 		}
 	}
-	var2.UseAABBMouseCheck = true
+	var2.SetUseAABBMouseCheck() // Java: ClientPlayer.java:229 @32f3062
 	return var2
 }
 

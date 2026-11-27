@@ -58,8 +58,10 @@ func (e *ClientNpc) GetTempModel() *model.Model {
 			var2 = model.NewModel3(var7, 2)
 		}
 	}
+	// Java: ClientNpc.java:44-46 @32f3062 — var3 is the shared tempModel
+	// unless the spotanim merge replaced it.
 	if e.Type.Size == 1 {
-		var2.UseAABBMouseCheck = true
+		var2.SetUseAABBMouseCheck()
 	}
 	return var2
 }
