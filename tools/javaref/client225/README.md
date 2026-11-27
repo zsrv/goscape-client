@@ -34,4 +34,5 @@ Compile the reference sources once, then a harness against them:
 | `SaveWave` | class | `saveWave` with `signlink.wavesave` behind it: a null buffer, lengths on both sides of the 2,000,000-byte limit, a busy request slot | `client.TestSaveWaveRejectsOversizeLikeJava` |
 | `FlameCatch` | class | `runFlames` with the loop condition set and no flame buffers: the catch-all around the flame thread's loop (`6697-6722`) | `client.TestRunFlamesSwallowsLoopFailure` |
 | `ProgressBar <width> <height> <percent>...` | lifted | the rectangles of `GameShell.drawProgress` (`GameShell.java:550-556`), onto an off-screen `java.awt.Graphics` | `client.TestDrawProgressGameShell_BarGeometry` |
+| `SpotanimWord` | class | `getPlayerExtended` / `getNpcPosExtended` with a spotanim word on both sides of the sign bit (`10532-10545`, `1598-1611`) | `client.TestSpotanimWordIsSigned` |
 | `TryMove <cases>` | class | `tryMove`: the path finder and the three movement packets it writes | `client.TestTryMoveJavaRef`, `pkg/jagex2/client/testdata/javaref_trymove.txt` (`TryMove 400`, below the three `#` header lines) |
