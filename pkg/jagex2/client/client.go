@@ -1043,8 +1043,11 @@ func (c *Client) DrawPrivateMessages() {
 			}
 			if var5 == 6 && c.PrivateChatSetting < 2 {
 				var6 = 329 - var3*13
-				var2.DrawString(4, var6, 0, "To "+c.MessageSender[i]+": "+c.MessageText[i])
-				var2.DrawString(4, var6-1, 0xFFFF, "To "+c.MessageSender[i]+": "+c.MessageText[i])
+				// Java: "To " + sender + ": " + messageText[i] (Client.java:6680-6681
+				// @01f1608) — `sender` is the crown-stripped local, not
+				// messageSender[i].
+				var2.DrawString(4, var6, 0, "To "+var10+": "+c.MessageText[i])
+				var2.DrawString(4, var6-1, 0xFFFF, "To "+var10+": "+c.MessageText[i])
 				var3++
 				if var3 >= 5 {
 					return

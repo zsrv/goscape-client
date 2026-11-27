@@ -35,6 +35,7 @@ compiles the reference, lifts, compiles and runs every harness and leaves
 | `TabInput` | class | `handleTabInput` for a click at every x along both tab rows | `client.TestHandleTabInputJavaRef`, `testdata/javaref_tabinput.txt` |
 | `AutoScroll` | lifted | the drag-to-edge autoscroll of `drawInterface` (`10602-10628`) | `client.TestDrawInterfaceDragAutoscrollsParent` |
 | `MenuSelect` | class | `useMenuOption` actions 188 (use obj) and 930 (select spell) | `client.TestUseMenuOptionSelectRedrawsSidebar` |
+| `FollowUp` | class | `drawPrivateMessages` with a crowned "To" sender; `saveWave` / `SignLink.wavesave`; `updateOrbitCamera` made to throw | `client.TestDrawPrivateMessagesToLineUsesStrippedSender`, `TestSaveWaveRejectsOversizeWave`, `TestUpdateOrbitCameraRethrowsEek` |
 | `Script` | class | `executeClientScript` over 400 hand-written and generated scripts | `client.TestExecuteClientscriptJavaRef`, `testdata/javaref_clientscript.txt` |
 
 The four fixtures are the harness output below the `#` header lines of the
