@@ -8256,7 +8256,10 @@ func (c *Client) SortObjStacks(arg0, arg1 int) {
 		var7 := objtype.Get(v.Index)
 		var8 := var7.Cost
 		if var7.Stackable {
-			var8 *= v.Count + 1
+			// Java: var8 *= var6.count + 1 on ints (client.java:8483
+			// @cc3781d) — a large pile of a costly stackable wraps, usually
+			// negative, and then ranks below everything else on the tile.
+			var8 = int(int32(var8) * (int32(v.Count) + 1))
 		}
 		if var8 > var4 {
 			var4 = var8
