@@ -2,7 +2,9 @@ package world3d
 
 import (
 	"bufio"
+	"fmt"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -17,6 +19,13 @@ import (
 // of hundred pixels across, so for the tiles nearest the camera Java often
 // answers "outside" for a point that is inside (tiers 2-4 of the fixture);
 // the port used to answer correctly instead.
+//
+// The "occ" lines run updateActiveOccluders and occluded as draw() does, for
+// one occluder on a full-size (104-tile) scene: 60 with the camera 150-1400
+// units up, 240 with it 1400-65535 units up, 24 points each. The slopes are
+// largest there (a height difference of tens of thousands over a distance of
+// a few dozen units), but slope times distance stays inside an int for every
+// point within the 25 tiles that are drawn.
 func TestWorldMathJavaRef(t *testing.T) {
 	f, err := os.Open("testdata/javaref_worldmath.txt")
 	if err != nil {
@@ -45,6 +54,8 @@ func TestWorldMathJavaRef(t *testing.T) {
 			got = strconv.FormatBool(w.PointInsideTriangle(a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]))
 		case "tab": // hsl, light; mulLightness(light, hsl)
 			got = strconv.Itoa(w.MulLightness(a[1], a[0]))
+		case "occ":
+			got = refOcclude(w, a)
 		default:
 			t.Fatalf("bad fixture line %q", line)
 		}
@@ -56,7 +67,44 @@ func TestWorldMathJavaRef(t *testing.T) {
 	if err := sc.Err(); err != nil {
 		t.Fatal(err)
 	}
-	if n != 360 {
-		t.Fatalf("replayed %d fixture lines, want 360", n)
+	if n != 660 {
+		t.Fatalf("replayed %d fixture lines, want 660", n)
 	}
+}
+
+// refOcclude replays an "occ" line: one occluder in World.build's shapes on a
+// full-size scene with every tile in view, updateActiveOccluders, then
+// occluded for 24 points. a is tier, type, a, lo, hi, y0, y1, eyeX, eyeY, eyeZ
+// and the points; the result is the active count, the occluder's mode and six
+// deltas, and one 0/1 per point.
+func refOcclude(w *World3D, a []int) string {
+	typ, at, lo, hi, y0, y1 := a[1], a[2], a[3], a[4], a[5], a[6]
+	LevelOccluderCount[0] = 0
+	// AddOccluder(maxZ, minX, maxY, type, maxX, level, minY, minZ)
+	switch typ {
+	case 1:
+		AddOccluder(hi*128+128, at*128, y1, 1, at*128, 0, y0, lo*128)
+	case 2:
+		AddOccluder(at*128, lo*128, y1, 2, hi*128+128, 0, y0, at*128)
+	default:
+		AddOccluder(hi*128+128, lo*128, y0, 4, hi*128+128, 0, y0, lo*128)
+	}
+	TopLevel = 0
+	EyeX, EyeY, EyeZ = a[7], a[8], a[9]
+	EyeTileX, EyeTileZ = EyeX/128, EyeZ/128
+	VisibilityMap = make([][]bool, 51)
+	for i := range VisibilityMap {
+		VisibilityMap[i] = slices.Repeat([]bool{true}, 51)
+	}
+	w.UpdateActiveOccluders()
+	var res strings.Builder
+	for k := 10; k+2 < len(a); k += 3 {
+		if w.Occluded(a[k], a[k+1], a[k+2]) {
+			res.WriteByte('1')
+		} else {
+			res.WriteByte('0')
+		}
+	}
+	o := LevelOccluders[0][0]
+	return fmt.Sprintf("%d %d %d,%d,%d,%d,%d,%d %s", ActiveOccluderCount, o.Mode, o.MinDeltaX, o.MaxDeltaX, o.MinDeltaZ, o.MaxDeltaZ, o.MinDeltaY, o.MaxDeltaY, res.String())
 }
