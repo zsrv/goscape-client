@@ -1225,25 +1225,28 @@ func (m *Model) ApplyTransform2(arg0 int, arg1 []int, arg2 int, arg3 int, arg4 i
 					var15 := 0
 					var16 := 0
 					var17 := 0
+					// Java: Model.java:1202-1219 @176a85f — the fixed-point
+					// rotation is 32-bit int arithmetic that wraps mod 2^32
+					// before the >> 16.
 					if var14 != 0 {
 						var15 = Sin[var14]
 						var16 = Cos[var14]
-						var17 = (m.VertexY[var11]*var15 + m.VertexX[var11]*var16) >> 16
-						m.VertexY[var11] = (m.VertexY[var11]*var16 - m.VertexX[var11]*var15) >> 16
+						var17 = int(int32(m.VertexY[var11]*var15+m.VertexX[var11]*var16)) >> 16
+						m.VertexY[var11] = int(int32(m.VertexY[var11]*var16-m.VertexX[var11]*var15)) >> 16
 						m.VertexX[var11] = var17
 					}
 					if var12 != 0 {
 						var15 = Sin[var12]
 						var16 = Cos[var12]
-						var17 = (m.VertexY[var11]*var16 - m.VertexZ[var11]*var15) >> 16
-						m.VertexZ[var11] = (m.VertexY[var11]*var15 + m.VertexZ[var11]*var16) >> 16
+						var17 = int(int32(m.VertexY[var11]*var16-m.VertexZ[var11]*var15)) >> 16
+						m.VertexZ[var11] = int(int32(m.VertexY[var11]*var15+m.VertexZ[var11]*var16)) >> 16
 						m.VertexY[var11] = var17
 					}
 					if var13 != 0 {
 						var15 = Sin[var13]
 						var16 = Cos[var13]
-						var17 = (m.VertexZ[var11]*var15 + m.VertexX[var11]*var16) >> 16
-						m.VertexZ[var11] = (m.VertexZ[var11]*var16 - m.VertexX[var11]*var15) >> 16
+						var17 = int(int32(m.VertexZ[var11]*var15+m.VertexX[var11]*var16)) >> 16
+						m.VertexZ[var11] = int(int32(m.VertexZ[var11]*var16-m.VertexX[var11]*var15)) >> 16
 						m.VertexX[var11] = var17
 					}
 					m.VertexX[var11] += BaseX
@@ -1299,8 +1302,10 @@ func (m *Model) RotateX(arg1 int) {
 	var3 := Sin[arg1]
 	var4 := Cos[arg1]
 	for i := range m.VertexCount {
-		var6 := (m.VertexY[i]*var4 - m.VertexZ[i]*var3) >> 16
-		m.VertexZ[i] = (m.VertexY[i]*var3 + m.VertexZ[i]*var4) >> 16
+		// Java: Model.java:1281-1282 @176a85f — int products, wrapping
+		// before the >> 16.
+		var6 := int(int32(m.VertexY[i]*var4-m.VertexZ[i]*var3)) >> 16
+		m.VertexZ[i] = int(int32(m.VertexY[i]*var3+m.VertexZ[i]*var4)) >> 16
 		m.VertexY[i] = var6
 	}
 }
