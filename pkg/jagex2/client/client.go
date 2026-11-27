@@ -9092,11 +9092,27 @@ func (c *Client) CheckScene() int {
 	return 0
 }
 
+// BuildScene ports buildScene (Client.java:3303-3439 @176a85f): the scene
+// assembly runs inside `try { ... } catch (Exception ignore) { }`, and the
+// tail after it runs whether or not the assembly threw.
 func (c *Client) BuildScene() {
-	// Java: try { ... } catch (Exception) {} — empty swallow around the entire
-	// build-scene body (scene/landscape assembly). The Java finally-equivalent
-	// (LocType.modelCacheStatic.clear() + Pix3D.initPool(20) at the tail) is
-	// preserved unconditionally below. Any panic in Go propagates naturally.
+	c.buildSceneTry()
+	c.buildSceneTail()
+}
+
+// buildSceneTry is the body of buildScene's try block (Client.java:3304-3389
+// @176a85f). Java's empty catch (3390-3391) swallows any Exception the build
+// throws — an ArrayIndexOutOfBounds on a loc id, level or occluder count
+// that bad map data pushes out of range, an ArithmeticException on a zero
+// blend total, the NullPointerException of sortObjStacks' addHead(null) —
+// and carries on with the partly built scene. The recover reproduces that;
+// the log line is the only addition (Java is silent).
+func (c *Client) buildSceneTry() {
+	defer func() {
+		if r := recover(); r != nil {
+			log.Printf("client: buildScene: build failed, continuing as Java's empty catch does: %v", r)
+		}
+	}()
 	c.MinimapLevel = -1
 	c.Spotanims.Clear()
 	c.Projectiles.Clear()
@@ -9167,6 +9183,11 @@ func (c *Client) BuildScene() {
 		}
 	}
 	c.ClearLocChanges() // Java: this.clearLocChanges() (Client.java:3379)
+}
+
+// buildSceneTail is what buildScene runs after its try block,
+// unconditionally (Client.java:3393-3438 @176a85f).
+func (c *Client) buildSceneTail() {
 	loctype.ModelCacheStatic.Clear()
 	// Java: buildScene post-build tail (Client.java:3383-3428). The lowMem
 	// gate also requires the disk cache (SignLink.cache_dat != null); the Go
