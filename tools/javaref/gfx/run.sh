@@ -32,7 +32,8 @@ run FuzzModel 12000 "$work/out/model_extreme.txt" 36984440 extreme compact
 awk 'NR == FNR { pick[$1] = 1; next } ($1 in pick)' "$here/model_extreme_cases.txt" "$work/out/model_extreme.txt" \
 	>"$root/pkg/jagex2/dash3d/model/testdata/javaref_model_extreme.txt"
 
-# World.insideTriangle / getTable: 60 lines per triangle-size tier.
+# World.insideTriangle / getTable: 60 lines per triangle-size tier;
+# calcOcclude / occluded: 60 + 240 + 240 occluders.
 run FuzzWorldMath 60 "$root/pkg/jagex2/dash3d/world/testdata/javaref_worldmath.txt"
 
 # World: ten scenes of three frames each.
