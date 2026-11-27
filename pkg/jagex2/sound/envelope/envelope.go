@@ -23,8 +23,10 @@ func NewEnvelope() *Envelope {
 // Java: load (Envelope.java:43-48 @32f3062); was unpack in ≤254.
 func (e *Envelope) Load(buf *io.Packet) {
 	e.Form = buf.G1()
-	e.Start = buf.G4()
-	e.End = buf.G4()
+	// Java: g4() yields a signed int (Envelope.java:45-46 @32f3062); Go's
+	// Packet.G4 returns the unsigned 32-bit value.
+	e.Start = int(int32(buf.G4()))
+	e.End = int(int32(buf.G4()))
 	e.LoadPoints(buf)
 }
 
@@ -52,7 +54,12 @@ func (e *Envelope) GenInit() {
 }
 
 // GenNext advances the generator by one step and returns the next value.
-// Java: Envelope.genNext(int).
+// Java: genNext (Envelope.java:69-85 @32f3062). Once the last point is passed
+// a stale delta keeps being added to the re-seeded amplitude, and in Java
+// that sum can wrap at 2^31; the wrap is undone by the `amplitude - delta`
+// below and the amplitude is re-seeded on the next call, so the 64-bit Go
+// arithmetic returns the same values (checked against the Java class over
+// generated envelopes, including out-of-order points).
 func (e *Envelope) GenNext(delta int) int {
 	if e.Ticks >= e.Threshold {
 		e.Amplitude = e.ShapePeak[e.Position] << 15
