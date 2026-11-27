@@ -342,9 +342,15 @@ func (t *ObjType) GetInterfaceModel(arg0 int) *model.Model {
 func GetIcon(arg0, arg2 int) *pix32.Pix32 {
 	var3 := IconCache.Get(int64(arg0))
 	if var3 != nil && var3.OHi != arg2 && var3.OHi != -1 {
-		// Java: var3.unlink() — DoublyLinkable's unlink() removes the node
-		// from both the hashtable bucket and the history list. The Go port
-		// of LruCache exposes Delete(key) for the same effect.
+		// Java: var3.unlink() (ObjType.java:393 @cc3781d) — Linkable's
+		// unlink() takes the sprite out of its hash bucket ONLY. It stays in
+		// the LruCache's order list (DoublyLinkable's own pointer pair) and
+		// `available` is not given back, so the stale sprite keeps occupying
+		// one of the cache's slots until the order list evicts it. The Go
+		// LruCache has no bucket chains; its Delete(key) drops the entry from
+		// the map and from the order list and returns the slot — a documented
+		// DEVIATION (see LruCache.Delete) that only changes when icons are
+		// evicted and re-rendered, never which pixels they have.
 		IconCache.Delete(int64(arg0))
 		var3 = nil
 	}

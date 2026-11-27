@@ -1111,6 +1111,15 @@ func (m *Model) ApplyTransforms(arg0 int, arg2 int, arg3 []int) {
 	}
 }
 
+// DEVIATION: on a model without vertex labels (labelVertices == null — a model
+// with no label data) Java's applyTransform(type, ...) throws a
+// NullPointerException at `labelVertices.length` (Model.java:1196, 1223, 1236,
+// 1279 @cc3781d). applyTransform(int) returns early for such a model
+// (Model.java:1123), but applyTransforms does not (Model.java:1138-1180), so in
+// Java a two-animation blend of a label-less model throws out of the draw call
+// on the game thread. Here len(nil) is 0 and every label group is skipped: the
+// model is drawn unanimated. Kept — the reference behaviour is a crash.
+// (RUN: tools/javaref/gfx/FuzzModel.java prints "skip" for this case.)
 func (m *Model) ApplyTransform2(arg0 int, arg1 []int, arg2 int, arg3 int, arg4 int) {
 	var6 := len(arg1)
 	if arg0 == 0 {
