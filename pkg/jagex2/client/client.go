@@ -11525,6 +11525,9 @@ func (c *Client) TcpIn() (ok bool) {
 	// @2e62978). g1 friend-server status (0 none / 1 connecting / 2 loaded).
 	if c.PacketType == SERVERPROT_FRIENDLIST_LOADED {
 		c.FriendListStatus = c.In.G1()
+		// Java: this.redrawSidebar = true (Client.java:6922 @2e62978) — the
+		// friends tab shows the status text, so it repaints on a change.
+		c.RedrawSidebar = true
 		c.PacketType = -1
 		return true
 	}
