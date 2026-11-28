@@ -1,6 +1,8 @@
 package client
 
 import (
+	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/zsrv/goscape-client/pkg/jagex2/client/clientextras"
@@ -562,13 +564,21 @@ func (c *Client) RunShell() {
 			var6 += var4
 		}
 		var6 &= 0xFF
-		// Java: GameShell.java:186-188 computed `this.fps = var4 * 1000 /
-		// (this.delTime * 256)` here. fps was never read; dropped per the
-		// deob-artifact exclusion policy.
+		// Java: GameShell.java:222-224 @176a85f.
+		if c.DelTime > 0 {
+			c.Fps = var4 * 1000 / (c.DelTime * 256)
+		}
 
 		platform.Active.BeginFrame()
 		c.Draw()
 		platform.Active.EndFrame()
+
+		// Java: the dump the run loop prints after the draw while `debug`
+		// is set (GameShell.java:228-239 @176a85f).
+		if c.Debug {
+			c.shellDebug(var1, var3, var4, var6, var5)
+			c.Debug = false
+		}
 	}
 	// Java: GameShell start()/stop()/destroy() and windowClosing()→destroy()
 	// drive applet pause/resume/teardown via the state field. Intentionally
@@ -578,4 +588,22 @@ func (c *Client) RunShell() {
 	if c.State == -1 || platform.Active.ShouldClose() {
 		c.Shutdown()
 	}
+}
+
+// shellDebug prints the run loop's timing state, the second half of the
+// "::lag" dump (GameShell.java:229-236 @176a85f): the time of this pass, the
+// ring of the last ten pass times from the newest back, and the pacing
+// figures. The arguments are run()'s ntime, opos, ratio, count and del.
+// Java's fifth, "intex", counts the InterruptedExceptions out of
+// Thread.sleep since the last dump; nothing interrupts time.Sleep, and
+// nothing in the Java client interrupts its thread, so it is 0.
+func (c *Client) shellDebug(ntime int64, opos, ratio, count, del int) {
+	fmt.Println("ntime:" + strconv.FormatInt(ntime, 10))
+	for i := range 10 {
+		o := (opos - i - 1 + 20) % 10
+		fmt.Println("otim" + strconv.Itoa(o) + ":" + strconv.FormatInt(c.OTim[o], 10))
+	}
+	fmt.Println("fps:" + strconv.Itoa(c.Fps) + " ratio:" + strconv.Itoa(ratio) + " count:" + strconv.Itoa(count))
+	fmt.Println("del:" + strconv.Itoa(del) + " deltime:" + strconv.Itoa(c.DelTime) + " mindel:" + strconv.Itoa(c.MinDel))
+	fmt.Println("intex:0 opos:" + strconv.Itoa(opos))
 }

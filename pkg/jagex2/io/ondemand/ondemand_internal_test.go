@@ -372,6 +372,41 @@ func TestRead_Archive3PromotedTo93(t *testing.T) {
 	}
 }
 
+// TestCycleCountJavaRef: the worker's loop is `while (running) { cycle++;
+// sleep; <pass> }` (OnDemand.java:408-409 @176a85f), so the public counter
+// that Client.lag() prints as "Od-cycle" is one ahead of the passes done.
+//
+// RUN: tools/javaref/followup/LagDump.java starts the unmodified worker with
+// nothing to do and reads the counter between its passes (section od-cycle of
+// client/testdata/javaref_lag.txt):
+//
+//	not started: cycle=0
+//	asleep before pass 1: cycle=1 passes=0
+//	asleep after pass 1: cycle=2
+//	asleep after pass 2: cycle=3
+//	asleep after pass 3: cycle=4
+//	stopped: cycle=4
+func TestCycleCountJavaRef(t *testing.T) {
+	if n := new(OnDemand).CycleCount; n != 0 {
+		t.Fatalf("not started: CycleCount = %d, Java 0", n)
+	}
+	od := New(buildMinimalVersionlist(1, 0), fakeDownloader{}, nil)
+	if od.CycleCount != 1 {
+		t.Fatalf("before pass 1: CycleCount = %d, Java 1", od.CycleCount)
+	}
+	for pass := int32(1); pass <= 3; pass++ {
+		od.Run()
+		if od.CycleCount != pass+1 {
+			t.Fatalf("after pass %d: CycleCount = %d, Java %d", pass, od.CycleCount, pass+1)
+		}
+	}
+	od.Stop()
+	od.Run()
+	if od.CycleCount != 4 {
+		t.Fatalf("stopped: CycleCount = %d, Java 4", od.CycleCount)
+	}
+}
+
 // TestRun_ClearsMessageWhenNothingIsPending: Java's worker ends every pass
 // with `if (loading) {...} else { waitCycles = 0; message = ""; }`, where
 // loading is true iff the pending list holds a request (OnDemand.java:440-483

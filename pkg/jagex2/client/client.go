@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/zsrv/goscape-client/pkg/jagex2/client/clientextras"
@@ -119,10 +120,13 @@ type Client struct {
 	DelTime int
 	MinDel  int
 	OTim    []int64
-	// Java: GameShell.java:38 declares `int fps`, computed every frame at
-	// gameshell.java:187 but never read anywhere. Pure deob residue;
-	// field omitted and the assignment dropped per the deob-artifact
-	// exclusion policy.
+	// Java: GameShell.fps (GameShell.java:27 @176a85f), computed every
+	// frame (222-224) and read only by the run loop's debug dump (234).
+	Fps int
+	// Java: GameShell.debug (GameShell.java:30 @176a85f) — set by
+	// Client.lag(); the run loop prints its timing state after the next
+	// draw and clears it (228-239).
+	Debug        bool
 	ScreenWidth  int
 	ScreenHeight int
 	//Graphics
@@ -518,6 +522,13 @@ type Client struct {
 	AreaViewport                  *pixmap.PixMap
 	AreaChatback                  *pixmap.PixMap
 	JagTitle                      *io.Jagfile
+	// Java: flameCycle (Client.java:611 @176a85f) — passes of the flame
+	// thread's loop, printed by lag(). Atomic because that goroutine writes
+	// it and the game loop reads it; 32 bits as Java's int.
+	FlameCycle atomic.Int32
+	// Java: static drawCycle (Client.java:971 @176a85f) — draw() calls
+	// that got past the error screens, printed by lag().
+	DrawCycle int32
 	// OnDemand is the rev-244 model/anim/map on-demand loader, created from the
 	// versionlist archive at boot. Java: client.onDemand (OnDemand).
 	OnDemand                   *ondemand.OnDemand
@@ -2368,21 +2379,16 @@ func (c *Client) HandleInputKey() {
 						// CLIENT_CHEAT send is a SEPARATE non-else if — every
 						// ::-prefixed line goes to the server regardless.
 						if c.StaffModLevel == 2 {
+							// Java: Client.java:4696-4704 @176a85f.
 							if c.ChatTyped == "::clientdrop" {
 								c.TryReconnect()
+							} else if c.ChatTyped == "::lag" {
+								c.Lag()
 							} else if c.ChatTyped == "::prefetchmusic" {
 								for i := range c.OnDemand.GetFileCount(2) {
 									c.OnDemand.PrefetchPriority(2, i, 1)
 								}
 							}
-							// Java also handles "::lag" here via the lag() stdout
-							// debug dump; lag() and its whole diagnostic family are
-							// intentionally not ported (audit client-05-04/01-02/
-							// 02-06/13-02, gameshell-02): the drawCycle/flameCycle
-							// counters exist only to be printed here, and the
-							// GameShell.debug run-loop timing ring (otim/opos) was
-							// mapped away by the host-shell RunShell. ::lag still
-							// reaches the server CLIENT_CHEAT below.
 						}
 						if strings.HasPrefix(c.ChatTyped, "::") {
 							c.Out.P1Isaac(io.CLIENTPROT_CLIENT_CHEAT) // Java: pIsaac(11) Client.java:4709
@@ -2496,6 +2502,7 @@ func (c *Client) Draw() {
 		c.DrawError()
 		return
 	}
+	c.DrawCycle++ // Java: drawCycle++ (Client.java:1989 @176a85f)
 	if c.InGame {
 		c.DrawGame()
 	} else {
@@ -7076,6 +7083,27 @@ func (c *Client) LoadTitle() {
 	c.RedrawFrame = true
 }
 
+// Lag ports lag (Client.java:4812-4826 @176a85f), the "::lag" console dump:
+// the counters of the flame thread, the on-demand worker, the game loop and
+// the draw loop, the packet being read, the stream's state, and — by setting
+// GameShell.debug — the run loop's timing state after the next draw
+// (RunShell).
+func (c *Client) Lag() {
+	fmt.Println("============")
+	fmt.Println("flame-cycle:" + strconv.Itoa(int(c.FlameCycle.Load())))
+	if c.OnDemand != nil {
+		fmt.Println("Od-cycle:" + strconv.Itoa(int(c.OnDemand.CycleCount)))
+	}
+	fmt.Println("loop-cycle:" + strconv.Itoa(clientextras.LoopCycle))
+	fmt.Println("draw-cycle:" + strconv.Itoa(int(c.DrawCycle)))
+	fmt.Println("ptype:" + strconv.Itoa(c.PacketType))
+	fmt.Println("psize:" + strconv.Itoa(c.PacketSize))
+	if c.Stream != nil {
+		c.Stream.Debug()
+	}
+	c.Debug = true
+}
+
 // RunFlames ports runFlames (Client.java:11569-11599 @176a85f): the flame
 // thread's loop runs inside `try { ... } catch (Exception var10) { }`, and
 // flameThread is cleared after it whether or not the loop threw.
@@ -7103,6 +7131,7 @@ func (c *Client) runFlamesTry() {
 	var4 := 0
 	var5 := 20
 	for c.FlameActive {
+		c.FlameCycle.Add(1) // Java: flameCycle++ (Client.java:11576 @176a85f)
 		c.UpdateFlames()
 		c.UpdateFlames()
 		c.DrawFlames()

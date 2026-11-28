@@ -1,0 +1,105 @@
+# lag-bare
+[
+============
+flame-cycle:0
+loop-cycle:0
+draw-cycle:0
+ptype:0
+psize:0
+]
+debug=true
+# lag-full
+[
+============
+flame-cycle:1234
+Od-cycle:77
+loop-cycle:4321
+draw-cycle:999
+ptype:184
+psize:-1
+dummy:false
+tcycl:0
+tnum:0
+writer:false
+ioerror:false
+available:7
+]
+debug=true
+# stream-fresh
+[
+dummy:false
+tcycl:0
+tnum:0
+writer:false
+ioerror:false
+available:7
+]
+# stream-written
+[
+dummy:false
+tcycl:5
+tnum:5
+writer:true
+ioerror:false
+available:7
+]
+# stream-ioerror
+[
+dummy:false
+tcycl:5
+tnum:5
+writer:true
+ioerror:true
+available:7
+]
+# stream-closed
+[
+dummy:true
+tcycl:5
+tnum:5
+writer:false
+ioerror:true
+available:0
+]
+# cmd-staff
+[
+============
+flame-cycle:31
+loop-cycle:32
+draw-cycle:33
+ptype:34
+psize:35
+]
+out=fe046c61670a chatInput=[] debug=true
+# cmd-user
+[
+]
+out=fe046c61670a chatInput=[] debug=false
+# od-cycle
+not started: cycle=0
+asleep before pass 1: cycle=1 passes=0
+asleep after pass 1: cycle=2
+asleep after pass 2: cycle=3
+asleep after pass 3: cycle=4
+stopped: cycle=4
+# draw-cycle
+error screen: drawCycle=0
+title screen: drawCycle=1
+# shell
+[
+ntime:1795890005503
+otim1:1795890005503
+otim0:1795890005479
+otim9:1795890005455
+otim8:1795890005432
+otim7:1795890005409
+otim6:1795890005386
+otim5:1795890005362
+otim4:1795890005339
+otim3:1795890005316
+otim2:1795890005293
+fps:42 ratio:219 count:163
+del:1 deltime:20 mindel:1
+intex:0 opos:2
+]
+loops=14 draws=13 debug=false state=-2

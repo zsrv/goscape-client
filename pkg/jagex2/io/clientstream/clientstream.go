@@ -19,8 +19,10 @@ package clientstream
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"net"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -395,5 +397,23 @@ func (cs *ClientStream) run() {
 			// in shape for parity with the Java source.
 			cs.mu.Unlock()
 		}
+	}
+}
+
+// Debug ports ClientStream.debug (ClientStream.java:187-197 @176a85f), the
+// stream's part of the "::lag" console dump (Client.lag): dummy is closed,
+// tcycl and tnum are the outbound ring's drain tail and write head (bufLen,
+// bufPos). Java skips the last line when available() throws.
+func (cs *ClientStream) Debug() {
+	cs.mu.Lock()
+	tcycl, tnum, writer, ioerror := cs.bufLen, cs.bufPos, cs.writer, cs.ioerror
+	cs.mu.Unlock()
+	fmt.Println("dummy:" + strconv.FormatBool(cs.closed.Load()))
+	fmt.Println("tcycl:" + strconv.Itoa(tcycl))
+	fmt.Println("tnum:" + strconv.Itoa(tnum))
+	fmt.Println("writer:" + strconv.FormatBool(writer))
+	fmt.Println("ioerror:" + strconv.FormatBool(ioerror))
+	if n, err := cs.Available(); err == nil {
+		fmt.Println("available:" + strconv.Itoa(n))
 	}
 }
