@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/zsrv/goscape-client/pkg/jagex2/client/clientextras"
@@ -143,10 +144,13 @@ type Client struct {
 	DelTime int
 	MinDel  int
 	OTim    []int64
-	// Java: GameShell.java:38 declares `int fps`, computed every frame at
-	// gameshell.java:187 but never read anywhere. Pure deob residue;
-	// field omitted and the assignment dropped per the deob-artifact
-	// exclusion policy.
+	// Java: GameShell.fps (GameShell.java:27 @2e62978), computed every
+	// frame (210-212) and read only by the run loop's debug dump (220).
+	Fps int
+	// Java: GameShell.debug (GameShell.java:30 @2e62978) — set by
+	// Client.lag(); the run loop prints its timing state after the next
+	// draw and clears it (214-224).
+	Debug        bool
 	ScreenWidth  int
 	ScreenHeight int
 	//Graphics
@@ -566,6 +570,13 @@ type Client struct {
 	// NEW in 254; sampler started at the load() tail, drained by the
 	// gameLoop telemetry serializer below.
 	MouseTracking *MouseTracking
+	// Java: flameCycle (Client.java:727 @2e62978) — passes of the flame
+	// thread's loop, printed by lag(). Atomic because that goroutine writes
+	// it and the game loop reads it; 32 bits as Java's int.
+	FlameCycle atomic.Int32
+	// Java: static drawCycle (Client.java:838 @2e62978) — draw() calls
+	// that got past the error screens, printed by lag().
+	DrawCycle int32
 	// gameLoop telemetry state — all NEW in 254 (Client.java @2e62978):
 	// sendCamera/sendCameraDelay gate EVENT_CAMERA_POSITION to one send per
 	// 20 cycles (:295,:751); focused mirrors hasFocus into EVENT_APPLET_FOCUS
@@ -2419,21 +2430,19 @@ func (c *Client) HandleInputKey() {
 						// CLIENT_CHEAT send is a SEPARATE non-else if — every
 						// ::-prefixed line goes to the server regardless.
 						if c.StaffModLevel == 2 {
+							// Java: three separate ifs (Client.java:4369-4381
+							// @2e62978).
 							if c.ChatTyped == "::clientdrop" {
 								c.TryReconnect()
-							} else if c.ChatTyped == "::prefetchmusic" {
+							}
+							if c.ChatTyped == "::lag" {
+								c.Lag()
+							}
+							if c.ChatTyped == "::prefetchmusic" {
 								for i := range c.OnDemand.GetFileCount(2) {
 									c.OnDemand.PrefetchPriority(2, i, 1)
 								}
 							}
-							// Java also handles "::lag" here via the lag() stdout
-							// debug dump; lag() and its whole diagnostic family are
-							// intentionally not ported (audit client-05-04/01-02/
-							// 02-06/13-02, gameshell-02): the drawCycle/flameCycle
-							// counters exist only to be printed here, and the
-							// GameShell.debug run-loop timing ring (otim/opos) was
-							// mapped away by the host-shell RunShell. ::lag still
-							// reaches the server CLIENT_CHEAT below.
 						}
 						if strings.HasPrefix(c.ChatTyped, "::") {
 							c.Out.P1Isaac(CLIENTPROT_CLIENT_CHEAT) // Java: pIsaac(11) Client.java:4709
@@ -2547,6 +2556,7 @@ func (c *Client) Draw() {
 		c.DrawError()
 		return
 	}
+	c.DrawCycle++ // Java: drawCycle++ (Client.java:1887 @2e62978)
 	if c.InGame {
 		c.DrawGame()
 	} else {
@@ -7298,6 +7308,27 @@ func (c *Client) LoadTitle() {
 	c.RedrawFrame = true
 }
 
+// Lag ports lag (Client.java:4489-4503 @2e62978), the "::lag" console dump:
+// the counters of the flame thread, the on-demand worker, the game loop and
+// the draw loop, the packet being read, the stream's state, and — by setting
+// GameShell.debug — the run loop's timing state after the next draw
+// (RunShell).
+func (c *Client) Lag() {
+	fmt.Println("============")
+	fmt.Println("flame-cycle:" + strconv.Itoa(int(c.FlameCycle.Load())))
+	if c.OnDemand != nil {
+		fmt.Println("Od-cycle:" + strconv.Itoa(int(c.OnDemand.CycleCount)))
+	}
+	fmt.Println("loop-cycle:" + strconv.Itoa(clientextras.LoopCycle))
+	fmt.Println("draw-cycle:" + strconv.Itoa(int(c.DrawCycle)))
+	fmt.Println("ptype:" + strconv.Itoa(c.PacketType))
+	fmt.Println("psize:" + strconv.Itoa(c.PacketSize))
+	if c.Stream != nil {
+		c.Stream.Debug()
+	}
+	c.Debug = true
+}
+
 // RenderFlames ports renderFlames (Client.java:11083-11114 @2e62978): the
 // flame thread's loop runs inside `try { ... } catch (Exception var10) { }`,
 // and flameThread is cleared after it whether or not the loop threw.
@@ -7325,9 +7356,7 @@ func (c *Client) renderFlamesTry() {
 	var4 := 0
 	var5 := 20
 	for c.FlameActive {
-		// Java: this.flameCycle++ (Client.java:11091 @2e62978) — dead-write
-		// counter whose only reader is the unported lag() diagnostic family;
-		// intentionally not ported (audit client-13-01).
+		c.FlameCycle.Add(1) // Java: flameCycle++ (Client.java:11091 @2e62978)
 		c.UpdateFlames()
 		c.UpdateFlames()
 		c.DrawFlames()

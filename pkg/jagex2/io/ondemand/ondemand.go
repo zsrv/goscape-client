@@ -122,9 +122,13 @@ type OnDemand struct {
 	// active mirrors Client-TS OnDemand.active — set whenever the pump did
 	// real work in a Run() iteration so the loop keeps spinning.
 	active bool
-	// cycle mirrors Client-TS OnDemand.cycle (incremented once per Run()).
-	// Client-TS also only increments this; intentionally write-only in the modernized path (no reader).
-	cycle int
+	// CycleCount is Java's public `cycle` field (OnDemand.java:117 @2e62978;
+	// the method cycle() has the Go name Cycle): the "Od-cycle" figure of
+	// Client.lag(). The worker counts at the top of its loop, before the sleep
+	// that precedes each pass (OnDemand.java:377-378), so it reads one more
+	// than the passes done: 1 from the moment init() starts the thread. int32
+	// as Java's int.
+	CycleCount int32
 	// importantCount/requestCount mirror Client-TS — urgent vs non-urgent
 	// pending counters recomputed each handlePending().
 	importantCount int
@@ -186,6 +190,9 @@ func New(versionlist Archive, dl Downloader, cache Cache) *OnDemand {
 		cache:      cache,
 	}
 	od.Unpack(versionlist)
+	// Java: init() ends by starting the worker thread (OnDemand.java:196
+	// @2e62978), whose loop counts before its first sleep (377-378).
+	od.CycleCount = 1
 	return od
 }
 
@@ -548,8 +555,6 @@ func (od *OnDemand) Run() {
 		return
 	}
 
-	od.cycle++
-
 	od.active = true
 
 	for i := 0; i < 100 && od.active; i++ {
@@ -573,6 +578,12 @@ func (od *OnDemand) Run() {
 	// without the clear "Loading extra files - 100%" would stay up forever.
 	if od.pending.Head() == nil {
 		od.message = ""
+	}
+
+	// Java: `while (running) { cycle++; ...` (OnDemand.java:377-378 @2e62978)
+	// — the loop comes round and counts the next pass before sleeping for it.
+	if od.running {
+		od.CycleCount++
 	}
 }
 
