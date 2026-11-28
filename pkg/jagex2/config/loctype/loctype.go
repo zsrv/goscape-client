@@ -22,14 +22,12 @@ var (
 
 func init() {
 	ModelCacheStatic = datastruct.NewLruCache[*model.Model](500)
-	// DEVIATION from Java's faithful LruCache(30) (LocType.java:88). 30 thrashes
-	// for a region's unique transformed-loc working set, making the miss-path
-	// builders (CalculateNormals/NewModel4/CreateLabelReferences) ~45% of
-	// scene-build allocation churn. 256 holds the working set; render-identical
-	// (the cache key encodes every transform parameter, so eviction only decides
-	// whether we rebuild, never what we render). Worst-case retained ~6 MB vs an
-	// ~82 MB live heap (profiled 2026-05-25).
-	ModelCacheDynamic = datastruct.NewLruCache[*model.Model](256)
+	// Java: modelCacheDynamic = new LruCache(30) (LocType.java:83 @176a85f). The
+	// size is observable: a low-memory client with a disk cache unloads most
+	// model files after a scene build (Client.java:3392-3404), so a model
+	// that has left this cache is not rebuilt but requested again, and its
+	// loc draws nothing meanwhile.
+	ModelCacheDynamic = datastruct.NewLruCache[*model.Model](30)
 }
 
 type LocType struct {
