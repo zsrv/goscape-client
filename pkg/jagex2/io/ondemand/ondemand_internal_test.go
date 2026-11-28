@@ -677,13 +677,51 @@ func (fakeCache) Write(int, int, []byte) {}
 func runFrames(od *OnDemand, clock *int64, ms int64) []int64 {
 	var passes []int64
 	for end := *clock + ms; *clock < end; *clock += 20 {
-		before := od.cycle
+		before := od.CycleCount
 		od.Run()
-		if od.cycle != before {
+		if od.CycleCount != before {
 			passes = append(passes, *clock)
 		}
 	}
 	return passes
+}
+
+// TestCycleCountJavaRef: the worker's loop is `while (running) { cycle++;
+// sleep; <pass> }` (OnDemand.java:382-383 @32f3062), so the public counter
+// that Client.lag() prints as "Od-cycle" is one ahead of the passes done.
+//
+// RUN: tools/javaref/followup/LagDump.java starts the unmodified worker with
+// nothing to do and reads the counter between its passes (section od-cycle of
+// client/testdata/javaref_lag.txt):
+//
+//	not started: cycle=0
+//	asleep before pass 1: cycle=1 passes=0
+//	asleep after pass 1: cycle=2
+//	asleep after pass 2: cycle=3
+//	asleep after pass 3: cycle=4
+//	stopped: cycle=4
+func TestCycleCountJavaRef(t *testing.T) {
+	if n := new(OnDemand).CycleCount; n != 0 {
+		t.Fatalf("not started: CycleCount = %d, Java 0", n)
+	}
+	od := New(buildMinimalVersionlist(1, 0), &fakeApp{}, nil)
+	clock := new(int64(1_000_000))
+	od.now = func() int64 { return *clock }
+	if od.CycleCount != 1 {
+		t.Fatalf("before pass 1: CycleCount = %d, Java 1", od.CycleCount)
+	}
+	for pass := int32(1); pass <= 3; pass++ {
+		od.Run()
+		*clock += 20
+		if od.CycleCount != pass+1 {
+			t.Fatalf("after pass %d: CycleCount = %d, Java %d", pass, od.CycleCount, pass+1)
+		}
+	}
+	od.Stop()
+	od.Run()
+	if od.CycleCount != 4 {
+		t.Fatalf("stopped: CycleCount = %d, Java 4", od.CycleCount)
+	}
 }
 
 // TestRun_PassCadence pins how often Run() does a pass. Java's worker sleeps
@@ -748,12 +786,12 @@ func TestRun_PassCadence(t *testing.T) {
 		od.Run() // pass; next due in 50 ms
 		*clock += 500
 		od.Run() // pass (long overdue)
-		before := od.cycle
+		before := od.CycleCount
 		od.Run()
 		*clock += 20
 		od.Run()
-		if od.cycle != before {
-			t.Fatalf("%d extra pass(es) within 20 ms of an overdue one", od.cycle-before)
+		if od.CycleCount != before {
+			t.Fatalf("%d extra pass(es) within 20 ms of an overdue one", od.CycleCount-before)
 		}
 	})
 }
@@ -790,7 +828,7 @@ func TestRun_IdleCacheResendAndTeardownTiming(t *testing.T) {
 			resentAt, closedAt := int64(-1), int64(-1)
 			for *clock-start <= 40_000 && closedAt < 0 {
 				od.Run()
-				if resentAt < 0 && r.Cycle == 0 && od.cycle > 1 {
+				if resentAt < 0 && r.Cycle == 0 && od.CycleCount > 2 {
 					resentAt = *clock - start
 					// The stream writes asynchronously; let the frame out
 					// before the teardown below closes it.

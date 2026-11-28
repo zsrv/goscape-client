@@ -14,7 +14,10 @@ import "testing"
 // are the output of tools/javaref/followup/FlameCatch.java, which runs the
 // unmodified reference method in the same state:
 //
-//	renderFlames, no flame buffers: escaped=nothing flameThread=false flameActive=true
+//	renderFlames, no flame buffers: escaped=nothing flameThread=false flameActive=true flameCycle=1
+//
+// flameCycle (Client.java:6534) counts the pass the loop began before it
+// failed.
 func TestRenderFlamesSwallowsLoopFailure(t *testing.T) {
 	c := NewClient()
 	c.FlameBuffer3 = nil
@@ -34,5 +37,8 @@ func TestRenderFlamesSwallowsLoopFailure(t *testing.T) {
 	}
 	if !c.FlameActive {
 		t.Errorf("FlameActive = false, want true: the catch does not clear it")
+	}
+	if n := c.FlameCycle.Load(); n != 1 {
+		t.Errorf("FlameCycle = %d, Java 1", n)
 	}
 }
