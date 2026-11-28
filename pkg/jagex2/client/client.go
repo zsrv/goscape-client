@@ -3312,13 +3312,13 @@ func (c *Client) GetNpcPos(arg0 *io.Packet, psize int) {
 	if arg0.Pos != psize {
 		msg := c.Username + " size mismatch in getnpcpos - pos:" + strconv.Itoa(arg0.Pos) + " psize:" + strconv.Itoa(psize)
 		signlink.ReportErrorFunc(msg)
-		panic(msg)
+		panic("eek") // Java: throw new RuntimeException("eek") (Client.java:9325 @01f1608)
 	}
 	for i := range c.NPCCount {
 		if c.NPCs[c.NPCIDs[i]] == nil {
 			msg := c.Username + " null entry in npc list - pos:" + strconv.Itoa(i) + " size:" + strconv.Itoa(c.NPCCount)
 			signlink.ReportErrorFunc(msg)
-			panic(msg)
+			panic("eek") // Java: throw new RuntimeException("eek") (Client.java:9331 @01f1608)
 		}
 	}
 }
@@ -3432,7 +3432,7 @@ func (c *Client) GetPlayerOldVis(arg1 *io.Packet) {
 	if var4 > c.PlayerCount {
 		msg := c.Username + " Too many players"
 		signlink.ReportErrorFunc(msg)
-		panic(msg)
+		panic("eek") // Java: throw new RuntimeException("eek") (Client.java:9022 @01f1608)
 	}
 	c.PlayerCount = 0
 	for i := range var4 {
@@ -8385,13 +8385,13 @@ func (c *Client) GetPlayer(arg0 *io.Packet, arg1 int) {
 	if arg0.Pos != arg1 {
 		msg := "Error packet size mismatch in getplayer pos:" + strconv.Itoa(arg0.Pos) + " psize:" + strconv.Itoa(arg1)
 		signlink.ReportErrorFunc(msg)
-		panic(msg)
+		panic("eek") // Java: throw new RuntimeException("eek") (Client.java:8951 @01f1608)
 	}
 	for i := range c.PlayerCount {
 		if c.Players[c.PlayerIDs[i]] == nil {
 			msg := c.Username + " null entry in pl list - pos:" + strconv.Itoa(i) + " size:" + strconv.Itoa(c.PlayerCount)
 			signlink.ReportErrorFunc(msg)
-			panic(msg)
+			panic("eek") // Java: throw new RuntimeException("eek") (Client.java:8957 @01f1608)
 		}
 	}
 }
@@ -8889,7 +8889,7 @@ func (c *Client) GetNpcPosOldVis(arg1 *io.Packet) {
 	if var4 > c.NPCCount {
 		msg := c.Username + " Too many npcs"
 		signlink.ReportErrorFunc(msg)
-		panic(msg)
+		panic("eek") // Java: throw new RuntimeException("eek") (Client.java:9350 @01f1608)
 	}
 	c.NPCCount = 0
 	for i := range var4 {
