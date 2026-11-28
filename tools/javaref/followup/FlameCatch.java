@@ -7,7 +7,8 @@ import jagex2.client.Client;
 // throws a NullPointerException on its first write to flameBuffer3 (12355),
 // the catch-all around the loop (12342) swallows it, and the statement after
 // the try (12345) still clears flameThread. flameActive is left as it was,
-// so nothing restarts the flames.
+// so nothing restarts the flames. flameCycle (12317) has counted the one pass
+// the loop began.
 public class FlameCatch {
 	public static void main(String[] a) throws Exception {
 		java.lang.reflect.Field uf = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
@@ -20,6 +21,6 @@ public class FlameCatch {
 		} catch (Throwable t) {
 			escaped = t.toString();
 		}
-		System.out.println("runFlames, no flame buffers: escaped=" + escaped + " flameThread=" + c.flameThread + " flameActive=" + c.flameActive);
+		System.out.println("runFlames, no flame buffers: escaped=" + escaped + " flameThread=" + c.flameThread + " flameActive=" + c.flameActive + " flameCycle=" + c.flameCycle);
 	}
 }
