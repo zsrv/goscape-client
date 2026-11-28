@@ -1,5 +1,32 @@
 # rev-244 Parity Audit — 2026-06-03
 
+> **Status note, 2026-11.** This document is a snapshot and its findings are
+> left as written. The November 2026 Java-parity audit
+> (`docs/shared/PORTING.md` §7) has since closed the ledger entries below on
+> `rev-244`; check the branch before acting on anything else listed here as
+> deferred, cosmetic or intentional.
+>
+> - Cosmetic `client/Client#3` (drawCycle++), the deferred "lag() debug method
+>   not ported" entry (its `lag()` / `::lag` half), intentional `ClientStream`
+>   (debug() has no counterpart) and intentional `client/Client#1` (debug-only
+>   counters) — `080135a`, "feat(client): port the ::lag console dump".
+> - Cosmetic `client/Client#4` and `client/Client#7` (dummy parameters folded
+>   into `PacketSize`) — `1606c73`, "refactor(client): drop the six dummy ints
+>   that fed PacketSize".
+> - Cosmetic `client/Client#5` (UpdateOrbitCamera drops the reporterror
+>   try/catch) — `cc9eaae`, "fix(client): updateOrbitCamera reports and
+>   rethrows "eek", as the Java does".
+> - Cosmetic `client/Client#9` (panic(msg) instead of "eek") — `095693a`,
+>   "fix(client): the position-packet checks throw "eek", not their report".
+> - Intentional `EntityA` (entities do not carry the ModelSource `minY`) —
+>   `3ecab10`, "fix(world3d): keep ModelSource.minY on the source, not on the
+>   scene node".
+> - Intentional `LocType` (ModelCacheDynamic 256 instead of 30) — `c6ddf7e`,
+>   "fix(loctype): the dynamic loc model cache holds 30 models, as Java's".
+> - Intentional `client/Client#2` (SaveWave always returns true): the size
+>   reject is ported — `2b3e20a`, "fix(client): refuse a wave over 2,000,000
+>   bytes, as SignLink.wavesave does". The busy-slot state stays unreproduced.
+
 Exhaustive line-by-line, side-by-side function walk of the Go client (branch `rev-244`,
 HEAD `3a0b67b`) against the Java 244 reference (`Client-Java` git `01f16088`), modeled on
 the rev-225 audit (PARITY-AUDIT-2026-05-28.md).

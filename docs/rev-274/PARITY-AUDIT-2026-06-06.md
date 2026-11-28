@@ -1,5 +1,25 @@
 # rev-274 Parity Audit — 2026-06-06
 
+> **Status note, 2026-11.** This document is a snapshot and its findings are
+> left as written. The November 2026 Java-parity audit
+> (`docs/shared/PORTING.md` §7) has since closed the ledger entries below on
+> `rev-274`; check the branch before acting on anything else listed here as
+> deferred, cosmetic or intentional.
+>
+> - Cosmetic #1 (GameShell `debug` field), intentional #7 (drawCycle++), #10
+>   (lag()) and #25 (ClientStream.debug()) — `8a59920`, "feat(client): port
+>   the ::lag console dump".
+> - Cosmetic #3, #4, #5, #6 and #8 (panic payload instead of "eek") —
+>   `6c4b908`, "fix(client): the position-packet checks throw "eek", not their
+>   report".
+> - Cosmetic #7 (dummy parameter doing `PacketSize += 0`) — `676d922`,
+>   "refactor(client): drop the dummy int that fed PacketSize from two
+>   movers".
+> - Intentional #15 (ModelSource `minY = 1000` default kept on the scene
+>   nodes, not on the model) — `7e14288`, "fix(world): keep ModelSource.minY
+>   on the source, not on the scene node", and `6decd83`, "fix(model): a
+>   model's minY is 1000 until its bounds are computed".
+
 Exhaustive line-by-line, side-by-side function walk of the Go client (branch `rev-274`,
 HEAD `bedf95f`) against the Java 274 reference (`Client-Java` git `32f3062`), modeled on
 the rev-225, rev-244, rev-245.2, and rev-254 audits (PARITY-AUDIT-2026-05-28.md,

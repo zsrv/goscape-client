@@ -1,5 +1,21 @@
 # rev-245.2 Parity Audit — 2026-06-04
 
+> **Status note, 2026-11.** This document is a snapshot and its findings are
+> left as written. The November 2026 Java-parity audit
+> (`docs/shared/PORTING.md` §7) has since closed the ledger entries below on
+> `rev-245.2`; check the branch before acting on anything else listed here as
+> deferred, cosmetic or intentional.
+>
+> - `client-01-02`, `client-02-06` (drawCycle), `client-05-04` (the `::lag`
+>   dump), `client-13-02` (flameCycle), `client-05-05` (lag()) and
+>   `streams-02` (ClientStream.debug()) — `7e3b875`, "feat(client): port the
+>   ::lag console dump".
+> - `client-04-02` and `client-05-02` (dummy parameters added to `PacketSize`)
+>   — `0b29930`, "refactor(client): drop the dummy int that fed PacketSize
+>   from three functions".
+> - `loctype-05` (modelCacheDynamic 30->256) — `fff8ab2`, "fix(loctype): the
+>   dynamic loc model cache holds 30 models, as Java's".
+
 Exhaustive line-by-line, side-by-side function walk of the Go client (branch `rev-245.2`,
 HEAD `b6574b6`) against the Java 245.2 reference (`Client-Java` git `176a85f`), modeled on
 the rev-225 and rev-244 audits (PARITY-AUDIT-2026-05-28.md, PARITY-AUDIT-2026-06-03.md).

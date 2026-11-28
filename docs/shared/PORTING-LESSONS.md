@@ -152,6 +152,12 @@ server; diagnose with the engine source before "fixing" the client.
 Each is a real bug class hit during the rev-225 port. Symbol-first; verify
 against the Java source before "fixing" anything a linter flags.
 
+Entries marked **(2026-11 audit)** come from the November 2026 Java-parity
+audit of every revision (`PORTING.md` §7), which ran the Java instead of
+reading it. Each cites one commit as its example: the 7-character number on
+the named revision branch, and the subject. The same fix is on the other
+branches under the same or a near-identical subject.
+
 ### Numeric types & sign
 - **`byte` fields → `int8`, not `byte`.** Java `byte` is signed; `int(field)`
   sign-extends. Go `byte` (uint8) zero-extends, silently changing values. Declare
@@ -163,9 +169,62 @@ against the Java source before "fixing" anything a linter flags.
   typed `int` don't. Wrap with `int(int32(expr))` at multiply/accumulate/shift
   sites that can exceed 2^31, or type a cluster of locals `int32` when wraps
   chain through accumulators (Go `int32` arithmetic wraps mod 2^32 exactly like
-  Java `int`; sign-extend back with `int(...)` at the hand-off). Watch `g4()`
-  reads especially: Java's is a *signed* 32-bit value, and `>>`/comparison
-  semantics on it differ once bit 31 is set.
+  Java `int`; sign-extend back with `int(...)` at the hand-off).
+- **Where the 32-bit wrap is observable (2026-11 audit).** Four reading
+  audits called this class "latent"; run against the Java it changes what is
+  drawn, clicked, heard and printed, with ordinary inputs:
+    - *projection* — the ground is rotated into view with `int` products, and
+      a cutscene camera's height is an unsigned short from the server: from
+      32768 units up Java draws and clicks ground from the wrapped value
+      (rev-274 `0a1e6e0`, "fix(world): project the ground with 32-bit
+      products, as Java does"). The ground click test overflows much sooner —
+      a tile a couple of hundred pixels across — and Java then answers
+      "outside" for a point that is inside (rev-274 `2e7dbf2`, "fix(world):
+      overflow the ground click test like the 32-bit reference");
+    - *rotation and bounds* — `Model` squares coordinates and rotates with
+      `a*sin + b*cos >> 16`; a sum that wraps negative makes `Math.sqrt` NaN
+      and `(int) NaN` is 0. Reached with ordinary models when the camera is
+      inside one (rev-274 `cd7f4df`, "fix(model): wrap bounds, scaling and
+      projection arithmetic at 32 bits");
+    - *slopes* — `(xB - xA << 16) / (yB - yA)` overflows once a triangle edge
+      spans 32768 px, and Java draws other spans (rev-274 `0966332`,
+      "fix(pix3d): wrap triangle edge slopes and accumulators at 32 bits");
+    - *sound samples* — amplitude times modulation passes 2^31 for real
+      sound definitions: 40 of the 912 effects of the 274 cache came out
+      different (rev-274 `81716af`, "fix(sound): do Tone.generate's sample
+      arithmetic in 32 bits");
+    - *interface scripts* — `varp * 100 / 46875` wraps before the division
+      and totals wrap mod 2^32; Java prints a negative number where Go
+      printed "*" (rev-254 `8c8ba1f`, "fix(client): do the interface-script
+      arithmetic in 32 bits");
+    - *blend sums* — `(rb & 0xFF00FF00) + (g & 0xFF0000) >> 8` is an `int`
+      shifted arithmetically, so a blended red of 0x80 or more stores
+      0xFFrrggbb. Only the top byte differs and the screen drops it, but it
+      is the value the next blend or comparison sees (rev-244 `57cd470`,
+      "fix(pix32): sign-extend the alpha blend of transPlot like Java's
+      int").
+  A multiply of two game quantities is the thing to look for — a count times
+  a price (rev-274 `1648333`, "fix(client): wrap the ground-pile value at 32
+  bits in SortObjStacks") as much as a coordinate times a sine. Narrow where
+  a division, shift, comparison or square root *consumes* the value; the
+  sums in between are identical modulo 2^32.
+- **`Packet.g4` is signed (2026-11 audit).** Java's `g4()` returns an `int`;
+  the Go `G4` returned 0..2^32-1 on every branch until the audit, and
+  callers narrowed case by case — or did not. Cache CRCs are where it bites,
+  because a CRC with the top bit set is ordinary: 2406 of the 4856 on-demand
+  files listed in the 244 cache have one. On rev-244 none of those ever
+  validated from the cache — each was fetched again — and a boot archive was
+  requested as `title3310658013` where Java asks for `title-984309283`
+  (rev-244 `da64159`, "fix(io): g4 returns a signed int, so cached files
+  with a top-bit CRC validate"). `G4` itself now narrows to `int32`; do not
+  wrap its callers again.
+- **`(int)` of a `double` saturates, and NaN becomes 0 (2026-11 audit).** Go's
+  `int(float64)` is implementation-defined for NaN and out-of-range values
+  (`math.MinInt64` on amd64, 0 on arm64 and wasm). A projectile launched at
+  its own tile divides 0 by 0; Java files its sprite under tile (0, 0), Go
+  filed it nowhere (rev-274 `c7c1971`, "fix(client): cast projectile
+  coordinates the way Java's (int) does"). Use a helper that follows JLS
+  5.1.3 wherever the operand can be NaN or huge.
 
 ### Operators & precedence
 - **Operator precedence differs.** Java vs Go disagree on shift-vs-`&` and
@@ -181,6 +240,18 @@ against the Java source before "fixing" anything a linter flags.
 ### null / nil & casts
 - **`== null` ↔ `== nil`: keep the polarity.** Flipping to `!= nil` compiles
   cleanly and is a silent logic inversion. (Caused the DrawInterface blank bug.)
+- **Java's `null` is not `""` (2026-11 audit).** A Go string cannot be null,
+  and the port used "" for it. Two things break. *Concatenation:* Java turns
+  a null operand into the text "null", so an obj, loc or npc without a name
+  reads "Examine @cya@null" and "It's a null." in the Java client and ended
+  at the colour tag in Go — 1812 locs and 11 objs of the 274 cache have a
+  null name (rev-274 `74338d2`, "fix(config): an unset obj/loc/npc name
+  concatenates as "null""). *Presence tests:* `x != null` is true for an
+  empty string, so an empty chat line is a line and an empty player option
+  is a menu entry. Hold the text "null" (so every concatenation is right
+  untouched) plus a `…Null` / `…Set` flag for the tests; a sweep of every
+  `String` field the client null-tests or concatenates is worth doing once
+  per revision.
 - **Hoisted subtype casts.** Java's parent-typed reference with inline child
   casts must NOT become a hoisted `v.(*Child)` at the top; scope the type
   assertion to the branch where the concrete type is actually known.
@@ -191,7 +262,20 @@ against the Java source before "fixing" anything a linter flags.
 - **`String.length`/`charAt`/`substring` are UTF-16 code-unit based; Go
   `len(s)`/`s[i]` are byte-based.** Identical for ASCII; diverges on non-ASCII.
   Most parsed strings here are ASCII (filenames, config codes) so byte indexing
-  is safe — but verify per site.
+  is safe — but verify per site. **(2026-11 audit)** "Mostly ASCII" was the
+  miss: the login screen's charset admits '£', and with `len()` and byte
+  slicing a backspace after it left a lone 0xC2 byte in the field (rev-274
+  `8f4aeef`, "fix(client): count chars, not bytes, in the login form key
+  loop"). The same applies outward: `pjstr` and `String.getBytes()` write one
+  byte per *char*, not UTF-8.
+- **`String.toUpperCase` has special cases (2026-11 audit).** Java applies
+  the full Unicode case mapping: 'ß' becomes the two characters "SS".
+  `strings.ToUpper` maps rune to rune and leaves it, so a name hash that
+  folds `toUpperCase()` differs — `hashCode("ß")` was 191 instead of 3162.
+  Of every BMP character 109 upper- or lower-case differently in the two
+  libraries; 'ß' is the only one below U+0100, which is all a packet string
+  can hold (rev-274 `8ea4f80`, "fix(jstring): upper-case 'ß' to "SS" in
+  HashCode, as Java does").
 
 ### Control flow & loops
 - **Java for-loops that mutate the index** (`for (i=…; …; …) { … i += k; }`) must
@@ -219,7 +303,14 @@ against the Java source before "fixing" anything a linter flags.
   cadence — but every *busy-wait* loop that Java merely polled (boot wait
   loops with `sleep(100)`) becomes load-bearing pacing: a bare Go loop spins
   the 750-cycle teardown in microseconds and churns connections forever. Port
-  the worker's sleep into the merged loop.
+  the worker's sleep into the merged loop. **(2026-11 audit)** "The in-game
+  tick supplies the cadence" holds only while the worker's own sleep equals
+  the frame: the 274 worker sleeps 50 ms, not 20, when no priority is
+  pending and a cache is open, so with one pass per frame the resend and the
+  teardown fired 2.5 times sooner than in Java (rev-274 `e639a24`,
+  "fix(ondemand): pass every 50 ms, not every frame, while the cache is
+  idle"). Read which sleep each state of the loop takes, and run the real
+  worker thread against a silent server to get the timings.
 - **Java unchecked exceptions are thread-scoped; Go panics are
   process-scoped.** A malformed server response that throws AIOOBE out of a
   Java worker thread kills only that thread (it escapes the worker's
@@ -230,6 +321,78 @@ against the Java source before "fixing" anything a linter flags.
   crash). Same family as the shift-count masking entry in §3 Operators —
   review ports by asking "where does Go *panic* where Java merely corrupts
   or loses a thread?"
+- **An empty `catch (Exception) {}` around a thread's loop is load-bearing
+  (2026-11 audit).** The first port deleted these as vestigial ("Go panics
+  propagate"). In Java the exception ends that thread, or that build, and
+  the client carries on; a goroutine without a `recover` ends the process.
+  The title-screen flame loop is one: with its buffers missing Java prints
+  nothing and leaves `flameThread=false`, Go died with "index out of range"
+  (rev-274 `43a9bd7`, "fix(client): a failure in the flame loop stops the
+  flames, not the client"). The scene build is another, and there the catch
+  is how the client survives bad map data. Split the Go function at the
+  Java `try` boundary, `recover` in the inner half, and log what was
+  swallowed — Java is silent, but a port bug must stay visible.
+
+### Floating point and library behaviour (2026-11 audit)
+- **Fused multiply-add changes results.** Java rounds every product before
+  it is added. The Go spec lets the compiler fuse `x*y + z` into one FMA,
+  and it does on arm64 and on amd64 built with `GOAMD64=v3` (not on plain
+  amd64 or wasm) — so a build flag changes game output. In the sound
+  filter a fused coefficient differed in its last place and 14 of the 912
+  effects of the 274 cache got other WAV bytes (rev-274 `ef5898d`,
+  "fix(sound): stop the compiler fusing Filter's float multiply-adds"). Keep
+  the multiply and the add apart with an explicit conversion,
+  `float64(x*y) + z`, which the spec defines as a fusion barrier; check
+  with `go build -gcflags=-S` that no `FMADD` / `VFMADD` is left (products by
+  a power of two are exact and may stay), and run the float tests under
+  `GOAMD64=v3` as well as the default.
+- **Operand order is part of the translation.** Floating-point addition is
+  not associative: `(r*A + s) - axis` and `(r*A - axis) + s` truncate to
+  different ints on a rounding boundary. The same expression is written in
+  different orders at different revisions, so check it per pin (rev-274
+  `11b90d4`, "fix(client): add the camera-shake terms in Java's order,
+  unfused").
+- **`Math.tan` and the other libm functions are not bit-reproducible.**
+  `Math.tan` is specified to 1 ulp; Go's `math.Tan` is another
+  implementation and differs by one ulp from JDK 25 for 78 of the 256
+  possible projectile launch angles (Java's own `StrictMath.tan` differs
+  from `Math.tan` for 7). No conversion fixes that; mark the site
+  `DEVIATION` and have the test skip the affected inputs rather than pin
+  one library's bits (rev-274 `3f0a457`, "docs(entity): mark the
+  projectile's Math.tan as not bit-reproducible").
+- **`java.util.Random` is a specified sequence.** Where the client *seeds* a
+  generator the output is deterministic and visible: the tooltip text takes
+  its alpha and per-glyph jitter from a `java.util.Random` reseeded on every
+  call. `math/rand` with the same seed is an unrelated sequence; port the
+  48-bit LCG (rev-225 `02b392b`, "fix(pixfont): draw the tooltip jitter from
+  java.util.Random's sequence"). Where the Java draws from unseeded
+  `Math.random()` there is no sequence to match; the harnesses lift such
+  code without the random term, or pin it.
+- **AWT `drawRect(x, y, w, h)` covers w+1 by h+1 pixels.** The right and
+  bottom edges are drawn at `x + w` and `y + h`. The client's own
+  `Pix2D.drawRect` covers exactly w by h, so a call that goes to
+  `java.awt.Graphics` in Java cannot be ported as the same numbers to the
+  port's rasteriser: the boot progress bar's outline was one pixel short on
+  two sides (rev-274 `d51be17`, "fix(client): the boot progress bar's
+  outline is 305 by 35 pixels").
+
+### Static shared objects (2026-11 audit)
+Java statics and field initialisers carry state from one use to the next;
+a port that gives each user a fresh zeroed object loses it.
+- **The temp model's pick flag.** Every animated npc and player is built
+  into one static `Model`; `set()` copies the geometry but never assigns the
+  bounding-box pick flag, and nothing clears it. So after the first player
+  is built, every npc of any size is clicked by its screen box instead of by
+  triangle. It is a reference bug, and it decides where a large npc can be
+  clicked; the port's per-entity models had the flag false (rev-274
+  `c872b21`, "fix(model): keep useAABBMouseCheck on the shared temp model").
+- **A field initialiser is a default.** `ModelSource.minY = 1000` is
+  inherited by every `Model` until its bounds are computed, and survives on
+  an entity from one frame's draw to the next frame's occlusion test. The
+  Go zero value is 0, and a value cached on a per-frame scene node starts
+  over every frame: entities were never occlusion-culled (rev-274
+  `7e14288`, "fix(world): keep ModelSource.minY on the source, not on the
+  scene node").
 
 ### Rendering (host-shell / `platform` seam specifics)
 The renderer is toolkit-neutral behind the `platform.Backend` seam (GLFW+go-gl
@@ -315,6 +478,84 @@ lessons is obsolete, but the invariants survived the rewrite:
   `//nolint:<linter>` with a `// Java:` reference rather than being rewritten.
 - The live game window can't run headless (no display in CI/sandbox); pre-window
   boot and in-process machinery are still observable via the real binary.
+- **(2026-11 audit)** Floating-point code needs a second build: run its
+  tests with `GOAMD64=v3` as well as the default. The fused-multiply tests
+  pass on plain amd64 with or without the fix and fail only there (§3
+  "Floating point and library behaviour").
+
+### Run the reference, don't only read it (2026-11 audit)
+
+Every revision had passed the full reading audit described below. In
+November 2026 the Java was *run* beside the Go on every branch (`PORTING.md`
+§7; harnesses under `tools/javaref/` on each revision branch) and each
+branch took 35 to 51 further `fix` / `feat` commits. What that taught:
+
+- **A harness that runs the unmodified Java class finds what reading does
+  not.** Compile the reference classes untouched, drive them from a small
+  Java program, and make the Go test take its expected values from that
+  output. From the commit messages on rev-274:
+    - *sound* — a comment in the Go file asserted that no real input reaches
+      2^31. Run over the cache, 40 of its 912 sound effects (49 tones) came
+      out different, and 1287 of 7906 result lines of 900 generated tracks
+      (`81716af`, "fix(sound): do Tone.generate's sample arithmetic in 32
+      bits");
+    - *triangles* — 2.2 million generated triangles in six coordinate tiers:
+      the three tiers below 32768 px matched, 19–27 % of the three above
+      differed (`0966332`, "fix(pix3d): wrap triangle edge slopes and
+      accumulators at 32 bits");
+    - *models* — 315 of 12000 generated pipelines differed: 235 first in the
+      bounds, 53 in scaling, 27 in the render (`cd7f4df`, "fix(model): wrap
+      bounds, scaling and projection arithmetic at 32 bits");
+    - *scenes* — 40 of 859 rendered frames differed because entities were
+      never occlusion-culled (`7e14288`, "fix(world): keep ModelSource.minY
+      on the source, not on the scene node"), and 4 of 859 reported another
+      clicked tile.
+- **Generated inputs and the real cache find different things; use both.**
+  The whole cache found the sound wrap (above) and a wrong default: with a
+  model's `minY` starting at 0 instead of Java's 1000, 5,083 of the 23,244
+  lines of the icon-and-model dump differ (rev-274 `088164a`, "test(config):
+  compare every icon and built model of the cache with Java"). But the cache
+  cannot show what it does not contain: all 28,380 definitions of the 274
+  cache decoded field for field equal, while 36,000 generated opcode streams
+  and 4,000 generated components showed the unsigned read in 140 objs and
+  1,173 components (rev-274 `bb86bb6`, "fix(config): decode obj cost and
+  component colours as signed g4"). A whole-cache run that agrees is still
+  worth keeping: every map square built and drawn (644 builds, 1932 frames
+  at 274) is the strongest statement the audit makes about the scene code.
+- **An "extreme input" run must reach the range where the wrap starts.**
+  The first far-camera run on rev-274 put the camera up to 40000 units above
+  30 scenes and found nothing (`e1dfd0b`, "test(world): replay World with
+  the camera far above the scene") — its predecessor had *argued*, without
+  running, that the arithmetic could not overflow. The product wraps from
+  32768 units up and most frames that high are blank. With the camera drawn
+  from 1400–65535 and 3000 scenes, 44 frames differed, at heights from
+  34,891 to 64,779 (`0a1e6e0`, "fix(world): project the ground with 32-bit
+  products, as Java does"). Derive the range from the type of the input (an
+  unsigned short from the server), not from what play usually sends, and
+  count how many cases actually land in it.
+- **Prove the comparison can fail.** Break the Go side on purpose and count
+  what then differs: on the map-build harness a wrong hue clamp made 490
+  lines differ and a tile-projection shift 1388 frames (rev-274 `3a5da09`,
+  "test(world): replay the Java map build over every map square of the
+  cache"). The mutations that change nothing show what the generated inputs
+  do not reach — on rev-225 three of them, since covered by reading only
+  (`ef9d60e`, "test(world3d): replay the Java scene graph, draw order and
+  clicks").
+- **Make the run deterministic and pin what the client randomises.** The
+  harnesses draw from one small xorshift generator that the Go tests
+  re-implement, and the map run recomputes each floor colour without its
+  jitter and puts every animated loc back on frame 0, so that the values
+  those feed are still compared.
+- **Say RUN or READ for every claim.** The commit messages do, and the
+  remaining READ-only items are listed in `PORTING.md` §7.6. A comment that
+  says "equivalent", "cannot overflow" or "by design" is a claim of the
+  second kind until someone has run it.
+- **Carry a finding to every revision, and diff the branches.** Most
+  findings held on all five branches. Comparing the branches' narrowing
+  sites also showed fixes that an earlier pass had put on rev-274 alone:
+  the rotation products of the model, for one, were still 64-bit on the
+  four older branches (rev-254 `482c377`, "fix(model): wrap the rotation
+  products of animate2 and rotateXAxis at 32 bits").
 
 ### The full parity audit (one per revision port — a standard phase, not an extra)
 

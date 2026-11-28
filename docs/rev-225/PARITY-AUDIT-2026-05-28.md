@@ -1,5 +1,22 @@
 # Java → Go Parity Audit — full codebase
 
+> **Status note, 2026-11.** This document is a snapshot and its findings are
+> left as written. The November 2026 Java-parity audit
+> (`docs/shared/PORTING.md` §7) has since closed the ledger entries below on
+> `rev-225`; check the branch before acting on anything else listed here as
+> deferred, cosmetic or intentional.
+>
+> - `client-C16/F1` (SaveWave always returns true): the size reject is ported
+>   — `157759e`, "fix(client): saveWave fails for a wave over 2,000,000
+>   bytes". The busy-slot state stays unreproduced.
+> - `client-C23/F1`, `client-C24/F1` (panic value instead of "eek") —
+>   `53358b5`, "fix(client): the position-packet checks throw "eek", not their
+>   report".
+> - `loctype/F1` (modelCacheDynamic 256 vs Java 30) — `4b2c87f`,
+>   "fix(loctype): the dynamic loc model cache holds 30 models, as Java's".
+> - `pixfont/F1` (tooltip jitter from `math/rand`) — `02b392b`, "fix(pixfont):
+>   draw the tooltip jitter from java.util.Random's sequence".
+
 **Date:** 2026-05-28  ·  **Go branch:** rev-225 (worktree `java-audit`)  ·  **Java baseline:** `Client-Java` ref `225-clean` (read via `git show 225-clean:<path>`, bypassing uncommitted working-tree debug edits)
 
 Method: a line-by-line, function-by-function side-by-side walk of every Go source file against its pristine Java counterpart, run as a 79-unit compare→adversarial-verify workflow (139 agents). Each finding was emitted with the actual Go and Java snippets, then independently re-read by a skeptic agent that confirmed / refuted / reclassified it. Comments claiming "done/verified/matches Java" were treated as unproven and re-checked against source.

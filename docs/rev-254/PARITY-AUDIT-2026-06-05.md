@@ -1,5 +1,19 @@
 # rev-254 Parity Audit — 2026-06-05
 
+> **Status note, 2026-11.** This document is a snapshot and its findings are
+> left as written. The November 2026 Java-parity audit
+> (`docs/shared/PORTING.md` §7) has since closed the ledger entries below on
+> `rev-254`; check the branch before acting on anything else listed here as
+> deferred, cosmetic or intentional.
+>
+> - Latent `client-13-01` (flameCycle++), intentional `client-02-01`
+>   (drawCycle++), `client-05-04` (lag()), `client-shell-02` (GameShell debug
+>   block) and `io-net-03` (ClientStream.debug()) — `b4ac0ff`, "feat(client):
+>   port the ::lag console dump".
+> - `client-05-05` and `client-04-03` (the no-op `PacketSize +=` parameters of
+>   StartForceMovement and UpdateOrbitCamera) — `de176cd`, "refactor(client):
+>   drop the dummy int that fed PacketSize from two movers".
+
 Exhaustive line-by-line, side-by-side function walk of the Go client (branch `rev-254`,
 HEAD `47cb2db`) against the Java 254 reference (`Client-Java` git `2e62978`), modeled on
 the rev-225, rev-244, and rev-245.2 audits (PARITY-AUDIT-2026-05-28.md,
