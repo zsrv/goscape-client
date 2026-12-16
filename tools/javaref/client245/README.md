@@ -51,7 +51,8 @@ check-in cleaning up Client local variables"); its parent has separate `if`s.
 They are a side effect of that clean-up, not original behaviour. The Go side
 was kept by the owner's decision of 2026-12-16 and is flagged for review
 (`REVIEW (245.2 chat prefixes)` in `client.go`). The same commit chained
-three more runs whose conditions can overlap and which Go keeps as separate
-`if`s: the drag area in `handleMouseInput` (`Client.java:4090-4094`), the tab
-rectangles in `handleTabInput`, which overlap by a few pixels
-(`Client.java:4228` on), and `drawError` (`Client.java:2250`, `2258`).
+two more runs whose conditions can overlap and which Go keeps as separate
+`if`s: the drag area in `handleMouseInput` (`Client.java:4090-4094`) and
+`drawError` (`Client.java:2250`, `2258`). It also chained the tab rectangles
+of `handleTabInput`, which overlap by a few pixels (`Client.java:4228` on);
+there Go follows the pin, first match wins.

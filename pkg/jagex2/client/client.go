@@ -2407,10 +2407,11 @@ func (c *Client) HandleInputKey() {
 							// a side effect of that clean-up, not the original
 							// client's behaviour. Kept as separate `if`s by the
 							// owner's decision of 2026-12-16; to be revisited.
-							// The same commit chained three more runs whose
+							// The same commit chained two more runs whose
 							// conditions can overlap and which Go keeps as separate
-							// `if`s: the drag area in HandleMouseInput, the tab
-							// rectangles in HandleTabInput, DrawError.
+							// `if`s: the drag area in HandleMouseInput and
+							// DrawError. (It chained the overlapping tab rectangles
+							// of HandleTabInput too; Go has that chain.)
 							// TestStackedChatPrefixes pins this.
 							var3 := 0
 							if strings.HasPrefix(c.ChatTyped, "yellow:") {
