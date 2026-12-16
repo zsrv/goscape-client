@@ -590,15 +590,22 @@ Found on the way:
   second. "fix(ondemand): wait a second between attempts to fetch
   /ondemand.zip" on the three branches; the same run then sent 19 requests in
   20 seconds and logged each failure.
-- **Not a client defect**: a click on a wandering npc sometimes had no effect
-  within ten seconds (7 of the 52 npc clicks; the script clicks again).
-  Traced causes: the npc had moved and the click was a "Walk here"; the player
-  was still following it; or, seen in an earlier run, the server answered "I
-  can't reach that!" because the npc had stepped to a diagonal tile, a rule the
-  reference server's source shares (READ).
+- **Not a defect**: a click on a wandering npc sometimes had no effect within
+  ten seconds (7 of the 52 npc clicks; the script clicks again). In three of
+  the seven the npc had moved and the click was a "Walk here". The other four
+  reached the server. Repeated with a trace of both sides on rev-274, such
+  clicks had the right npc, the right route and an accepted op; then the npc
+  walked on, and the server's chase, which goes in a straight line without
+  looking for a way round, stood at the shop counter or a wall with its step
+  still pending, so that "I can't reach that!" was not said either. RUN on both
+  servers with the server repository's `tools/serverdiff` at the 274 pin, the
+  same 60 clicks: one of them stands still for 14 ticks on both, and all 4,029
+  packets are identical.
 - **Server log only, rev-274**: each logout and each idle on-demand connection
   closed after 30 seconds is logged at error level ("connection read error")
   although nothing is wrong. Reported to the server side, not changed.
-- **Data races**: one rev-274 run under the race detector passed every step
-  and reported nine races, all of them fields Java shares between threads
-  without synchronization too; see `PORTING.md` §7.6.
+- **All revisions — fixed**: fields shared between goroutines without
+  synchronization, found by running the same sessions under the race detector;
+  the list is in `PORTING.md` §7.6. "fix(client): no unsynchronized fields
+  between the client's goroutines" on every branch; the sessions report nothing
+  since, and the 15 frames are the same bytes as before.

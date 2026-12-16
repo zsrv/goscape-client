@@ -748,16 +748,32 @@ the ::lag console dump", every branch but rev-225).
   audit. The runs include rev-244's reordered `Load` (`072d927`, "fix(client):
   load in the 244 order, with the 244 progress bar"), which had been verified by
   reading only.
-- **Unsynchronized fields.** The race detector reports the flame loop's stop
-  flags (`FlameActive`, `FlameThread`) and its reads of `LoopCycle` against the
-  game loop, and the mouse-tracking sampler's reads of the mouse position
-  (rev-274, RUN on 2026-12-16). Java shares the same fields between threads
-  without `volatile`; the sampler's is documented at the site as tolerated, the
-  flame loop's is not, and neither was changed.
 - The standard library's `math.Sin` / `Cos` / `Tan` / `Atan2` / `Pow` are not
   bit-identical to the JDK's on any target (nor are Java's `Math` and
   `StrictMath` to each other). No difference survived the `(int)` casts in
   the sound runs; elsewhere it is unmeasured.
+
+**Closed since the audit**
+
+- **Fields shared between goroutines without synchronization.** Java shares
+  them without `volatile` or a lock; in Go that is undefined behaviour, so this
+  is not a place to match it. Found by running `cmd/smoke` built with `-race`
+  on every revision (2026-12-16) and by reading the remaining accesses of the
+  same goroutines; removed on every branch by "fix(client): no unsynchronized
+  fields between the client's goroutines". Two `-race` sessions per revision
+  (high and low memory) report nothing since.
+
+  | Field | Between | Branches |
+  |---|---|---|
+  | `FlameActive`, `FlameThread` | game loop, flame thread | all |
+  | `LoopCycle` | game loop, flame thread | all |
+  | the two flame tiles, when `Unload` clears them | game loop, flame thread | all |
+  | `MouseX`, `MouseY` | input handlers, mouse sampler | 254, 274 |
+  | `MidiThreadActive` | `Unload`, midi thread | 225 |
+  | `signlink.LoopRate` | game loop, signlink | 225 |
+  | `signlink.UID`, `signlink.DNS` | signlink, game loop | all |
+
+  The pixels of the flame tiles did not race: both sides hold `flameMu`.
 
 **Compared by reading only** (the messages mark each as READ)
 

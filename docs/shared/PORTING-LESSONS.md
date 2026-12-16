@@ -591,7 +591,15 @@ after every fix series; it takes about 80 seconds.
   box and the side tabs. The 3D view differs with the wandering npcs, so look
   at those frames.
 - **Run it once with `-low-mem`**, which takes other paths through `Load` and
-  the scene build, and once built with `-race`.
+  the scene build.
+- **Run it once built with `-race`** (`go build -race`, and `-stall 400s`:
+  loading counts as a stall and is slow when instrumented). It must report
+  nothing. "Java shares this field without `volatile`" is no reason to keep a
+  race: Java defines what such a program does, Go does not. Use an atomic for a
+  flag; for a value the draw code reads everywhere, let its one writer publish
+  an atomic copy for the other goroutine (`SharedLoopCycle`). One session finds
+  only the races it happens to hit, so then read what else those goroutines
+  touch.
 - **What it does not cover**: the GLFW and WebGL backends and audible sound. A
   human still has to look at a window before a release.
 - It found what neither audit could: a client asking for a missing file ten
