@@ -235,9 +235,23 @@ func (c *Client) handleMouseMove(e platform.MouseMove) {
 	c.IdleCycles = 0
 	c.MouseX = e.X
 	c.MouseY = e.Y
+	c.shareMouse()
 	if inputtracking.Enabled {
 		inputtracking.MouseMoved(e.Y, e.X) // Go signature is (y, x); ≡ Java mouseMoved(x, y) — see doc comment
 	}
+}
+
+// shareMouse publishes the mouse position for the sampler goroutine of
+// MouseTracking, both halves in one word so that a sample is a position the
+// mouse has been at.
+func (c *Client) shareMouse() {
+	c.sharedMouse.Store(int64(c.MouseX)<<32 | int64(uint32(int32(c.MouseY))))
+}
+
+// mouseSample is the position shareMouse last published.
+func (c *Client) mouseSample() (x, y int) {
+	v := c.sharedMouse.Load()
+	return int(v >> 32), int(int32(v))
 }
 
 // handleMouseCross maps a platform enter/leave event to the mouse-state
@@ -258,6 +272,7 @@ func (c *Client) handleMouseCross(e platform.MouseCross) {
 	c.IdleCycles = 0
 	c.MouseX = -1
 	c.MouseY = -1
+	c.shareMouse()
 	if inputtracking.Enabled {
 		inputtracking.MouseExited()
 	}
