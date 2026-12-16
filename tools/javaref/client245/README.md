@@ -34,7 +34,7 @@ Compile the reference sources once, then a harness against them:
 | `CamShake` | lifted + class | the camera-shake expression of `drawScene` (`Client.java:5867`), boundary search; the static `levelExperience` table | `client.TestCamShakeOffset`, `TestLevelExperienceJavaRef` |
 | `Script` | class | `executeClientScript`, `getIntString`, `executeInterfaceScript` on scripts whose arithmetic wraps | `client.TestExecuteClientscript1JavaRef` |
 | `CrownStrip` | class | `drawPrivateMessages`, `drawChat` with crown-tagged senders (one-glyph font, pixels counted); `saveWave` | `client.TestChatCrownTagsAreStrippedLikeJava`, `TestSaveWaveRejectsOversizeLikeJava` |
-| `ChatPrefix` | class | `handleInputKey` sending a chat line with stacked colour / effect prefixes | none — evidence for an open question, see below |
+| `ChatPrefix` | class | `handleInputKey` sending a chat line with stacked colour / effect prefixes | `client.TestStackedChatPrefixes` pins the Go side, which differs on purpose; see below |
 
 ## The `else if` chains of this pin
 
@@ -44,6 +44,14 @@ prefixes ("yellow:", "red:", ... "glow3:") and the effect prefixes ("wave:",
 and 274 sources test them with consecutive `if`s, so that "red:green:hello"
 is a green "Hello" there and a red "Green:hello" at this pin (`ChatPrefix`
 prints the packet bytes). The Go port on this branch has the consecutive
-`if`s. Whether the pin or its neighbours are right about the 245.2 client
-has not been decided; the same question applies to the drag-area test of
-`handleMouseInput` (`Client.java:4090-4094`).
+`if`s.
+
+The chains came with commit be64b75 of the Java reference ("chore: 50%
+check-in cleaning up Client local variables"); its parent has separate `if`s.
+They are a side effect of that clean-up, not original behaviour. The Go side
+was kept by the owner's decision of 2026-12-16 and is flagged for review
+(`REVIEW (245.2 chat prefixes)` in `client.go`). The same commit chained
+three more runs whose conditions can overlap and which Go keeps as separate
+`if`s: the drag area in `handleMouseInput` (`Client.java:4090-4094`), the tab
+rectangles in `handleTabInput`, which overlap by a few pixels
+(`Client.java:4228` on), and `drawError` (`Client.java:2250`, `2258`).

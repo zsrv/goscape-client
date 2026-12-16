@@ -2395,6 +2395,23 @@ func (c *Client) HandleInputKey() {
 							c.Out.P1(len(c.ChatTyped) - 1)
 							c.Out.PJStr(c.ChatTyped[2:])
 						} else {
+							// REVIEW (245.2 chat prefixes): the Java at this pin
+							// tests the colour prefixes, and the effect prefixes
+							// below, in `else if` chains (Client.java:4714-4759
+							// @176a85f): a second prefix stays in the text, so
+							// "yellow:red:hello" is colour 0 with "Red:hello". Here
+							// it is colour 1 with "Hello", as at 225, 244, 254 and
+							// 274 and in this Java before its commit be64b75
+							// ("chore: 50% check-in cleaning up Client local
+							// variables"), which made chains of separate `if`s:
+							// a side effect of that clean-up, not the original
+							// client's behaviour. Kept as separate `if`s by the
+							// owner's decision of 2026-12-16; to be revisited.
+							// The same commit chained three more runs whose
+							// conditions can overlap and which Go keeps as separate
+							// `if`s: the drag area in HandleMouseInput, the tab
+							// rectangles in HandleTabInput, DrawError.
+							// TestStackedChatPrefixes pins this.
 							var3 := 0
 							if strings.HasPrefix(c.ChatTyped, "yellow:") {
 								var3 = 0
