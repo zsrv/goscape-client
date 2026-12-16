@@ -277,16 +277,23 @@ func (s *script) npcOption(name, option string) bool {
 	return false
 }
 
-// npcOptionUntil picks an option of an npc and waits for its effect, done,
-// and clicks again when there is none after ten seconds, as a player would.
-// A click on a wandering npc can come to nothing without anything being
-// wrong: the npc steps away between the menu and the click, which then is a
-// "Walk here"; the server gives the approach up with "I can't reach that!"
-// because the npc stepped to a diagonal tile (the reference server has the
-// same rule); or the npc walks on and the player is still following it.
+// npcOptionUntil picks an option of an npc and waits for its effect, done.
+// When there is none after ten seconds it calls again (nil: nothing to do)
+// and clicks once more, as a player would. A click on a wandering npc can
+// come to nothing without anything being wrong:
+//   - the npc steps away between the menu and the click, which then is a
+//     "Walk here";
+//   - the npc has left the place the client's route leads to, and the
+//     server's chase, which goes in a straight line, stands at a wall or a
+//     counter until the npc comes back (the reference server's does too);
+//   - the server gives the approach up with "I can't reach that!".
+//
 // Every repeat is logged.
-func (s *script) npcOptionUntil(step, name, option string, done func() bool) bool {
+func (s *script) npcOptionUntil(step, name, option string, done func() bool, again func()) bool {
 	for try := range 4 {
+		if try > 0 && again != nil {
+			again()
+		}
 		if !s.npcOption(name, option) {
 			s.fail(step, "could not pick %s on %q; npcs in view: %v", option, name, npcNames(s.c))
 			return false
@@ -338,7 +345,7 @@ func (s *script) dialogue(step string) int {
 // talk has a conversation with an npc and reads it to its end.
 func (s *script) talk(step, name string) {
 	c := s.c
-	if !s.npcOptionUntil(step, name, "Talk-to", func() bool { return chatLayer(c) != -1 }) {
+	if !s.npcOptionUntil(step, name, "Talk-to", func() bool { return chatLayer(c) != -1 }, nil) {
 		return
 	}
 	pages := s.dialogue(step)
@@ -381,7 +388,7 @@ func (s *script) closeShop(step string) {
 
 // trade opens a shop with the Trade option of a shopkeeper.
 func (s *script) trade(step, name string) {
-	if !s.npcOptionUntil(step, name, "Trade", func() bool { return mainLayer(s.c) != -1 }) {
+	if !s.npcOptionUntil(step, name, "Trade", func() bool { return mainLayer(s.c) != -1 }, nil) {
 		return
 	}
 	s.closeShop(step)
@@ -466,7 +473,13 @@ func (s *script) fight(step, spawn, name string) {
 		return total
 	}
 	before := xp()
-	if !s.npcOptionUntil(step, name, "Attack", func() bool { return xp() > before }) {
+	// The rat put here may have wandered off, and the nearest other one is
+	// shut in the gatehouse, out of anyone's reach: start over with a new one.
+	again := func() {
+		s.cheat("tele 0,50,50,22,22")
+		s.cheat("npcadd " + spawn)
+	}
+	if !s.npcOptionUntil(step, name, "Attack", func() bool { return xp() > before }, again) {
 		return
 	}
 	s.shot(step)
