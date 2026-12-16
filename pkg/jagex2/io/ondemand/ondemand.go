@@ -15,6 +15,8 @@ import (
 	"fmt"
 	"hash/crc32"
 	"io"
+	"log"
+	"time"
 
 	"github.com/zsrv/goscape-client/pkg/jagex2/datastruct"
 	jio "github.com/zsrv/goscape-client/pkg/jagex2/io"
@@ -766,11 +768,18 @@ func (od *OnDemand) read() {
 func (od *OnDemand) send(_ *OnDemandRequest) {
 }
 
+// zipRetryWait is the pause after a failed /ondemand.zip attempt. Client-TS:
+// `await sleep(1000)` in downloadZip()'s catch. A variable only for the tests.
+var zipRetryWait = time.Second
+
 // downloadZip fetches and unzips /ondemand.zip once, caching it in od.zip.
-// Client-TS: downloadZip().
+// Client-TS: downloadZip() (OnDemand.ts:694-703).
 //
-// Client-TS retried in a sleep-loop; here Run() is called per frame, so on a
-// fetch or unzip error we leave od.zip nil and return — the next Run() retries.
+// Client-TS loops here until it has the zip; this returns after one failed
+// attempt with od.zip nil and the next Run() tries again. The pause between
+// attempts is kept: the boot loops in Client.Load call OnDemandLoop without
+// one of their own while files are outstanding, so without it a server that
+// does not have the zip is asked for it thousands of times a second.
 func (od *OnDemand) downloadZip() {
 	if od.zip != nil {
 		return
@@ -779,29 +788,40 @@ func (od *OnDemand) downloadZip() {
 		return
 	}
 
-	data, err := od.dl.Get("/ondemand.zip")
+	unzipped, err := fetchZip(od.dl)
 	if err != nil {
+		log.Printf("ondemand: /ondemand.zip: %v; trying again", err)
+		time.Sleep(zipRetryWait)
 		return
+	}
+	od.zip = unzipped
+}
+
+// fetchZip is one attempt: the fetched archive's entries by name.
+func fetchZip(dl Downloader) (map[string][]byte, error) {
+	data, err := dl.Get("/ondemand.zip")
+	if err != nil {
+		return nil, err
 	}
 
 	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
-		return
+		return nil, err
 	}
 
 	unzipped := make(map[string][]byte, len(zr.File))
 	for _, f := range zr.File {
 		rc, err := f.Open()
 		if err != nil {
-			return
+			return nil, err
 		}
 		contents, err := io.ReadAll(rc)
 		_ = rc.Close()
 		if err != nil {
-			return
+			return nil, err
 		}
 		unzipped[f.Name] = contents
 	}
 
-	od.zip = unzipped
+	return unzipped, nil
 }
