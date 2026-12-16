@@ -173,15 +173,14 @@ func (s *script) look(x, y int) (opts []string) {
 	if c.MenuVisible {
 		return nil
 	}
-	// held off the mouse sampler: it must not record the probe as movement
-	peek(c, func() {
-		mx, my := c.MouseX, c.MouseY
-		c.MouseX, c.MouseY = x, y
-		c.HandleInput()
-		opts = s.menu()
-		c.MouseX, c.MouseY = mx, my
-		c.HandleInput()
-	})
+	// The client's mouse sampler does not see this: it reads the position the
+	// input handlers publish.
+	mx, my := c.MouseX, c.MouseY
+	c.MouseX, c.MouseY = x, y
+	c.HandleInput()
+	opts = s.menu()
+	c.MouseX, c.MouseY = mx, my
+	c.HandleInput()
 	return opts
 }
 
