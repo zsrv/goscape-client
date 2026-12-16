@@ -21,7 +21,7 @@ import "testing"
 func TestRenderFlamesSwallowsLoopFailure(t *testing.T) {
 	c := NewClient()
 	c.FlameBuffer3 = nil
-	c.FlameActive = true
+	c.FlameActive.Store(true)
 
 	var escaped any
 	func() {
@@ -32,10 +32,10 @@ func TestRenderFlamesSwallowsLoopFailure(t *testing.T) {
 	if escaped != nil {
 		t.Errorf("RenderFlames panicked: %v; Java's catch-all swallows it and the thread ends", escaped)
 	}
-	if c.FlameThread {
+	if c.FlameThread.Load() {
 		t.Errorf("FlameThread = true, want false: the statement after the try block did not run")
 	}
-	if !c.FlameActive {
+	if !c.FlameActive.Load() {
 		t.Errorf("FlameActive = false, want true: the catch does not clear it")
 	}
 	if n := c.FlameCycle.Load(); n != 1 {

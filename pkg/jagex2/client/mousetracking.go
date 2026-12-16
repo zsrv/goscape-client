@@ -19,10 +19,9 @@ import (
 //   - Active ports Java's plain `boolean active`: written by Unload on the
 //     loop goroutine, read by the sampler — a cross-goroutine stop flag, so
 //     atomic.Bool instead of Java's bare (JMM-tolerated) field.
-//   - The App.MouseX/MouseY sample reads are unsynchronized in Java (AWT
-//     event thread writes vs tracker thread reads) and stay unsynchronized
-//     here (loop goroutine writes vs sampler reads): word-sized values used
-//     only as telemetry samples, mirroring Java's tolerated race.
+//   - Java reads app.mouseX / mouseY without synchronization while the AWT
+//     event thread writes them. In Go that is a data race, so the sampler
+//     reads the atomic copy the input handlers publish (Client.shareMouse).
 type MouseTracking struct {
 	App    *Client     // Java: fc.b
 	Active atomic.Bool // Java: fc.c — plain boolean; see concurrency audit
@@ -49,8 +48,7 @@ func (t *MouseTracking) Run() {
 	for t.Active.Load() {
 		t.Lock.Lock()
 		if t.Length < 500 {
-			t.X[t.Length] = t.App.MouseX
-			t.Y[t.Length] = t.App.MouseY
+			t.X[t.Length], t.Y[t.Length] = t.App.mouseSample()
 			t.Length++
 		}
 		t.Lock.Unlock()
