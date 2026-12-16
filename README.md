@@ -137,6 +137,8 @@ Project documentation lives under [`docs/`](docs/) on this branch:
 
 - [`docs/shared/PORTING.md`](docs/shared/PORTING.md) — the porting roadmap and
   Java→Go translation conventions.
+- [`docs/shared/PARITY-AUDIT-2026-11.md`](docs/shared/PARITY-AUDIT-2026-11.md) —
+  the November 2026 Java-parity audit: every finding and fix, per revision.
 - [`docs/shared/REFERENCES.md`](docs/shared/REFERENCES.md) — upstream reference
   repositories (Java/TypeScript clients, server) with pinned commits.
 - [`docs/shared/PORTING-LESSONS.md`](docs/shared/PORTING-LESSONS.md) — cross-revision

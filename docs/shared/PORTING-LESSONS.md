@@ -153,7 +153,8 @@ Each is a real bug class hit during the rev-225 port. Symbol-first; verify
 against the Java source before "fixing" anything a linter flags.
 
 Entries marked **(2026-11 audit)** come from the November 2026 Java-parity
-audit of every revision (`PORTING.md` §7), which ran the Java instead of
+audit of every revision (`PORTING.md` §7; fix tables in
+`PARITY-AUDIT-2026-11.md`), which ran the Java instead of
 reading it. Each cites one commit as its example: the 7-character number on
 the named revision branch, and the subject. The same fix is on the other
 branches under the same or a near-identical subject.
@@ -487,7 +488,7 @@ lessons is obsolete, but the invariants survived the rewrite:
 
 Every revision had passed the full reading audit described below. In
 November 2026 the Java was *run* beside the Go on every branch (`PORTING.md`
-§7; harnesses under `tools/javaref/` on each revision branch) and each
+§7, `PARITY-AUDIT-2026-11.md`; harnesses under `tools/javaref/` on each revision branch) and each
 branch took 35 to 51 further `fix` / `feat` commits. What that taught:
 
 - **A harness that runs the unmodified Java class finds what reading does

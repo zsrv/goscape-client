@@ -2,7 +2,8 @@
 
 > **Status note, 2026-11.** This document is a snapshot and its findings are
 > left as written. The November 2026 Java-parity audit
-> (`docs/shared/PORTING.md` §7) has since closed the ledger entries below on
+> (`docs/shared/PORTING.md` §7; fix tables in
+> `docs/shared/PARITY-AUDIT-2026-11.md`) has since closed the ledger entries below on
 > `rev-274`; check the branch before acting on anything else listed here as
 > deferred, cosmetic or intentional.
 >
