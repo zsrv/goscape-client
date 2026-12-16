@@ -715,13 +715,23 @@ the ::lag console dump", every branch but rev-225).
 
 - `Math.tan` in the projectile launch (7.5): left as it is and marked "needs
   a decision" on every branch.
-- rev-245.2: at the pin the chat colour and effect prefixes are tested in
-  `else if` chains ("red:green:hello" is a red "Green:hello"); the 225, 244,
-  254 and 274 sources and the Go on rev-245.2 use consecutive `if`s. Which
-  side is right about the real 245.2 client is undecided, and no test pins
-  either (`99fac39`, "docs(javaref): keep the chat-prefix harness; note the
-  pin's else-if chains"). The same question applies to the drag-area test of
-  `handleMouseInput` (`tools/javaref/client245/README.md`).
+
+**Flagged for later review** (kept by decision)
+
+- rev-245.2, the chat colour and effect prefixes. The Java at the pin tests
+  them in `else if` chains, the Go on rev-245.2 and the Java of 225, 244, 254
+  and 274 in consecutive `if`s. It shows only when prefixes are stacked:
+  "yellow:red:hello" is colour 0 with the text "Red:hello" in the 245.2 Java,
+  colour 1 with "Hello" in Go. The chains came with Client-Java `be64b75`
+  ("chore: 50% check-in cleaning up Client local variables", 2025-09-17),
+  whose parent has consecutive `if`s: a side effect of the reference project's
+  clean-up, not original behaviour. **Kept as it is by the owner's decision of
+  2026-12-16.** The site is marked `REVIEW (245.2 chat prefixes)` in
+  `client.go` and pinned by `TestStackedChatPrefixes` (rev-245.2, "docs(client):
+  flag the 245.2 chat prefixes for review, and pin them"). The same commit
+  chained two more runs whose conditions can overlap and which the Go there
+  keeps as separate `if`s, to be reviewed with it: the drag-area test of
+  `handleMouseInput` and `drawError` (READ).
 
 **Not executed**
 
@@ -730,13 +740,20 @@ the ::lag console dump", every branch but rev-225).
   generated assembly only, and `client.go` could not even be cross-compiled
   (cgo) — its floating-point expressions were enumerated from the Java
   source. `GOAMD64=v3` was executed.
-- **A game server.** No commit message of the five ranges records a run of
-  the client against a server after the fixes; the evidence is harness and
-  test runs. rev-244's reordered `Load` (`072d927`, "fix(client): load in the
-  244 order, with the 244 progress bar") says so explicitly: verified by
-  reading, no test, never run against a file server. By the rule in
-  `PORTING-LESSONS.md` §5 (re-run the host smoke test after a fix pass) that
-  run is still to be done on every branch.
+- **The window, the browser and the sound device.** The runs against a live
+  server of 2026-12-16 (every revision, every step passed:
+  [`PARITY-AUDIT-2026-11.md`](PARITY-AUDIT-2026-11.md), last section) used a
+  windowless backend on a machine without a sound device. No run of the GLFW /
+  OpenGL backend, the WebAssembly build or audible output is recorded since the
+  audit. The runs include rev-244's reordered `Load` (`072d927`, "fix(client):
+  load in the 244 order, with the 244 progress bar"), which had been verified by
+  reading only.
+- **Unsynchronized fields.** The race detector reports the flame loop's stop
+  flags (`FlameActive`, `FlameThread`) and its reads of `LoopCycle` against the
+  game loop, and the mouse-tracking sampler's reads of the mouse position
+  (rev-274, RUN on 2026-12-16). Java shares the same fields between threads
+  without `volatile`; the sampler's is documented at the site as tolerated, the
+  flame loop's is not, and neither was changed.
 - The standard library's `math.Sin` / `Cos` / `Tan` / `Atan2` / `Pow` are not
   bit-identical to the JDK's on any target (nor are Java's `Math` and
   `StrictMath` to each other). No difference survived the `(int)` casts in

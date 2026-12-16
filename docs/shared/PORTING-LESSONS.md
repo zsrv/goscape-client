@@ -477,8 +477,8 @@ lessons is obsolete, but the invariants survived the rewrite:
   AWT-EDT/game-thread split ports to goroutines. Lint policy: fix findings in
   *new* code, but a faithful port that trips a lint keeps a per-line
   `//nolint:<linter>` with a `// Java:` reference rather than being rewritten.
-- The live game window can't run headless (no display in CI/sandbox); pre-window
-  boot and in-process machinery are still observable via the real binary.
+- The GLFW window needs a display, the rest of the client does not: the smoke
+  test against a live server runs headless with `cmd/smoke` (below).
 - **(2026-11 audit)** Floating-point code needs a second build: run its
   tests with `GOAMD64=v3` as well as the default. The fused-multiply tests
   pass on plain amd64 with or without the fix and fail only there (§3
@@ -488,8 +488,9 @@ lessons is obsolete, but the invariants survived the rewrite:
 
 Every revision had passed the full reading audit described below. In
 November 2026 the Java was *run* beside the Go on every branch (`PORTING.md`
-§7, `PARITY-AUDIT-2026-11.md`; harnesses under `tools/javaref/` on each revision branch) and each
-branch took 35 to 51 further `fix` / `feat` commits. What that taught:
+§7, `PARITY-AUDIT-2026-11.md`; harnesses under `tools/javaref/` on each
+revision branch) and each branch took 35 to 51 further `fix` / `feat` commits.
+What that taught:
 
 - **A harness that runs the unmodified Java class finds what reading does
   not.** Compile the reference classes untouched, drive them from a small
@@ -557,6 +558,46 @@ branch took 35 to 51 further `fix` / `feat` commits. What that taught:
   the rotation products of the model, for one, were still 64-bit on the
   four older branches (rev-254 `482c377`, "fix(model): wrap the rotation
   products of animate2 and rotateXAxis at 32 bits").
+
+### The smoke test, without a window (2026-12)
+
+`cmd/smoke` on every revision branch plays a whole session with the real
+client — new account, tabs, walking, a dialogue, a shop, chat, drop / take, a
+fight, log out and in — behind a `platform.Backend` that has no window. Run it
+after every fix series; it takes about 80 seconds.
+
+    go build -o smoke ./cmd/smoke
+    mkdir run && cd run            # empty: the disk cache is created here
+    ../smoke -user <new account> -out frames/ \
+        -world-host 127.0.0.1 -world-port 43594 \
+        -ondemand-server http://127.0.0.1:8080
+
+- **The server** is goscape of the same revision with `target: all`,
+  `world.node_debug: true` (the script uses `::` cheats to leave the tutorial
+  and to move), `login.auto_register: true` and the `ondemand` module on. The
+  quickest valid cache for it is the one `tools/serverdiff/setup.sh` of the
+  server repository builds (`gocache/`). On 244, 245.2 and 254 put the
+  reference's `data/pack/ondemand.zip` under the server's working directory as
+  well: the client waits at the boot screen for as long as it is missing.
+  `ondemand.public_dir` should hold the sound font.
+- **The disk cache** goes to the first writable candidate of `FindCacheDir`,
+  which is `/tmp/.file_store_32` before the working directory. Remove it, or
+  the client does not load everything from the server.
+- **The result** is the exit status (0: every step passed and nothing
+  unexpected happened; 3: the client's loop stopped) and the `SMOKE` lines;
+  read the server's log for the same minutes too. A sandbox that gives each
+  command its own network needs server and client in one command.
+- **What can be compared**: two runs give byte-identical frames of the title
+  box and the side tabs. The 3D view differs with the wandering npcs, so look
+  at those frames.
+- **Run it once with `-low-mem`**, which takes other paths through `Load` and
+  the scene build, and once built with `-race`.
+- **What it does not cover**: the GLFW and WebGL backends and audible sound. A
+  human still has to look at a window before a release.
+- It found what neither audit could: a client asking for a missing file ten
+  thousand times a second at boot (rev-254, "fix(ondemand): wait a second
+  between attempts to fetch /ondemand.zip"). Class harnesses do not show how
+  loops and servers interact.
 
 ### The full parity audit (one per revision port — a standard phase, not an extra)
 

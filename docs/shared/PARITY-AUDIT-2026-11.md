@@ -4,7 +4,9 @@ The per-revision tables of the November 2026 audit, in which the Go code of
 every revision branch was compared with the Java client it was translated from
 by running both. What was compared, the method, the harnesses, the deliberate
 differences that remain and what is still open are in
-[`PORTING.md`](PORTING.md) §7; this file was its §7.4 until December 2026.
+[`PORTING.md`](PORTING.md) §7; this file was its §7.4 until December 2026. The
+last section records the runs of the audited clients against a live game
+server.
 
 A record, not a tracker: do not edit the rows; add a dated note when one turns
 out wrong. Commits are cited by their 7-character number **on their revision
@@ -333,7 +335,7 @@ order. Reading the rows:
 | `a3e0d53` | docs: mark the kept differences as DEVIATION; correct GetIcon's comment | Comments only: the kept differences get a `DEVIATION` marker with their reason (see `PORTING.md` §7.5); a wrong comment about `unlink()` corrected. |
 | `9bccd67` | docs(javaref): index the follow-up harnesses; add the draw-call checker | `tools/javaref/followup/README.md` and `callargs.py`, which compares the literal arguments of the client's draw calls between Java and Go by role. |
 | `1dceffe` | docs(javaref): index the rev-245.2 client harnesses | `tools/javaref/client245/README.md`. |
-| `99fac39` | docs(javaref): keep the chat-prefix harness; note the pin's else-if chains | No Go change: at this pin the chat colour and effect prefixes are tested in `else if` chains where the other four revisions and the Go use consecutive `if`s. Left open (see `PORTING.md` §7.6). |
+| `99fac39` | docs(javaref): keep the chat-prefix harness; note the pin's else-if chains | No Go change: at this pin the chat colour and effect prefixes are tested in `else if` chains where the other four revisions and the Go use consecutive `if`s. Left open (see `PORTING.md` §7.6). **2026-12-16:** the chains come from a clean-up of the reference project; Go kept, flagged for later review. |
 
 ## rev-254 — 65 commits, Java `254-GOSCAPE` `2e62978`
 
@@ -536,3 +538,67 @@ order. Reading the rows:
 | `99b8a1f` | chore(iconref): default the reference paths relative to the checkout | Not part of the comparison: tool defaults no longer name a path on one machine. |
 | `9d47be0` | docs: mark the kept differences as DEVIATION; correct GetSprite's comment | Comments only: the kept differences get a `DEVIATION` marker with their reason (see `PORTING.md` §7.5); a wrong comment about `unlink()` corrected. |
 | `e23edc0` | docs(javaref): index the follow-up harnesses; add the draw-call checker | `tools/javaref/followup/README.md` and `callargs.py`, which compares the literal arguments of the client's draw calls between Java and Go by role. |
+
+## Runs against a live server, December 2026
+
+The audit itself compared classes and whole caches; no run of the fixed
+clients against a game server was recorded. On 2026-12-16 every revision's
+client was run against the goscape server of the same revision, without a
+window, with `cmd/smoke` (on each branch: "feat(smoke): play a scripted
+session against a live server, without a window"; how to run it is in
+[`PORTING-LESSONS.md`](PORTING-LESSONS.md) §5).
+
+- **Client**: the unmodified client code behind a windowless
+  `platform.Backend`: same `Load`, loop, socket and software renderer as
+  `cmd/client`, input as mouse and key events, frames composed from the
+  client's own blits. Not exercised: the GLFW / OpenGL backend, the WebAssembly
+  build, and audio output (the machine had no sound device).
+- **Server**: the branch tip of the server repository as of its November 2026
+  ledger commit, in debug mode, on the reference server's own packed content,
+  prepared as `tools/serverdiff/setup.sh` there does, plus the on-demand HTTP
+  module to serve the cache. On 244, 245.2 and 254 that module also needs the
+  reference's `data/pack/ondemand.zip` in its working directory.
+- **Three runs per revision**: two identical ones in high-memory mode and one
+  with `-low-mem`; each starts with an empty disk cache and a new account.
+
+| Step | Checked by |
+|---|---|
+| Boot from an empty cache | title screen reached; every HTTP request answered 200 |
+| Log in as a new character | scene built; the design interface opens, Accept closes it |
+| Leave the tutorial (`::setvar`, `::tele` typed into the chat box) | the player's tile; the server's log of both cheats |
+| Log out, log in again | title screen; back on the same tile |
+| Open all 13 side tabs that are set | the client's tab and interface; a frame of each |
+| Walk by a click in the 3D view and one on the minimap | arrival on the clicked tile; the server's move clicks |
+| Say a line in public chat | the line in the chat box |
+| Talk to the shopkeeper | four pages, each with its text, to the end |
+| The shop his answer opens, then the assistant's Trade | main and side interface open; Close closes both |
+| Drop an obj and take it | inventory and the obj stack on the player's tile; the server's two wealth events |
+| Kill a rat | combat experience rises; the npc the player faces leaves the view |
+| Log out, log in again | refused within ten seconds of combat with the server's message (14 of the 15 runs; in one the fight was over long enough), then title screen; the saved obj is in the inventory |
+
+Result: **all steps passed in all 15 runs**: no panic, decode error, hang,
+disconnect or reconnect. Every run had three logins and three logouts and saved
+32 frames; 15 of them (the title box, the 13 side tabs, one dialogue page) are
+byte-identical between the two high-memory runs on every revision. The others
+show wandering npcs or the camera where the script happened to turn it.
+
+Found on the way:
+
+- **rev-244, rev-245.2, rev-254 — fixed**: while `/ondemand.zip` could not be
+  fetched, the booting client asked for it again without a pause (582,594
+  requests in one minute on rev-254, with nothing printed); Client-TS waits a
+  second. "fix(ondemand): wait a second between attempts to fetch
+  /ondemand.zip" on the three branches; the same run then sent 19 requests in
+  20 seconds and logged each failure.
+- **Not a client defect**: a click on a wandering npc sometimes had no effect
+  within ten seconds (7 of the 52 npc clicks; the script clicks again).
+  Traced causes: the npc had moved and the click was a "Walk here"; the player
+  was still following it; or, seen in an earlier run, the server answered "I
+  can't reach that!" because the npc had stepped to a diagonal tile, a rule the
+  reference server's source shares (READ).
+- **Server log only, rev-274**: each logout and each idle on-demand connection
+  closed after 30 seconds is logged at error level ("connection read error")
+  although nothing is wrong. Reported to the server side, not changed.
+- **Data races**: one rev-274 run under the race detector passed every step
+  and reported nine races, all of them fields Java shares between threads
+  without synchronization too; see `PORTING.md` §7.6.
