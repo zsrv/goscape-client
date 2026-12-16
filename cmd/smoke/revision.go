@@ -83,11 +83,6 @@ func sideTab(c *client.Client) int { return c.SelectedTab }
 // while a tutorial interface is open; the next click dismisses it.
 func modalMessage(c *client.Client) (string, bool) { return c.ModalMessage, c.ModalMessageSet }
 
-// peek runs fn. (From 254 on the client samples the mouse position from a
-// goroutine of its own, which the driver holds off here; this revision has
-// no such sampler.)
-func peek(_ *client.Client, fn func()) { fn() }
-
 // npc is what the script needs of an npc in view.
 type npc struct {
 	name string

@@ -46,7 +46,7 @@ func main() {
 	pass := flag.String("pass", "password1", "account password")
 	out := flag.String("out", ".", "directory the frames are written to")
 	lowMem := flag.Bool("low-mem", false, "run the client in low-memory mode")
-	stall := flag.Duration("stall", 60*time.Second, "give up when the client's loop has not turned for this long")
+	stall := flag.Duration("stall", 60*time.Second, "give up when the client's loop has not turned for this long; loading counts, so allow more for a -race build")
 	flag.Parse()
 
 	if err := os.MkdirAll(*out, 0o755); err != nil {
