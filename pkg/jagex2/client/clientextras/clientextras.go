@@ -5,6 +5,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"sync/atomic"
 )
 
 var Field1307 [][]int = [][]int{{6798, 107, 10283, 16, 4797, 7744, 5799, 4634, 33697, 22433, 2983, 54193}, {8741, 12, 64030, 43162, 7735, 8404, 1701, 38430, 24094, 10153, 56621, 4783, 1341, 16578, 35003, 25239}, {25238, 8742, 12, 64030, 43162, 7735, 8404, 1701, 38430, 24094, 10153, 56621, 4783, 1341, 16578, 35003}, {4626, 11146, 6439, 12, 4758, 10270}, {4550, 4537, 5681, 5673, 5790, 6806, 8076, 4574}}
@@ -12,6 +13,11 @@ var Field1307 [][]int = [][]int{{6798, 107, 10283, 16, 4797, 7744, 5799, 4634, 3
 var Field1438 []int = []int{9104, 10275, 7595, 3610, 7975, 8526, 918, 38802, 24466, 10145, 58654, 5027, 1457, 16565, 34991, 25486}
 
 var LoopCycle int
+
+// SharedLoopCycle is LoopCycle for the other goroutines: the game loop, the
+// only writer of LoopCycle and the only goroutine that may read it, stores
+// each new value here. The flame thread reads it.
+var SharedLoopCycle atomic.Int64
 
 // Java: getHost() (deob/client.java:5508-5514) and the socket path
 // getCodeBase().getHost() (deob/client.java:7244). With no signed applet and no

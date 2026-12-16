@@ -478,6 +478,21 @@ func ReadWaveVol() int {
 	return WaveVol
 }
 
+// ReadDNS is the name the last lookup resolved to, for the game loop; Run
+// publishes it from the signlink goroutine.
+func ReadDNS() string {
+	mu.Lock()
+	defer mu.Unlock()
+	return DNS
+}
+
+// ReadUID is the client's uid, for the login packet; 0 until Run has read it.
+func ReadUID() int {
+	mu.Lock()
+	defer mu.Unlock()
+	return UID
+}
+
 // ReportErrorFunc prints the error and sends nothing.
 //
 // Java: reporterror (signlink.java:292-307 @176a85f) prints "Error: " + arg0
