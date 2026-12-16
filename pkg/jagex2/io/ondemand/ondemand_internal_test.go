@@ -5,8 +5,10 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/binary"
+	"errors"
 	"hash/crc32"
 	"testing"
+	"time"
 )
 
 // fakeArchiveInternal satisfies the Archive interface for internal tests.
@@ -514,5 +516,58 @@ func TestRun_ClearsMessageWhenNothingPending(t *testing.T) {
 	}
 	if got := od.Message(); got != "" {
 		t.Fatalf("Message() = %q with nothing pending, Java clears it", got)
+	}
+}
+
+// countingDownloader counts the requests and fails the first n of them.
+type countingDownloader struct {
+	fails int
+	data  []byte
+	gets  int
+}
+
+func (d *countingDownloader) Get(_ string) ([]byte, error) {
+	d.gets++
+	if d.gets <= d.fails {
+		return nil, errors.New("HTTP 404")
+	}
+	return d.data, nil
+}
+
+// TestDownloadZip_WaitsBetweenAttempts: Client-TS sleeps a second after a
+// failed /ondemand.zip attempt (OnDemand.ts:694-703). The client's boot loops
+// spin on Run while files are outstanding, so the pause is the only thing
+// between a server without the zip and a flood of requests.
+func TestDownloadZip_WaitsBetweenAttempts(t *testing.T) {
+	if zipRetryWait != time.Second {
+		t.Errorf("zipRetryWait = %v, want 1s (Client-TS)", zipRetryWait)
+	}
+	defer func(w time.Duration) { zipRetryWait = w }(zipRetryWait)
+	zipRetryWait = 20 * time.Millisecond
+
+	var zbuf bytes.Buffer
+	zw := zip.NewWriter(&zbuf)
+	if _, err := zw.Create("1.5"); err != nil {
+		t.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	dl := &countingDownloader{fails: 3, data: zbuf.Bytes()}
+	od := New(buildModelVersionlist(10, 7, 0), dl, nil)
+	start := time.Now()
+	for od.zip == nil && dl.gets < 100 {
+		od.downloadZip()
+	}
+	if dl.gets != 4 {
+		t.Errorf("%d requests, want 4 (three failures, then the zip)", dl.gets)
+	}
+	if got := time.Since(start); got < 3*zipRetryWait {
+		t.Errorf("three failed attempts took %v, want at least %v", got, 3*zipRetryWait)
+	}
+	od.downloadZip()
+	if dl.gets != 4 {
+		t.Error("the zip was fetched again after it had been read")
 	}
 }
