@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/zsrv/goscape-client/pkg/jagex2/client/clientextras"
@@ -204,7 +205,7 @@ type Client struct {
 	ChatScrollHeight              int
 	In                            *io.Packet
 	JagChecksum                   []int
-	MidiThreadActive              bool
+	MidiThreadActive              atomic.Bool // Java: midiThreadActive; cleared by Unload, read by the midi thread
 	ImageSideIcons                []*pix8.Pix8
 	OrbitCameraPitch              int
 	MAX_PLAYER_COUNT              int
@@ -232,8 +233,8 @@ type Client struct {
 	MessageSender                 []string
 	MessageSenderNull             []bool // Java: messageSender[i] == null — addMessage(2, chat, player.name) for a player without an appearance yet (client.java:2916, 10483 @cc3781d); MessageSender then holds "null"
 	MessageText                   []string
-	MessageTextSet                []bool // Java: messageText[i] != null — an empty line is not an absent one (client.java:9238 @cc3781d)
-	FlameActive                   bool
+	MessageTextSet                []bool      // Java: messageText[i] != null — an empty line is not an absent one (client.java:9238 @cc3781d)
+	FlameActive                   atomic.Bool // Java: flameActive; written by the loop, read by the flame thread
 	ReportAbuseInterfaceID        int
 	ActiveMapFunctionX            []int
 	ActiveMapFunctionZ            []int
@@ -299,8 +300,8 @@ type Client struct {
 	CompassMaskLineLengths        []int
 	BFSDirection                  [][]int
 	ImageCrosses                  []*pix32.Pix32
-	FlameThread                   bool
-	MidiSyncMu                    sync.Mutex // Java: midiSync (deob/client.java:491) — dedicated lock for the MidiSyncName/CRC/Len handoff between SetMidi and RunMidi
+	FlameThread                   atomic.Bool // Java: flameThread; the flame thread is running (see startFlames)
+	MidiSyncMu                    sync.Mutex  // Java: midiSync (deob/client.java:491) — dedicated lock for the MidiSyncName/CRC/Len handoff between SetMidi and RunMidi
 	WaveIDs                       []int
 	CameraOffsetXModifier         int
 	FriendName                    []string
@@ -565,7 +566,6 @@ func NewClient() *Client {
 		ChatScrollHeight:      78,
 		In:                    io.Alloc(1),
 		JagChecksum:           make([]int, 9),
-		MidiThreadActive:      true,
 		ImageSideIcons:        make([]*pix8.Pix8, 13),
 		OrbitCameraPitch:      128,
 		// Java: deob/client.java:92 — `public int selectedTab = 3;`
@@ -1602,7 +1602,7 @@ func (c *Client) RunMidi() {
 		}
 	}()
 	c.StartMidiThread = false
-	for c.MidiThreadActive {
+	for c.MidiThreadActive.Load() {
 		time.Sleep(50 * time.Millisecond)
 		var2 := ""
 		var3 := 0
@@ -2655,15 +2655,30 @@ func (c *Client) GetJagFile(displayName string, crc int, name string, progress i
 	return io.NewJagfile(data)
 }
 
-func (c *Client) UnloadTitle() {
-	// Stop the flame animation goroutine (Java: deob/client.java:3111).
-	// The flame thread loops on c.FlameActive; set it false and spin
-	// until c.FlameThread observes that and exits.
-	c.FlameActive = false
-	for c.FlameThread {
-		c.FlameActive = false
+// startFlames starts the flame thread. Java sets flameThread as the thread's
+// first act; it is set here, before the goroutine exists, so that stopFlames
+// cannot find it clear while a goroutine that has not run yet still holds the
+// buffers.
+func (c *Client) startFlames() {
+	c.FlamesThread = true
+	c.FlameActive.Store(true)
+	c.FlameThread.Store(true)
+	go c.RunFlames()
+}
+
+// stopFlames ends the flame thread and returns once it has ended: the loop
+// Java has at the head of unloadTitle. Afterwards the flame buffers and
+// ImageTitle0 / ImageTitle1 belong to the caller's goroutine alone.
+func (c *Client) stopFlames() {
+	c.FlameActive.Store(false)
+	for c.FlameThread.Load() {
+		c.FlameActive.Store(false)
 		time.Sleep(50 * time.Millisecond)
 	}
+}
+
+func (c *Client) UnloadTitle() {
+	c.stopFlames()
 	// Java: deob/client.java:3119-3132 also nils imageTitlebox /
 	// imageTitlebutton / imageRunes / flameGradient* / flameBuffer* /
 	// imageFlamesLeft / imageFlamesRight here as a memory save. Go
@@ -2800,7 +2815,8 @@ func (c *Client) UpdateFlames() {
 	}
 	// Java: client.java:3263 @cc3781d. Each product is rounded before the
 	// sum (float64 conversions: no FMA fusion on arm64 / GOAMD64=v3).
-	c.FlameLineOffset[var2-1] = int(float64(math.Sin(float64(clientextras.LoopCycle)/14.0)*16.0) + float64(math.Sin(float64(clientextras.LoopCycle)/15.0)*14.0) + float64(math.Sin(float64(clientextras.LoopCycle)/16.0)*12.0))
+	loopCycle := float64(clientextras.SharedLoopCycle.Load())
+	c.FlameLineOffset[var2-1] = int(float64(math.Sin(loopCycle/14.0)*16.0) + float64(math.Sin(loopCycle/15.0)*14.0) + float64(math.Sin(loopCycle/16.0)*12.0))
 	if c.FlameGradientCycle0 > 0 {
 		c.FlameGradientCycle0 -= 4
 	}
@@ -3254,11 +3270,8 @@ func (c *Client) LoadTitleImages() {
 	c.FlameBuffer2 = make([]int, 32768)
 
 	c.DrawProgress("Connecting to fileserver", 10)
-	if !c.FlameActive {
-		c.FlamesThread = true
-		c.FlameActive = true
-		// Direct call — see Load:5491 for the dispatch-race rationale.
-		go c.RunFlames()
+	if !c.FlameActive.Load() {
+		c.startFlames()
 	}
 }
 
@@ -5399,7 +5412,7 @@ func (c *Client) UpdateInterfaceContent(arg1 *component.Component) {
 				default:
 					var4 = strconv.Itoa(c.DaysSinceLastLogin) + " days ago"
 				}
-				arg1.Text = "You last logged in " + var4 + " from: " + signlink.DNS
+				arg1.Text = "You last logged in " + var4 + " from: " + signlink.ReadDNS()
 			}
 		}
 		if var3 == 651 {
@@ -5657,7 +5670,7 @@ func (c *Client) Load() {
 
 	if !LowMemory {
 		c.StartMidiThread = true
-		c.MidiThreadActive = true
+		c.MidiThreadActive.Store(true)
 		// Java: this.startThread(this, 2) (deob/client.java:5952) —
 		// Thread.start() + setPriority(2) on the client Runnable. The
 		// Java Runnable's run() dispatched based on flags; Go's goroutine
@@ -6478,11 +6491,8 @@ func (c *Client) LoadTitle() {
 		// LoadTitleImages allocates FlameBuffer3 at line 3180, which
 		// is the latest of the flame buffers, so its presence
 		// guarantees the rest are ready too.
-		if !c.FlameActive && c.FlameBuffer3 != nil {
-			c.FlamesThread = true
-			c.FlameActive = true
-			// Direct call — see Load:5491 for the dispatch-race rationale.
-			go c.RunFlames()
+		if !c.FlameActive.Load() && c.FlameBuffer3 != nil {
+			c.startFlames()
 		}
 		return
 	}
@@ -6515,9 +6525,9 @@ func (c *Client) LoadTitle() {
 // flame thread's loop runs inside `try { ... } catch (Exception var10) { }`,
 // and flameThread is cleared after it whether or not the loop threw.
 func (c *Client) RunFlames() {
-	c.FlameThread = true
+	c.FlameThread.Store(true)
 	c.runFlamesTry()
-	c.FlameThread = false
+	c.FlameThread.Store(false)
 }
 
 // runFlamesTry is the body of runFlames's try block
@@ -6537,7 +6547,7 @@ func (c *Client) runFlamesTry() {
 	var2 := time.Now().UnixMilli()
 	var4 := 0
 	var5 := 20
-	for c.FlameActive {
+	for c.FlameActive.Load() {
 		c.UpdateFlames()
 		c.UpdateFlames()
 		c.DrawFlames()
@@ -6622,7 +6632,7 @@ func (c *Client) LoginFunc(arg0 string, arg1 string, arg2 bool) {
 	c.Out.P4(var4[1])
 	c.Out.P4(var4[2])
 	c.Out.P4(var4[3])
-	c.Out.P4(signlink.UID)
+	c.Out.P4(signlink.ReadUID())
 	c.Out.PJStr(arg0)
 	c.Out.PJStr(arg1)
 	c.Out.RSAEnc(RSA_MODULUS, RSA_EXPONENT)
@@ -6948,12 +6958,18 @@ func (c *Client) AddFriend(arg0 int64) {
 
 func (c *Client) Unload() {
 	signlink.ReportError = false
+	// Java clears imageTitle0 / imageTitle1 further down while the flame
+	// thread may still be drawing into them, and that thread's catch takes the
+	// NullPointerException. unloadTitle waits for the thread in any case; the
+	// wait is done before the fields are cleared, because in Go the
+	// unsynchronized write is a data race.
+	c.stopFlames()
 	if c.Stream != nil {
 		c.Stream.Close()
 	}
 	c.Stream = nil
 	c.StopMidi()
-	c.MidiThreadActive = false
+	c.MidiThreadActive.Store(false)
 	c.Out = nil
 	c.Login = nil
 	c.In = nil
@@ -8511,6 +8527,7 @@ func (c *Client) Update() {
 		return
 	}
 	clientextras.LoopCycle++
+	clientextras.SharedLoopCycle.Store(int64(clientextras.LoopCycle))
 	if c.InGame {
 		c.UpdateGame()
 	} else {
@@ -8699,7 +8716,7 @@ func (c *Client) DrawError() {
 	}
 
 	if c.ErrorLoading {
-		c.FlameActive = false
+		c.FlameActive.Store(false)
 		// Java: Font Helvetica BOLD 16, yellow header; BOLD 12 white body.
 		// Go: FontBold12 throughout — same divergence as elsewhere.
 		drawText(30, 35, 0xFFFF00,
@@ -8718,7 +8735,7 @@ func (c *Client) DrawError() {
 			"5: Try selecting a different version of Java from the play-game menu")
 	}
 	if c.ErrorHost {
-		c.FlameActive = false
+		c.FlameActive.Store(false)
 		// Java: Font Helvetica BOLD 20, white. Go: FontBold12.
 		drawText(50, 50, 0xFFFFFF, "Error - unable to load game!")
 		drawText(50, 100, 0xFFFFFF, "To play RuneScape make sure you play from")
@@ -8728,7 +8745,7 @@ func (c *Client) DrawError() {
 		c.OverlayPixMap.Draw(0, 0)
 		return
 	}
-	c.FlameActive = false
+	c.FlameActive.Store(false)
 	drawText(30, 35, 0xFFFF00,
 		"Error a copy of RuneScape already appears to be loaded")
 	drawText(30, 85, 0xFFFFFF,
@@ -9630,7 +9647,7 @@ func (c *Client) Read() (ok bool) {
 		c.FontPlain12.CentreString(151, 0, "Loading - please wait.", 257)
 		c.FontPlain12.CentreString(150, 0xFFFFFF, "Loading - please wait.", 256)
 		c.presentLoadingMessage()
-		signlink.LoopRate = 5
+		signlink.SetLoopRate(5)
 		var5 := (c.PacketSize - 2) / 10
 		c.SceneMapLandData = make([][]byte, var5)
 		c.SceneMapLocData = make([][]byte, var5)
@@ -9684,7 +9701,7 @@ func (c *Client) Read() (ok bool) {
 			}
 		}
 		c.Out.PSize1(var6)
-		signlink.LoopRate = 50
+		signlink.SetLoopRate(50)
 		c.AreaViewport.SetPixels()
 		if c.SceneState == 0 {
 			c.FontPlain12.CentreString(166, 0, "Map area updated since last visit, so load will take longer this time only", 257)

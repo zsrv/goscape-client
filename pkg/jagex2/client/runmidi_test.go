@@ -42,7 +42,7 @@ func TestRunMidi_CachedSignedCRCAndNegativeLength(t *testing.T) {
 	t.Cleanup(func() { clientextras.OndemandBaseURL = prevBase })
 
 	c := NewClient()
-	c.MidiThreadActive = true
+	c.MidiThreadActive.Store(true)
 	// Java: the word as g4() returns it (client.java:9654).
 	c.SetMidi(int(int32(crc32.ChecksumIEEE(file))), "signedcrc", len(file))
 

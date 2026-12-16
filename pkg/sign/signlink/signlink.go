@@ -426,6 +426,28 @@ func ReadWaveVol() int {
 	return WaveVol
 }
 
+// ReadDNS is the name the last lookup resolved to, for the game loop; Run
+// publishes it from the signlink goroutine.
+func ReadDNS() string {
+	mu.Lock()
+	defer mu.Unlock()
+	return DNS
+}
+
+// ReadUID is the client's uid, for the login packet; 0 until Run has read it.
+func ReadUID() int {
+	mu.Lock()
+	defer mu.Unlock()
+	return UID
+}
+
+// SetLoopRate sets the pause between two passes of Run, in milliseconds.
+func SetLoopRate(ms int) {
+	mu.Lock()
+	defer mu.Unlock()
+	LoopRate = ms
+}
+
 // ReportErrorFunc prints the error and sends nothing.
 //
 // Java: reporterror (signlink.java:357-371 @cc3781d) prints "Error: " + e
