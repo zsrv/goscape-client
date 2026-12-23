@@ -38,7 +38,7 @@ APT_PACKAGES = $(shell grep -vE '^[[:space:]]*#|^[[:space:]]*$$' .devcontainer/a
 
 .DEFAULT_GOAL := help
 
-.PHONY: help build run test test-race vet lint fmt check-fmt ci setup clean wasm wasm-serve
+.PHONY: help build run test test-race vet lint fmt check-fmt check-workflows vulncheck ci setup clean wasm wasm-serve
 
 help: ## Display this help
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} /^[a-zA-Z_-]+:.*?##/ { printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -89,7 +89,37 @@ check-fmt: ## Fail if any Go file is not gofmt-formatted
 		echo "Run 'make fmt'."; exit 1; \
 	fi
 
-ci: check-fmt vet test-race lint ## Run the full CI gate (fmt check, vet, race tests, lint)
+# A tag such as @v7 is a name the action's owner can point at other code at any
+# time, and that code runs with this repository's token and, in the release
+# workflow, builds what we publish. A full commit hash cannot be moved. So every
+# third-party action is written `owner/repo@<40 hex digits> # vX.Y.Z`; only this
+# repository's own workflows (./...) are exempt. To take a newer version of an
+# action, replace the hash and the comment together.
+check-workflows: ## Fail if a workflow runs a third-party action that is not pinned by full commit hash
+	@if ! grep -rqE '^[[:space:]]*-?[[:space:]]*uses:[[:space:]]' .github; then \
+		echo "No 'uses:' line found under .github; this check is broken."; exit 1; \
+	fi
+	@unpinned=$$(grep -rnE '^[[:space:]]*-?[[:space:]]*uses:[[:space:]]' .github \
+		| grep -vE 'uses:[[:space:]]+\./' \
+		| grep -vE 'uses:[[:space:]]+[^@[:space:]]+@[0-9a-f]{40}([[:space:]]|$$)' || true); \
+	if [ -n "$$unpinned" ]; then \
+		echo "Not pinned by a full commit hash (write owner/repo@<40 hex digits> # vX.Y.Z):"; \
+		echo "$$unpinned"; exit 1; \
+	fi
+
+# Known vulnerabilities, from the Go vulnerability database, in the modules this
+# code requires and in the Go release that runs the scan. govulncheck follows
+# the call graph and reports only what the code can reach, so every finding is
+# one to act on: raise the module it names, or move to a newer Go (the image in
+# .devcontainer/Dockerfile). Needs the network, and its answer changes whenever
+# the database does, so it is not part of `make ci`; the CI gate runs it as a
+# step of its own. The scanner version is fixed so that a result changes only
+# when the code or the database does.
+GOVULNCHECK_VERSION := v1.11.0
+vulncheck: ## Scan for known vulnerabilities the code can reach (needs the network)
+	go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...
+
+ci: check-fmt check-workflows vet test-race lint ## Run the full CI gate (fmt check, workflow pins, vet, race tests, lint)
 
 setup: ## Install Linux system build dependencies (Debian/Ubuntu; uses sudo)
 	sudo apt-get update
