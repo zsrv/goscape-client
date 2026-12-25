@@ -227,7 +227,7 @@ func (s *script) choose(x, y int, want string) bool {
 	if i < 0 {
 		return false
 	}
-	if i == c.MenuSize-1 && !(c.MouseButtonsOption == 1 && c.MenuSize > 2) {
+	if i == c.MenuSize-1 && (c.MouseButtonsOption != 1 || c.MenuSize <= 2) {
 		s.click(x, y)
 		return true
 	}

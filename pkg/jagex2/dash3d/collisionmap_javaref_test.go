@@ -73,7 +73,7 @@ func refCollisionReplay(t *testing.T, path string) (ops, bad int) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	var m *CollisionMap
 	cur, skip := "", false
 	sc := bufio.NewScanner(f)

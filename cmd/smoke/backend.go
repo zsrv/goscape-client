@@ -115,7 +115,7 @@ func (b *backend) save(dir, name string, r image.Rectangle) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	var img image.Image = b.frame
 	if !r.Empty() {
 		img = b.frame.SubImage(r)
