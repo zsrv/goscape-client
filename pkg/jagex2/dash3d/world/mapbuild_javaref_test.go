@@ -18,6 +18,7 @@ import (
 	"github.com/zsrv/goscape-client/pkg/jagex2/config/flotype"
 	"github.com/zsrv/goscape-client/pkg/jagex2/config/loctype"
 	"github.com/zsrv/goscape-client/pkg/jagex2/config/seqtype"
+	"github.com/zsrv/goscape-client/pkg/jagex2/config/varbittype"
 	"github.com/zsrv/goscape-client/pkg/jagex2/dash3d"
 	"github.com/zsrv/goscape-client/pkg/jagex2/dash3d/animframe"
 	"github.com/zsrv/goscape-client/pkg/jagex2/dash3d/entity"
@@ -29,13 +30,23 @@ import (
 	jio "github.com/zsrv/goscape-client/pkg/jagex2/io"
 )
 
-// mapCacheEnv names a directory with a rev-274 main_file_cache.dat and
+// mapCacheEnv names a directory with a rev-289 main_file_cache.dat and
 // .idx0-4 (the variable the icon goldens use); mapDumpEnv, if set, names a
 // file that receives this side's lines, to diff against the harness's output.
 const (
 	mapCacheEnv = "ICONDUMP_TEST_CACHE"
 	mapDumpEnv  = "MAPRUN_DUMP"
 )
+
+// mapVars stands in for the client whose variables a multiloc asks for, with
+// the harness's values: variable i is i * 0x9E3779B1.
+type mapVars struct{}
+
+func (mapVars) Varbit(id int) int {
+	v := varbittype.List[id]
+	value := int32(uint32(v.BaseVar) * 0x9E3779B1)
+	return int(value>>v.StartBit) & (1<<(v.EndBit-v.StartBit+1) - 1)
+}
 
 type noModels struct{}
 
@@ -129,7 +140,7 @@ func mapSettle(scene *world.World, hash bool) int32 {
 }
 
 // TestMapBuildJavaRef replays tools/javaref/gfx/MapRun.java on the Go side:
-// every map square of a rev-274 cache built the way Client.mapBuild builds a
+// every map square of a rev-289 cache built the way Client.mapBuild builds a
 // scene (the 104x104 area around it, with its neighbours; every third square
 // again in low memory on one level), then the height map, tile flags, shade
 // and occlusion maps, collision maps and the whole scene graph — every field
@@ -137,14 +148,14 @@ func mapSettle(scene *world.World, hash bool) int32 {
 // every model — hashed; three frames of each scene drawn from generated
 // camera positions with a click and a hover test; and forty generated calls
 // of the static ChangeLocUnchecked (a loc packet) on each high-memory scene,
-// hashed again. testdata/javaref_maps.txt is the harness's output @32f3062,
+// hashed again. testdata/javaref_maps.txt is the harness's output @6834c72,
 // from the unmodified ClientBuild, World, LocType, FloType, Model,
 // CollisionMap and ClientLocAnim; nothing in it was derived by reading. The cache is
 // not in the repository, so the test needs mapCacheEnv.
 func TestMapBuildJavaRef(t *testing.T) {
 	dir := os.Getenv(mapCacheEnv)
 	if dir == "" {
-		t.Skipf("%s unset; set it to a directory with a rev-274 main_file_cache.dat and .idx0-4", mapCacheEnv)
+		t.Skipf("%s unset; set it to a directory with a rev-289 main_file_cache.dat and .idx0-4", mapCacheEnv)
 	}
 	wantFile, err := os.ReadFile("testdata/javaref_maps.txt")
 	if err != nil {
@@ -202,6 +213,7 @@ func TestMapBuildJavaRef(t *testing.T) {
 		model.Reset()
 		clientbuild.Reset()
 		clientextras.LoopCycle = 0
+		entity.App = nil
 	})
 	config := jio.NewJagFile(cache.Read(0, 2))
 	versionlist := jio.NewJagFile(cache.Read(0, 5))
@@ -227,6 +239,8 @@ func TestMapBuildJavaRef(t *testing.T) {
 	}
 	seqtype.Init(config)
 	loctype.Init(config)
+	varbittype.Init(config)
+	entity.App = mapVars{}
 	flotype.Init(config)
 	for i := range 65536 {
 		pix3d.ColourTable[i] = int(uint32(i) * 0x9E3779B1 >> 8)
@@ -280,9 +294,14 @@ func TestMapBuildJavaRef(t *testing.T) {
 				v = v*31 + int32(x)
 			}
 			if e.Seq == nil {
-				return (v*31-1)*31 - 1
+				v = (v*31-1)*31 - 1
+			} else {
+				v = (v*31+int32(e.Seq.NumFrames))*31 + int32(e.Seq.ReplayOff)
 			}
-			return (v*31+int32(e.Seq.NumFrames))*31 + int32(e.Seq.ReplayOff)
+			if e.MultiLoc == nil {
+				return v*31 - 1
+			}
+			return v*31 + int32(e.MultiVarbit)
 		}
 		return -9
 	}

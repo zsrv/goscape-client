@@ -70,11 +70,11 @@ draw-cycle:33
 ptype:34
 psize:35
 ]
-out=d3046c61670a chatInput=[] debug=true
+out=15046c61670a chatInput=[] debug=true
 # cmd-user
 [
 ]
-out=d3046c61670a chatInput=[] debug=false
+out=15046c61670a chatInput=[] debug=false
 # od-cycle
 not started: cycle=0
 asleep before pass 1: cycle=1 passes=0
@@ -87,17 +87,17 @@ error screen: drawCycle=0
 title screen: drawCycle=1
 # shell
 [
-ntime:1795885552648
-otim1:1795885552648
-otim0:1795885552624
-otim9:1795885552600
-otim8:1795885552577
-otim7:1795885552554
-otim6:1795885552531
-otim5:1795885552508
-otim4:1795885552484
-otim3:1795885552461
-otim2:1795885552438
+ntime:1798217612399
+otim1:1798217612399
+otim0:1798217612375
+otim9:1798217612351
+otim8:1798217612328
+otim7:1798217612305
+otim6:1798217612282
+otim5:1798217612259
+otim4:1798217612235
+otim3:1798217612212
+otim2:1798217612189
 fps:42 ratio:219 count:163
 del:1 deltime:20 mindel:1
 intex:0 opos:2

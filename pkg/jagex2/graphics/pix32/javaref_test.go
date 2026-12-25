@@ -19,7 +19,7 @@ import (
 )
 
 // This file replays scripts recorded from the Java reference
-// (LostCityRS/Client-Java @32f3062) by tools/javaref/gfx/Fuzz2D.java: Pix2D,
+// (LostCityRS/Client-Java @6834c72) by tools/javaref/gfx/Fuzz2D.java: Pix2D,
 // Pix8, Pix32, PixFont and the Pix3D texture set-up. Each line is
 // "<case> <operation and arguments> => <what Java computed>". It lives in
 // package pix32 because that package can import all the others.
@@ -377,14 +377,20 @@ func (in *ref2D) run(f []string) (res string) {
 		in.p32[n(1)].RotatePlotSprite(n(8), math.Float64frombits(uint64(bits)), n(2), n(3), n(4), n(5), n(6), n(7))
 	case "fstr":
 		in.font.DrawString(n(1), n(2), n(3), str(4))
-		return strconv.Itoa(in.font.StringWidth(str(4))) + "," + in.frame()
+		return strconv.Itoa(in.font.StringWidth(str(4))) + "," + strconv.Itoa(in.font.StringWidthTag(str(4))) + "," + in.frame()
 	case "fcentre":
 		in.font.CentreString(n(2), n(3), str(4), n(1))
 	case "ftag":
 		in.font.DrawStringTaggable(n(1), n(2), str(5), b(4), n(3))
 		return strconv.FormatBool(in.font.Strikeout) + "," + in.frame()
+	case "fcentretag":
+		in.font.DrawStringTaggableCenter(n(1), n(3), b(4), n(2), str(5))
 	case "fwave":
 		in.font.DrawCenteredWave(n(4), n(1), n(2), n(3), str(5))
+	case "fwave2":
+		in.font.DrawCenteredWave2(n(4), n(1), n(2), n(3), str(5))
+	case "fwave3":
+		in.font.DrawCenteredWave3(n(4), n(5), n(1), n(2), n(3), str(6))
 	case "fanti":
 		in.font.DrawStringTooltip(n(5), b(4), n(2), n(3), str(6), n(1))
 	case "textures":
@@ -398,7 +404,7 @@ func (in *ref2D) run(f []string) (res string) {
 		}
 		pix3d.UnpackTextures(tj)
 		pix3d.ClearTexels()
-		pix3d.InitPool(2)
+		pix3d.InitPool(20) // a constant in 289
 		var r strings.Builder
 		fmt.Fprint(&r, pix3d.TextureCount)
 		for i := range 3 {
@@ -509,8 +515,8 @@ func TestGraphics2DJavaRef(t *testing.T) {
 		for _, c := range total {
 			n += c
 		}
-		if n != 1034 || len(total) != 37 || len(bad) != 0 {
-			t.Fatalf("signed=%v: replayed %d operations of %d kinds (want 1034 of 37), %d kinds differ", signed, n, len(total), len(bad))
+		if n != 1102 || len(total) != 40 || len(bad) != 0 {
+			t.Fatalf("signed=%v: replayed %d operations of %d kinds (want 1102 of 40), %d kinds differ", signed, n, len(total), len(bad))
 		}
 	}
 }
@@ -557,8 +563,8 @@ func TestTopByteOnlyReachesTopByte(t *testing.T) {
 		}
 		n++
 	}
-	if n != 1034 {
-		t.Fatalf("ran %d operations, want 1034", n)
+	if n != 1102 {
+		t.Fatalf("ran %d operations, want 1102", n)
 	}
 }
 

@@ -12,7 +12,7 @@ import (
 
 // TestWorldMathJavaRef replays testdata/javaref_worldmath.txt, recorded by
 // RUNNING World.insideTriangle and World.getTable of the Java reference
-// (tools/javaref/gfx/FuzzWorldMath.java @32f3062).
+// (tools/javaref/gfx/FuzzWorldMath.java @6834c72).
 //
 // insideTriangle decides which tile a click on the ground lands on. Its edge
 // products are 32-bit in Java and overflow once the tile triangle is a couple

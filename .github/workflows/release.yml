@@ -87,7 +87,7 @@ jobs:
           # Makefile's GO_LDFLAGS block (keep the two in sync) — without it the
           # released binary's `-version` prints "unknown" for every field.
           # CI-specific values: Version is the release tag; Branch is derived
-          # from the tag's rev prefix (rev274-v… -> rev-274) because the tag is
+          # from the tag's rev prefix (rev289-v… -> rev-289) because the tag is
           # checked out in detached HEAD, so `git rev-parse --abbrev-ref HEAD`
           # would just yield "HEAD"; BuildUser is the CI identity rather than a
           # runner-local whoami@hostname. None of these values contain spaces,

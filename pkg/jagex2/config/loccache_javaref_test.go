@@ -63,7 +63,7 @@ func (p countingProvider) RequestModel(int) { *p.requests++ }
 func TestLocDynamicCacheLowMemoryJavaRef(t *testing.T) {
 	dir := os.Getenv(cacheEnv)
 	if dir == "" {
-		t.Skipf("%s unset; set it to a directory with a rev-274 main_file_cache.dat and .idx0-4", cacheEnv)
+		t.Skipf("%s unset; set it to a directory with a rev-289 main_file_cache.dat and .idx0-4", cacheEnv)
 	}
 	want := []string{
 		"animated loc 115 frame 2596 models 3",

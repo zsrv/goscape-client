@@ -160,16 +160,28 @@ func (p *PixFont) CentreString(arg0 int, hexColour int, arg3 string, arg4 int) {
 }
 
 func (p *PixFont) DrawStringTaggableCenter(arg0 int, arg1 int, arg2 bool, arg3 int, arg4 string) {
-	p.DrawStringTaggable(arg0-p.StringWidth(arg4)/2, arg3, arg4, arg2, arg1)
+	p.DrawStringTaggable(arg0-p.StringWidthTag(arg4)/2, arg3, arg4, arg2, arg1)
 }
 
-// StringWidth returns the rendered pixel width of arg1. Java walks code
-// units via `arg1.charAt(var4)` and sums `charAdvance[char]` directly
-// (PixFont.java:106-120 @32f3062 stringWid — 254's drawWidth/CHAR_LOOKUP
-// indirection is gone); we walk runes here — byte-indexing a Go (UTF-8)
-// string would mis-handle '£' and any other Latin-1 char produced by GStr
-// after the wire->UTF-8 transcode.
-func (p *PixFont) StringWidth(arg1 string) int {
+// StringWidth returns the pixel width DrawString gives arg0, which prints a
+// `@xxx@` tag like any other text. NEW in 289 (PixFont.java:113 @6834c72):
+// 274 measured every text with StringWidthTag, also what it then drew with
+// the tags showing. Walks runes; see StringWidthTag.
+func (p *PixFont) StringWidth(arg0 string) int {
+	var2 := 0
+	for _, r := range arg0 {
+		var2 += p.CharAdvance[charIndex(r)]
+	}
+	return var2
+}
+
+// StringWidthTag returns the pixel width DrawStringTaggable gives arg1:
+// `@xxx@` tags take no room. Java 289: stringWidTag (PixFont.java:394
+// @6834c72; stringWid up to 274). Java walks code units via
+// `arg1.charAt(var4)` and sums `charAdvance[char]` directly; we walk runes
+// here — byte-indexing a Go (UTF-8) string would mis-handle '£' and any other
+// Latin-1 char produced by GStr after the wire->UTF-8 transcode.
+func (p *PixFont) StringWidthTag(arg1 string) int {
 	if arg1 == "" {
 		return 0
 	}
@@ -190,7 +202,7 @@ func (p *PixFont) StringWidth(arg1 string) int {
 
 // DrawString renders arg4 at (arg0, arg1) in arg3. Java walks code units via
 // `arg1.charAt(var7)` (PixFont.java:128 @32f3062); the Go port walks runes
-// for the same reason as StringWidth. 274 indexes the per-char arrays
+// for the same reason as StringWidthTag. 274 indexes the per-char arrays
 // directly by char and skips ' ' (254 mapped through CHAR_LOOKUP with glyph
 // 94 as the skip sentinel).
 func (p *PixFont) DrawString(arg0 int, arg1 int, arg3 int, arg4 string) {
@@ -225,6 +237,44 @@ func (p *PixFont) DrawCenteredWave(arg0 int, arg2 int, arg3 int, arg4 int, arg5 
 			p.DrawChar(p.CharMask[var10], arg2+p.CharOffsetX[var10], var8+p.CharOffsetY[var10]+int(math.Sin(float64(i)/2.0+float64(arg0)/5.0)*5.0), p.CharMaskWidth[var10], p.CharMaskHeight[var10], arg4)
 		}
 		arg2 += p.CharAdvance[var10]
+		i++
+	}
+}
+
+// DrawCenteredWave2 draws str centred on x, every char swaying both ways: the
+// overhead chat effect "wave2:". NEW in 289. Java: centreStringWave2
+// (PixFont.java:145 @6834c72).
+func (p *PixFont) DrawCenteredWave2(phase, x, y, colour int, str string) {
+	x -= p.StringWidth(str) / 2
+	top := y - p.Height
+	i := 0
+	for _, r := range str {
+		char := charIndex(r)
+		if char != ' ' {
+			dx := int(math.Sin(float64(i)/5.0+float64(phase)/5.0) * 5.0)
+			dy := int(math.Sin(float64(i)/3.0+float64(phase)/5.0) * 5.0)
+			p.DrawChar(p.CharMask[char], x+p.CharOffsetX[char]+dx, top+p.CharOffsetY[char]+dy, p.CharMaskWidth[char], p.CharMaskHeight[char], colour)
+		}
+		x += p.CharAdvance[char]
+		i++
+	}
+}
+
+// DrawCenteredWave3 draws str centred on x, its chars shaking up and down, by
+// 7 pixels at first and by nothing once timer is 56: the overhead chat effect
+// "shake:". NEW in 289. Java: centreStringWave3 (PixFont.java:161 @6834c72).
+func (p *PixFont) DrawCenteredWave3(phase, timer, x, y, colour int, str string) {
+	amplitude := max(7.0-float64(timer)/8.0, 0.0)
+	x -= p.StringWidth(str) / 2
+	top := y - p.Height
+	i := 0
+	for _, r := range str {
+		char := charIndex(r)
+		if char != ' ' {
+			dy := int(math.Sin(float64(i)/1.5+float64(phase)) * amplitude)
+			p.DrawChar(p.CharMask[char], x+p.CharOffsetX[char], top+p.CharOffsetY[char]+dy, p.CharMaskWidth[char], p.CharMaskHeight[char], colour)
+		}
+		x += p.CharAdvance[char]
 		i++
 	}
 }
@@ -351,6 +401,10 @@ func (p *PixFont) UpdateState(arg0 string) int {
 		// -1 sentinel so callers keep the current colour.
 		if arg0 == "str" {
 			p.Strikeout = true
+		}
+		// NEW in 289 (PixFont.java:251 @6834c72).
+		if arg0 == "end" {
+			p.Strikeout = false
 		}
 		return -1
 	}

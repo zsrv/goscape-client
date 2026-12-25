@@ -1,4 +1,4 @@
-// Package config_test compares, over a real rev-274 cache, every obj icon and
+// Package config_test compares, over a real rev-289 cache, every obj icon and
 // every model the config packages build with what the Java reference builds.
 // It is a package of its own so that the config packages' caches start empty,
 // as Java's statics do in a fresh JVM.
@@ -32,7 +32,7 @@ import (
 	jio "github.com/zsrv/goscape-client/pkg/jagex2/io"
 )
 
-// cacheEnv names a directory with a rev-274 main_file_cache.dat and .idx0-4
+// cacheEnv names a directory with a rev-289 main_file_cache.dat and .idx0-4
 // (the variable the icon goldens use). cacheDumpEnv, if set, names a file that
 // receives the full lines, to be diffed against the Java harness's own output.
 const (
@@ -182,11 +182,11 @@ func (o *cmOut) raw(s string) {
 // each obj as its model. Each line carries a 64-bit hash of all the
 // icon's pixels or of every array of the model. testdata/javaref_cachemodels.txt
 // has Java's String.hashCode of each 64 lines (`CacheModels <cache> <out>
-// blocks` @32f3062); a block that differs names the kind and first id.
+// blocks` @6834c72); a block that differs names the kind and first id.
 func TestCacheModelsJavaRef(t *testing.T) {
 	dir := os.Getenv(cacheEnv)
 	if dir == "" {
-		t.Skipf("%s unset; set it to a directory with a rev-274 main_file_cache.dat and .idx0-4", cacheEnv)
+		t.Skipf("%s unset; set it to a directory with a rev-289 main_file_cache.dat and .idx0-4", cacheEnv)
 	}
 	want, err := os.ReadFile("testdata/javaref_cachemodels.txt")
 	if err != nil {

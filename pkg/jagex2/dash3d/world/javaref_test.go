@@ -19,7 +19,7 @@ import (
 )
 
 // The tests in this file replay scripts recorded from the Java reference
-// (LostCityRS/Client-Java @32f3062) by tools/javaref/gfx/FuzzWorld.java. Each
+// (LostCityRS/Client-Java @6834c72) by tools/javaref/gfx/FuzzWorld.java. Each
 // script line is "<case> <operation and arguments> => <what Java computed>";
 // the interpreter performs the same operation on the Go World and compares, so
 // the expected values come from RUNNING the Java.
@@ -27,7 +27,8 @@ import (
 const (
 	refW = 512
 	refH = 334
-	refN = 20 // tiles per side
+	refS = 104 // tiles per side
+	refN = 20  // tiles per side that get something
 )
 
 // refRand is the harness's Fz generator (a 32-bit xorshift).
@@ -58,12 +59,18 @@ func refExc(r any) string {
 // (the harness's Src class).
 type refSrc struct {
 	entity.SourceBase
-	m *model.Model
+	m     *model.Model
+	fails bool
 }
 
 func (in *refInterp) srcMinY(k int) int { return in.srcs[k].SourceMinY() }
 
-func (s *refSrc) GetTempModel() *model.Model { return s.m }
+func (s *refSrc) GetTempModel() *model.Model {
+	if s.fails {
+		panic("this source has no model")
+	}
+	return s.m
+}
 
 func refHex(h int32) string { return strconv.FormatUint(uint64(uint32(h)), 16) }
 
@@ -169,7 +176,7 @@ func newRefInterp(t *testing.T, seed uint32) *refInterp {
 		pix2d.Reset()
 	})
 	model.Reset() // rebind model.Palette to the fresh pix3d.ColourTable
-	in := &refInterp{t: t, buf: make([]int, refW*refH), mini: make([]int, 4*64)}
+	in := &refInterp{t: t, buf: make([]int, refW*refH), mini: make([]int, 4*512)}
 	pix2d.SetPixels(refW, in.buf, refH)
 	pix3d.Init()
 	z := &refRand{seed}
@@ -419,17 +426,17 @@ func (in *refInterp) run(f []string) (res string) {
 		ha, hb, hmod := n(3), n(4), n(5)
 		in.heights = make([][][]int, 4)
 		for l := range 4 {
-			in.heights[l] = make([][]int, refN+1)
-			for x := range refN + 1 {
-				in.heights[l][x] = make([]int, refN+1)
-				for z := range refN + 1 {
+			in.heights[l] = make([][]int, refS+1)
+			for x := range refS + 1 {
+				in.heights[l][x] = make([]int, refS+1)
+				for z := range refS + 1 {
 					in.heights[l][x][z] = -(l * 240) - ((x*ha)^(z*hb))%hmod
 				}
 			}
 		}
 		in.models = [8]*model.Model{}
 		in.srcs = [8]*refSrc{}
-		in.w = NewWorld(in.heights, refN, 4, refN)
+		in.w = NewWorld(in.heights, refS, 4, refS)
 		in.w.SetMinLevel(0)
 		return in.wdump()
 	case "model":
@@ -448,6 +455,9 @@ func (in *refInterp) run(f []string) (res string) {
 		return refModelDump(m)
 	case "src":
 		in.srcs[n(1)] = &refSrc{m: in.models[n(2)]}
+		return "ok"
+	case "srcthrow":
+		in.srcs[n(1)] = &refSrc{fails: true}
 		return "ok"
 	case "grounds":
 		// The harness generates the ground from this seed; the loop below is
@@ -580,7 +590,7 @@ func (in *refInterp) run(f []string) (res string) {
 		for k := range in.mini {
 			in.mini[k] = 0x123456
 		}
-		w.DrawMinimapTile(in.mini, 8, 64, n(1), n(2), n(3))
+		w.DrawMinimapTile(in.mini, 8, 512, n(1), n(2), n(3))
 		h := int32(17)
 		for _, v := range in.mini {
 			h = h*31 + int32(v)
@@ -720,6 +730,23 @@ func TestWorldScriptJavaRef(t *testing.T) {
 	}
 	if n != 1682 || total["render"] != 30 || len(bad) != 0 {
 		t.Fatalf("replayed %d operations (want 1682) with %d renders (want 30), %d kinds differ", n, total["render"], len(bad))
+	}
+}
+
+// TestWorldScriptThrowsJavaRef replays testdata/javaref_world_throws.txt, the
+// harness's "throws" run: among the entities of every frame are some whose
+// model cannot be had. Since 289 (World.java:1676 @6834c72) that costs the tile
+// the locs it had left to draw; the rest of the frame is drawn.
+func TestWorldScriptThrowsJavaRef(t *testing.T) {
+	in := newRefInterp(t, 204)
+	total, bad := in.replay("testdata/javaref_world_throws.txt", func(line, got string) {
+		if len(line) > 400 {
+			line = line[:100] + " ... " + line[len(line)-250:]
+		}
+		t.Errorf("Go differs from Java\n  script: %s\n  Go:     %s", line, got)
+	})
+	if total["render"] != 18 || total["srcthrow"] != 12 || len(bad) != 0 {
+		t.Fatalf("replayed %d renders (want 18) and %d srcthrows (want 12), %d kinds differ", total["render"], total["srcthrow"], len(bad))
 	}
 }
 

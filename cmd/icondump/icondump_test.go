@@ -22,7 +22,7 @@ import (
 // skips with a clear message when it is unset.
 const referenceCacheEnv = "ICONDUMP_TEST_CACHE"
 
-// sampleEntry mirrors one record of testdata/icons274/sample.json: the obj id
+// sampleEntry mirrors one record of testdata/icons289/sample.json: the obj id
 // and its RuneScript debugname (the golden .rgba is keyed by debugname).
 type sampleEntry struct {
 	ID        int    `json:"id"`
@@ -56,7 +56,7 @@ func TestIcondumpMatchesGoldens(t *testing.T) {
 	for _, s := range samples {
 		t.Run(s.Debugname, func(t *testing.T) {
 			got := decodePNGToRGBA(t, filepath.Join(out, strconv.Itoa(s.ID)+".png"))
-			want := readGolden(t, filepath.Join("testdata", "icons274", s.Debugname+".rgba"))
+			want := readGolden(t, filepath.Join("testdata", "icons289", s.Debugname+".rgba"))
 			if len(want) != 32*32*4 {
 				t.Fatalf("%s.rgba: got %d bytes, want %d", s.Debugname, len(want), 32*32*4)
 			}
@@ -158,7 +158,7 @@ func TestIDRange(t *testing.T) {
 
 func readSamples(t *testing.T) []sampleEntry {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join("testdata", "icons274", "sample.json"))
+	raw, err := os.ReadFile(filepath.Join("testdata", "icons289", "sample.json"))
 	if err != nil {
 		t.Fatalf("read sample.json: %v", err)
 	}

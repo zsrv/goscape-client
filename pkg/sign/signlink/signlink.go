@@ -112,7 +112,7 @@ var (
 // Java 274's clientversion (signlink.java @32f3062) is a dead uninitialized
 // field — the deob constant-folded the literal into every use site. Go keeps
 // the named constant as an intentional deviation.
-const ClientVersion = 274
+const ClientVersion = 289
 
 type SignLink struct {
 }

@@ -1,4 +1,4 @@
-# Client.getAvH (Client.java:3805-3820 @32f3062) RUN on the reference Client class
+# Client.getAvH (Client.java:5819-5834 @6834c72) RUN on the reference Client class
 # (tools/javaref/followup/OrbitHeight.java); height map h[l][x][z] = -((x*37 + z*91 + l*113) % 480) * 8,
 # bridge flag (mapl value 2) set on every level where (x + 2*z) % 7 == 0.
 # level sceneX sceneZ result

@@ -28,10 +28,22 @@ type ClientLocAnim struct {
 	Seq         *seqtype.SeqType
 	SeqFrame    int
 	SeqCycle    int
+	// NEW in 289: the loc's own MultiVarbit and MultiLoc (loctype.LocType).
+	MultiVarbit int
+	MultiLoc    []int
 }
 
-// NewClientLocAnim mirrors rev-244 ClientLocAnim(int heightmapNW, int
-// heightmapNE, int heightmapSW, int shape, int angle, boolean randomFrame, int
+// App is the client whose variables decide which loc a multiloc shows.
+// Client.Load sets it. Java 289: static ClientLocAnim.app
+// (ClientLocAnim.java:32 @6834c72), the Client itself; the interface stands in
+// for it because the client package imports this one.
+var App interface {
+	Varbit(id int) int
+}
+
+// NewClientLocAnim is a loc with animation seq, or -1 for none (289: a
+// multiloc is a ClientLocAnim whether it moves or not). It mirrors rev-244
+// ClientLocAnim(int heightmapNW, int heightmapNE, int heightmapSW, int shape, int angle, boolean randomFrame, int
 // heightmapSE, int index, int seq).
 //
 // Heightmap naming: the four corner heights are, by world position,
@@ -50,21 +62,31 @@ func NewClientLocAnim(heightmapNW, heightmapNE, heightmapSW, shape, angle int, r
 		HeightmapSE: heightmapSE,
 		HeightmapNE: heightmapNE,
 		HeightmapNW: heightmapNW,
-		Seq:         seqtype.List[seq],
-		SeqFrame:    0,
-		SeqCycle:    clientextras.LoopCycle,
 	}
-	// Java: seq.loops (rev-225 name: ReplayOff). Java numFrames = Go NumFrames.
-	if randomFrame && e.Seq.ReplayOff != -1 {
-		e.SeqFrame = int(rand.Float64() * float64(e.Seq.NumFrames))
-		e.SeqCycle -= int(rand.Float64() * float64(e.Seq.GetDelay(e.SeqFrame)))
+	if seq != -1 {
+		e.Seq = seqtype.List[seq]
+		e.SeqCycle = clientextras.LoopCycle
+		// Java: seq.loops (rev-225 name: ReplayOff). Java numFrames = Go NumFrames.
+		if randomFrame && e.Seq.ReplayOff != -1 {
+			e.SeqFrame = int(rand.Float64() * float64(e.Seq.NumFrames))
+			e.SeqCycle -= int(rand.Float64() * float64(e.Seq.GetDelay(e.SeqFrame)))
+		}
 	}
+	loc := loctype.List(index)
+	e.MultiVarbit = loc.MultiVarbit
+	e.MultiLoc = loc.MultiLoc
 	return e
 }
 
 // GetTempModel advances the animation against Client.loopCycle and returns
 // the current-frame model. Java: ClientLocAnim.getTempModel @2e62978 (was
-// getModel in ≤245.2).
+// getModel in ≤245.2). A multiloc returns the model of the loc its varbit
+// names now, or nil when it names none (289).
+//
+// When an animation has just ended, the 289 deobfuscation goes on to read the
+// frame of the animation it has set to null (ClientLocAnim.java:97-98
+// @6834c72). 274 and the TypeScript client of 289 draw the loc without a
+// frame, and so does this.
 func (e *ClientLocAnim) GetTempModel() *model.Model {
 	if e.Seq != nil {
 		delta := clientextras.LoopCycle - e.SeqCycle
@@ -96,5 +118,14 @@ func (e *ClientLocAnim) GetTempModel() *model.Model {
 		transformId = e.Seq.Frames[e.SeqFrame]
 	}
 
-	return loctype.List(e.Index).GetModel(e.Shape, e.Angle, e.HeightmapSW, e.HeightmapSE, e.HeightmapNE, e.HeightmapNW, transformId)
+	index := e.Index
+	if e.MultiLoc != nil {
+		value := App.Varbit(e.MultiVarbit)
+		if value < 0 || value >= len(e.MultiLoc) || e.MultiLoc[value] == -1 {
+			return nil
+		}
+		index = e.MultiLoc[value]
+	}
+
+	return loctype.List(index).GetModel(e.Shape, e.Angle, e.HeightmapSW, e.HeightmapSE, e.HeightmapNE, e.HeightmapNW, transformId)
 }

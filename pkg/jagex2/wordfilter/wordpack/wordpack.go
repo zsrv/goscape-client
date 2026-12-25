@@ -51,7 +51,7 @@ func Unpack(buf *io.Packet, length int) string {
 			uppercase = false
 		}
 
-		if c == '.' || c == '!' {
+		if c == '.' || c == '!' || c == '?' { // Java 289 adds '?' (WordPack.java:59 @6834c72)
 			uppercase = true
 		}
 	}
@@ -59,6 +59,18 @@ func Unpack(buf *io.Packet, length int) string {
 	// Java: WordPack.java:51 — `new String(charBuffer, 0, var3)`. The (offset,count)
 	// String constructor takes a length, matching the Go slice expression here.
 	return string(CharBuffer[0:pos])
+}
+
+// Sanitize returns str as another client would show it after a trip over the
+// wire: at most 80 characters, only those of TABLE, in sentence case. The
+// client passes its own chat lines through it before showing them. NEW in 289;
+// Java: WordPack.method306, Client-TS: WordPack.sanitize.
+func Sanitize(str string) string {
+	buf := io.NewPacket(make([]byte, 100)) // Java: static Packet temp, of 100 bytes
+	Pack(buf, str)
+	length := buf.Pos
+	buf.Pos = 0
+	return Unpack(buf, length)
 }
 
 func Pack(buf *io.Packet, str string) {

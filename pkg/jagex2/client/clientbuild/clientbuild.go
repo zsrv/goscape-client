@@ -298,14 +298,15 @@ func (w *ClientBuild) AddLoc(collision *dash3d.CollisionMap, level, z, angle, sh
 	info := byte((angle << 6) + shape)
 
 	// buildModel returns the scene ModelSource for a (shape, angle): a static loc
-	// model when this loc has no anim, else a self-animating ClientLocAnim. Java:
-	// rev-244 ClientBuild.addLoc inlines this `if (loc.anim == -1) model =
-	// loc.getModel(...) else model = new ClientLocAnim(...)` idiom in every shape
-	// branch; it is hoisted to a closure here. ClientLocAnim's ctor takes the
+	// model when this loc has no anim and is not a multiloc (289), else a
+	// ClientLocAnim, which picks its model anew at every draw. Java:
+	// ClientBuild.addLoc inlines this `if (loc.anim == -1 && loc.multiloc == null)
+	// model = loc.getModel(...) else model = new ClientLocAnim(...)` idiom in every
+	// shape branch; it is hoisted to a closure here. ClientLocAnim's ctor takes the
 	// corner heights in (NW, NE, SW, ..., SE) order (its source arg labels are
 	// permuted but the values match the static getModel call positionally).
 	buildModel := func(shape, angle int) entity.ModelSource {
-		if loc.Anim == -1 {
+		if loc.Anim == -1 && loc.MultiLoc == nil {
 			return entity.ModelSourceOf(loc.GetModel(shape, angle, heightSW, heightSE, heightNE, heightNW, -1))
 		}
 		return entity.NewClientLocAnim(heightNW, heightNE, heightSW, shape, angle, true, heightSE, locId, loc.Anim)
@@ -1070,9 +1071,9 @@ func ChangeLocUnchecked(x int, collision *dash3d.CollisionMap, z int, angle int,
 	var19 := byte((angle << 6) + shape)
 
 	// See ClientBuild.AddLoc.buildModel — a static loc model, or a self-animating
-	// ClientLocAnim when this loc has an anim. Java: rev-244 ClientBuild.addLoc (static).
+	// ClientLocAnim when this loc has an anim or is a multiloc. Java: rev-244 ClientBuild.addLoc (static).
 	buildModel := func(shape, angle int) entity.ModelSource {
-		if locType.Anim == -1 {
+		if locType.Anim == -1 && locType.MultiLoc == nil {
 			return entity.ModelSourceOf(locType.GetModel(shape, angle, heightSW, heightSE, heightNE, heightNW, -1))
 		}
 		return entity.NewClientLocAnim(heightNW, heightNE, heightSW, shape, angle, true, heightSE, arg8, locType.Anim)

@@ -62,11 +62,11 @@ func TestStringWidthTagSkip(t *testing.T) {
 	}
 
 	// "@red@ab" → tag (5 runes, contributes 0) + "ab" (2 runes, contributes 2).
-	if got := p.StringWidth("@red@ab"); got != 2 {
+	if got := p.StringWidthTag("@red@ab"); got != 2 {
 		t.Fatalf("@red@ab width = %d, want 2", got)
 	}
 	// Bare "@" (no closing) — counts as a normal char (width 1).
-	if got := p.StringWidth("@"); got != 1 {
+	if got := p.StringWidthTag("@"); got != 1 {
 		t.Fatalf("@ width = %d, want 1", got)
 	}
 }

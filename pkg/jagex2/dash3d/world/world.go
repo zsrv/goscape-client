@@ -1195,6 +1195,9 @@ func (w *World) Draw(arg0, arg1, arg2, arg3, arg4, arg5 int) {
 			}
 		}
 	}
+	// NEW in 289 (World.java:869 @6834c72): a click belongs to the frame it was
+	// made in, also when that frame did not get to the end of its tiles.
+	TakingInput = false
 }
 
 // sourceMinY is Java's `source.minY` for a scene node's ModelSource: the
@@ -1216,6 +1219,137 @@ func sourceMinY(src entity.ModelSource) int {
 func setSourceMinY(src entity.ModelSource, m *model.Model) {
 	if s, ok := src.(entity.MinYSource); ok {
 		s.SetSourceMinY(m.MinY)
+	}
+}
+
+// drawLocs draws tile's locs and entities, the farthest first, except those a
+// neighbouring tile still has to be drawn before; when there are any of those
+// it leaves tile.ContainsLocs true, so that the tile comes round again. Java
+// has it inline in fill.
+//
+// NEW in 289 (World.java:1584,1676 @6834c72): an exception anywhere in here,
+// the drawing of a model included, costs the tile its remaining locs and not
+// the frame.
+func (w *World) drawLocs(tile *typ.Square, tiles [][]*typ.Square, tileX, tileZ, originalLevel int) {
+	defer func() {
+		if recover() != nil {
+			tile.ContainsLocs = false
+		}
+	}()
+
+	locCount := tile.LocCount
+	tile.ContainsLocs = false
+	locBufferSize := 0
+iterateLocs:
+	for var11 := range locCount {
+		loc := tile.Locs[var11]
+		if loc.Cycle != Cycle {
+			for x := loc.MinSceneTileX; x <= loc.MaxSceneTileX; x++ {
+				for z := loc.MinSceneTileZ; z <= loc.MaxSceneTileZ; z++ {
+					other := tiles[x][z]
+
+					if other.Visible {
+						tile.ContainsLocs = true
+						continue iterateLocs
+					}
+
+					if other.CheckLocSpans != 0 {
+						spans := 0
+						if x > loc.MinSceneTileX {
+							spans++
+						}
+
+						if x < loc.MaxSceneTileX {
+							spans += 4
+						}
+
+						if z > loc.MinSceneTileZ {
+							spans += 8
+						}
+
+						if z < loc.MaxSceneTileZ {
+							spans += 2
+						}
+
+						if spans&other.CheckLocSpans == tile.InverseBlockLocSpans {
+							tile.ContainsLocs = true
+							continue iterateLocs
+						}
+					}
+				}
+			}
+
+			LocBuffer[locBufferSize] = loc
+			locBufferSize++
+
+			minTileDistanceX := EyeTileX - loc.MinSceneTileX
+			maxTileDistanceX := loc.MaxSceneTileX - EyeTileX
+			minTileDistanceX = max(maxTileDistanceX, minTileDistanceX)
+
+			minTileDistanceZ := EyeTileZ - loc.MinSceneTileZ
+			maxTileDistanceZ := loc.MaxSceneTileZ - EyeTileZ
+			if maxTileDistanceZ > minTileDistanceZ {
+				loc.Distance = minTileDistanceX + maxTileDistanceZ
+			} else {
+				loc.Distance = minTileDistanceX + minTileDistanceZ
+			}
+		}
+	}
+
+	for locBufferSize > 0 {
+		farthestDistance := -50
+		farthestIndex := -1
+
+		for index := range locBufferSize {
+			loc := LocBuffer[index]
+
+			if loc.Cycle != Cycle {
+				if loc.Distance > farthestDistance {
+					farthestDistance = loc.Distance
+					farthestIndex = index
+				} else if loc.Distance == farthestDistance {
+					// Java: World.java:1468-1475 @2e62978 — 254 adds an
+					// equal-distance euclidean tiebreak: the loc farther
+					// from the camera (squared XZ distance) wins.
+					var59 := loc.X - EyeX
+					var60 := loc.Z - EyeZ
+					var61 := LocBuffer[farthestIndex].X - EyeX
+					var62 := LocBuffer[farthestIndex].Z - EyeZ
+					if var59*var59+var60*var60 > var61*var61+var62*var62 {
+						farthestIndex = index
+					}
+				}
+			}
+		}
+
+		if farthestIndex == -1 {
+			break
+		}
+
+		farthest := LocBuffer[farthestIndex]
+		farthest.Cycle = Cycle
+
+		// Java: spriteOccluded2(..., sprite.model.minY)
+		// (World.java:1497 @32f3062) — the minY of the SOURCE,
+		// which for an entity is what its last draw left there.
+		if !w.LocVisible(originalLevel, farthest.MinSceneTileX, farthest.MaxSceneTileX, farthest.MinSceneTileZ, farthest.MaxSceneTileZ, sourceMinY(farthest.Model)) {
+			if m := farthest.Model.GetTempModel(); m != nil {
+				setSourceMinY(farthest.Model, m)
+				m.Draw1(farthest.Yaw, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, farthest.X-EyeX, farthest.Y-EyeY, farthest.Z-EyeZ, farthest.BitSet)
+			}
+		}
+
+		for x := farthest.MinSceneTileX; x <= farthest.MaxSceneTileX; x++ {
+			for z := farthest.MinSceneTileZ; z <= farthest.MaxSceneTileZ; z++ {
+				occupied := tiles[x][z]
+
+				if occupied.CheckLocSpans != 0 {
+					DrawTileQueue.Push(occupied.DrawQueueNode)
+				} else if (x != tileX || z != tileZ) && occupied.Update {
+					DrawTileQueue.Push(occupied.DrawQueueNode)
+				}
+			}
+		}
 	}
 }
 
@@ -1534,120 +1668,7 @@ func (w *World) DrawTile(next *typ.Square, checkAdjacent bool) {
 										break
 									}
 
-									locCount := tile.LocCount
-									tile.ContainsLocs = false
-									locBufferSize := 0
-								iterateLocs:
-									for var11 := range locCount {
-										loc := tile.Locs[var11]
-										if loc.Cycle != Cycle {
-											for x := loc.MinSceneTileX; x <= loc.MaxSceneTileX; x++ {
-												for z := loc.MinSceneTileZ; z <= loc.MaxSceneTileZ; z++ {
-													other := tiles[x][z]
-
-													if other.Visible {
-														tile.ContainsLocs = true
-														continue iterateLocs
-													}
-
-													if other.CheckLocSpans != 0 {
-														spans := 0
-														if x > loc.MinSceneTileX {
-															spans++
-														}
-
-														if x < loc.MaxSceneTileX {
-															spans += 4
-														}
-
-														if z > loc.MinSceneTileZ {
-															spans += 8
-														}
-
-														if z < loc.MaxSceneTileZ {
-															spans += 2
-														}
-
-														if spans&other.CheckLocSpans == tile.InverseBlockLocSpans {
-															tile.ContainsLocs = true
-															continue iterateLocs
-														}
-													}
-												}
-											}
-
-											LocBuffer[locBufferSize] = loc
-											locBufferSize++
-
-											minTileDistanceX := EyeTileX - loc.MinSceneTileX
-											maxTileDistanceX := loc.MaxSceneTileX - EyeTileX
-											minTileDistanceX = max(maxTileDistanceX, minTileDistanceX)
-
-											minTileDistanceZ := EyeTileZ - loc.MinSceneTileZ
-											maxTileDistanceZ := loc.MaxSceneTileZ - EyeTileZ
-											if maxTileDistanceZ > minTileDistanceZ {
-												loc.Distance = minTileDistanceX + maxTileDistanceZ
-											} else {
-												loc.Distance = minTileDistanceX + minTileDistanceZ
-											}
-										}
-									}
-
-									for locBufferSize > 0 {
-										farthestDistance := -50
-										farthestIndex := -1
-
-										for index := range locBufferSize {
-											loc := LocBuffer[index]
-
-											if loc.Cycle != Cycle {
-												if loc.Distance > farthestDistance {
-													farthestDistance = loc.Distance
-													farthestIndex = index
-												} else if loc.Distance == farthestDistance {
-													// Java: World.java:1468-1475 @2e62978 — 254 adds an
-													// equal-distance euclidean tiebreak: the loc farther
-													// from the camera (squared XZ distance) wins.
-													var59 := loc.X - EyeX
-													var60 := loc.Z - EyeZ
-													var61 := LocBuffer[farthestIndex].X - EyeX
-													var62 := LocBuffer[farthestIndex].Z - EyeZ
-													if var59*var59+var60*var60 > var61*var61+var62*var62 {
-														farthestIndex = index
-													}
-												}
-											}
-										}
-
-										if farthestIndex == -1 {
-											break
-										}
-
-										farthest := LocBuffer[farthestIndex]
-										farthest.Cycle = Cycle
-
-										// Java: spriteOccluded2(..., sprite.model.minY)
-										// (World.java:1497 @32f3062) — the minY of the SOURCE,
-										// which for an entity is what its last draw left there.
-										if !w.LocVisible(originalLevel, farthest.MinSceneTileX, farthest.MaxSceneTileX, farthest.MinSceneTileZ, farthest.MaxSceneTileZ, sourceMinY(farthest.Model)) {
-											if m := farthest.Model.GetTempModel(); m != nil {
-												setSourceMinY(farthest.Model, m)
-												m.Draw1(farthest.Yaw, SinEyePitch, CosEyePitch, SinEyeYaw, CosEyeYaw, farthest.X-EyeX, farthest.Y-EyeY, farthest.Z-EyeZ, farthest.BitSet)
-											}
-										}
-
-										for x := farthest.MinSceneTileX; x <= farthest.MaxSceneTileX; x++ {
-											for z := farthest.MinSceneTileZ; z <= farthest.MaxSceneTileZ; z++ {
-												occupied := tiles[x][z]
-
-												if occupied.CheckLocSpans != 0 {
-													DrawTileQueue.Push(occupied.DrawQueueNode)
-												} else if (x != tileX || z != tileZ) && occupied.Update {
-													DrawTileQueue.Push(occupied.DrawQueueNode)
-												}
-											}
-										}
-									}
+									w.drawLocs(tile, tiles, tileX, tileZ, originalLevel)
 
 									if !tile.ContainsLocs {
 										break

@@ -1,4 +1,4 @@
-// Command icondump renders every item-inventory icon in a rev-274 game cache to
+// Command icondump renders every item-inventory icon in a rev-289 game cache to
 // a 32x32 PNG, headlessly (no window, no GPU). It drives the same client render
 // path the running game uses for the inventory/sidebar — config + textures +
 // deterministic HSL palette + per-id model blobs → ObjType.GetSprite → Pix32 —

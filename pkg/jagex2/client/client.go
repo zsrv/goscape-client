@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/http"
 	"runtime/debug"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -871,12 +872,15 @@ func (c *Client) Draw2DEntityElements() {
 					// ArrayIndexOutOfBounds out of maindraw, killing the game
 					// thread; the write with no slot to land in is skipped.
 					if c.ChatCount < c.MAX_CHATS {
-						if c.ChatEffects == 0 && pe.ChatStyle == 1 {
+						if c.ChatEffects == 0 && pe.ChatStyle >= 1 && pe.ChatStyle <= 3 {
 							c.ChatHeight[c.ChatCount] += 10
 							c.ChatY[c.ChatCount] += 5
 						}
-						if c.ChatEffects == 0 && pe.ChatStyle == 2 {
+						if c.ChatEffects == 0 && pe.ChatStyle == 4 {
 							c.ChatWidth[c.ChatCount] = 60
+						}
+						if c.ChatEffects == 0 && pe.ChatStyle == 5 {
+							c.ChatHeight[c.ChatCount] += 5
 						}
 					}
 				}
@@ -1000,12 +1004,37 @@ func (c *Client) Draw2DEntityElements() {
 				c.B12.DrawCenteredWave(c.SceneCycle, c.ProjectX, c.ProjectY+1, 0, var15)
 				c.B12.DrawCenteredWave(c.SceneCycle, c.ProjectX, c.ProjectY, var10, var15)
 			}
+			// Effects 2, 3 and 5 are NEW in 289 (Client.java:5575-5603
+			// @6834c72); scroll was 2 and is 4 now.
 			if c.ChatStyles[i] == 2 {
+				c.B12.DrawCenteredWave2(c.SceneCycle, c.ProjectX, c.ProjectY+1, 0, var15)
+				c.B12.DrawCenteredWave2(c.SceneCycle, c.ProjectX, c.ProjectY, var10, var15)
+			}
+			if c.ChatStyles[i] == 3 {
+				c.B12.DrawCenteredWave3(c.SceneCycle, 150-c.ChatTimers[i], c.ProjectX, c.ProjectY+1, 0, var15)
+				c.B12.DrawCenteredWave3(c.SceneCycle, 150-c.ChatTimers[i], c.ProjectX, c.ProjectY, var10, var15)
+			}
+			if c.ChatStyles[i] == 4 {
 				var11 = c.B12.StringWidth(var15)
 				var12 := (150 - c.ChatTimers[i]) * (var11 + 100) / 150
 				pix2d.SetClipping(334, 0, c.ProjectX+50, c.ProjectX-50)
 				c.B12.DrawString(c.ProjectX+50-var12, c.ProjectY+1, 0, var15)
 				c.B12.DrawString(c.ProjectX+50-var12, c.ProjectY, var10, var15)
+				pix2d.ResetClipping()
+			}
+			if c.ChatStyles[i] == 5 {
+				// In from above during the first 25 cycles, out below during
+				// the last 25.
+				elapsed := 150 - c.ChatTimers[i]
+				offset := 0
+				if elapsed < 25 {
+					offset = elapsed - 25
+				} else if elapsed > 125 {
+					offset = elapsed - 125
+				}
+				pix2d.SetClipping(c.ProjectY+5, c.ProjectY-c.B12.Height-1, 512, 0)
+				c.B12.CentreString(c.ProjectY+offset+1, 0, var15, c.ProjectX)
+				c.B12.CentreString(c.ProjectY+offset, var10, var15, c.ProjectX)
 				pix2d.ResetClipping()
 			}
 		} else {
@@ -1089,7 +1118,7 @@ func (c *Client) DrawPrivateMessages() {
 				var12 := 4
 				var2.DrawString(var12, var6, 0, "From")
 				var2.DrawString(var12, var6-1, 0xFFFF, "From")
-				var12 += var2.StringWidth("From ")
+				var12 += var2.StringWidthTag("From ")
 				if var11 == 1 {
 					c.ImageModIcons[0].PlotSprite(var6-12, var12)
 					var12 += 14
@@ -1512,6 +1541,24 @@ func (c *Client) ZonePacket(arg1 *io.Packet, arg2 int) {
 							}
 							c.SortObjStacks(var5, var6)
 						}
+					}
+				}
+				if arg2 == SERVERPROT_SOUND_AREA {
+					// NEW in 289 (Client.java:7694-7708 @6834c72): a sound at a
+					// tile, for a player at most radius tiles away from it.
+					var4 = arg1.G1()
+					var5 = c.BaseX + ((var4 >> 4) & 0x7)
+					var6 = c.BaseZ + (var4 & 0x7)
+					id := arg1.G2()
+					info := arg1.G1()
+					radius := info >> 4 & 0xF
+					loops := info & 0x7
+					x, z := c.LocalPlayer.PathTileX[0], c.LocalPlayer.PathTileZ[0]
+					if x >= var5-radius && x <= var5+radius && z >= var6-radius && z <= var6+radius && c.WaveEnabled && !LowMemory && c.WaveCount < 50 {
+						c.WaveIDs[c.WaveCount] = id
+						c.WaveLoops[c.WaveCount] = loops
+						c.WaveDelay[c.WaveCount] = jagfx.Delay[id]
+						c.WaveCount++
 					}
 				}
 			}
@@ -2059,6 +2106,12 @@ func (c *Client) HandleChatSettingsInput() {
 	if c.MouseClickX < 412 || c.MouseClickX > 512 || c.MouseClickY < 467 || c.MouseClickY > 499 {
 		return
 	}
+	// NEW in 289 (Client.java:4213 @6834c72): the report interface no longer
+	// takes the place of an interface that is open.
+	if c.MainLayerID != -1 {
+		c.AddChat(0, "Please close the interface you have open before using 'report abuse'", "")
+		return
+	}
 	c.CloseModal()
 	c.ReportAbuseInput = ""
 	c.ReportAbuseMuteOption = false
@@ -2150,7 +2203,7 @@ func (c *Client) HandleChatMouseInput(arg0 int) {
 			}
 			if var6 == 8 && (c.TradeChatSetting == 0 || c.TradeChatSetting == 1 && c.IsFriend(var10)) {
 				if arg0 > var7-14 && arg0 <= var7 {
-					c.MenuOption[c.MenuSize] = "Accept duel @whi@" + var10
+					c.MenuOption[c.MenuSize] = "Accept challenge @whi@" + var10
 					c.MenuAction[c.MenuSize] = 957
 					c.MenuSize++
 				}
@@ -2329,6 +2382,15 @@ func (c *Client) AddNPCOptions(arg0 *npctype.NpcType, arg2, arg3, arg4 int) {
 	}
 }
 
+// chatColourPrefixes are what a player types before a text to give it a colour;
+// the index is the colour's number in MESSAGE_PUBLIC (0, yellow, is also the
+// colour of a text without a prefix).
+var chatColourPrefixes = [...]string{"yellow:", "red:", "green:", "cyan:", "purple:", "white:", "flash1:", "flash2:", "flash3:", "glow1:", "glow2:", "glow3:"}
+
+// chatEffectPrefixes are the same for the text's movement, numbered from 1.
+// "wave2:", "shake:" and "slide:" are NEW in 289, and "scroll:" was 2.
+var chatEffectPrefixes = [...]string{"wave:", "wave2:", "shake:", "scroll:", "slide:"}
+
 func (c *Client) HandleInputKey() {
 	// Java: field1339 (Client.java:4264-4271 @2e62978) — 254 CYCLELOGIC4
 	// preamble, NEW position (245.2 kept CYCLELOGIC4 in updateGame).
@@ -2386,7 +2448,7 @@ func (c *Client) HandleInputKey() {
 							c.Out.P8(c.SocialName37)
 							wordpack.Pack(c.Out, c.SocialInput)
 							c.Out.PSize1(c.Out.Pos - var7)
-							c.SocialInput = jstring.ToSentenceCase(c.SocialInput)
+							c.SocialInput = wordpack.Sanitize(c.SocialInput) // Java: WordPack.method306 (Client.java:4309 @6834c72; toSentenceCase up to 274)
 							c.SocialInput = wordfilter.Filter(c.SocialInput)
 							c.AddChat(6, c.SocialInput, jstring.FormatName(jstring.FromBase37(c.SocialName37)))
 							if c.PrivateChatSetting == 2 {
@@ -2469,63 +2531,23 @@ func (c *Client) HandleInputKey() {
 							c.Out.P1(len(c.ChatInput) - 1)
 							c.Out.PJStr(c.ChatInput[2:])
 						} else {
+							// NEW in 289 (Client.java:4376-4436 @6834c72): the
+							// prefixes in any case, and at most one of each kind.
 							var3 := 0
-							if strings.HasPrefix(c.ChatInput, "yellow:") {
-								var3 = 0
-								c.ChatInput = c.ChatInput[7:]
-							}
-							if strings.HasPrefix(c.ChatInput, "red:") {
-								var3 = 1
-								c.ChatInput = c.ChatInput[4:]
-							}
-							if strings.HasPrefix(c.ChatInput, "green:") {
-								var3 = 2
-								c.ChatInput = c.ChatInput[6:]
-							}
-							if strings.HasPrefix(c.ChatInput, "cyan:") {
-								var3 = 3
-								c.ChatInput = c.ChatInput[5:]
-							}
-							if strings.HasPrefix(c.ChatInput, "purple:") {
-								var3 = 4
-								c.ChatInput = c.ChatInput[7:]
-							}
-							if strings.HasPrefix(c.ChatInput, "white:") {
-								var3 = 5
-								c.ChatInput = c.ChatInput[6:]
-							}
-							if strings.HasPrefix(c.ChatInput, "flash1:") {
-								var3 = 6
-								c.ChatInput = c.ChatInput[7:]
-							}
-							if strings.HasPrefix(c.ChatInput, "flash2:") {
-								var3 = 7
-								c.ChatInput = c.ChatInput[7:]
-							}
-							if strings.HasPrefix(c.ChatInput, "flash3:") {
-								var3 = 8
-								c.ChatInput = c.ChatInput[7:]
-							}
-							if strings.HasPrefix(c.ChatInput, "glow1:") {
-								var3 = 9
-								c.ChatInput = c.ChatInput[6:]
-							}
-							if strings.HasPrefix(c.ChatInput, "glow2:") {
-								var3 = 10
-								c.ChatInput = c.ChatInput[6:]
-							}
-							if strings.HasPrefix(c.ChatInput, "glow3:") {
-								var3 = 11
-								c.ChatInput = c.ChatInput[6:]
+							for i, prefix := range chatColourPrefixes {
+								if strings.HasPrefix(strings.ToLower(c.ChatInput), prefix) {
+									var3 = i
+									c.ChatInput = c.ChatInput[len(prefix):]
+									break
+								}
 							}
 							var4 := 0
-							if strings.HasPrefix(c.ChatInput, "wave:") {
-								var4 = 1
-								c.ChatInput = c.ChatInput[5:]
-							}
-							if strings.HasPrefix(c.ChatInput, "scroll:") {
-								var4 = 2
-								c.ChatInput = c.ChatInput[7:]
+							for i, prefix := range chatEffectPrefixes {
+								if strings.HasPrefix(strings.ToLower(c.ChatInput), prefix) {
+									var4 = i + 1
+									c.ChatInput = c.ChatInput[len(prefix):]
+									break
+								}
 							}
 							c.Out.P1Isaac(CLIENTPROT_MESSAGE_PUBLIC) // Java: pIsaac(78) Client.java:4762
 							c.Out.P1(0)
@@ -2534,7 +2556,7 @@ func (c *Client) HandleInputKey() {
 							c.Out.P1(var4)
 							wordpack.Pack(c.Out, c.ChatInput)
 							c.Out.PSize1(c.Out.Pos - var5)
-							c.ChatInput = jstring.ToSentenceCase(c.ChatInput)
+							c.ChatInput = wordpack.Sanitize(c.ChatInput) // Java: WordPack.method306 (Client.java:4444 @6834c72; toSentenceCase up to 274)
 							c.ChatInput = wordfilter.Filter(c.ChatInput)
 							c.LocalPlayer.Chat = c.ChatInput
 							c.LocalPlayer.ChatSet = true
@@ -3067,6 +3089,11 @@ func (c *Client) MinimapDraw() {
 					var10 = true
 					break
 				}
+			}
+			// NEW in 289 (Client.java:11146-11152 @6834c72): between two players
+			// with a team, the team decides and not the friend list.
+			if c.LocalPlayer.Team != 0 && var9.Team != 0 {
+				var10 = c.LocalPlayer.Team == var9.Team
 			}
 			if var10 {
 				c.MinimapDrawDot(var4, c.ImageMapdot3, var3)
@@ -4961,7 +4988,7 @@ func (c *Client) DrawGame() {
 		case 2:
 			c.P12.DrawStringTaggableCenter(184, 0xFF0000, true, 41, "Off")
 		}
-		c.P12.DrawStringTaggableCenter(324, 0xFFFFFF, true, 28, "Trade/duel")
+		c.P12.DrawStringTaggableCenter(324, 0xFFFFFF, true, 28, "Trade/compete")
 		switch c.TradeChatSetting {
 		case 0:
 			c.P12.DrawStringTaggableCenter(324, 0xFF00, true, 41, "On")
@@ -5583,7 +5610,9 @@ func (c *Client) UseMenuOption(arg1 int) {
 	if var5 == 524 {
 		var7 = c.MenuOption[arg1]
 		var8 = strings.Index(var7, "@whi@")
-		if var8 != -1 {
+		if var8 != -1 && c.MainLayerID != -1 {
+			c.AddChat(0, "Please close the interface you have open before using 'report abuse'", "") // NEW in 289 (Client.java:8887 @6834c72)
+		} else if var8 != -1 {
 			c.CloseModal()
 			c.ReportAbuseInput = strings.TrimSpace(var7[var8+5:])
 			c.ReportAbuseMuteOption = false
@@ -5762,7 +5791,7 @@ func (c *Client) HandlePrivateChatInput(arg2 int) {
 				// x<516 bound; the right-click region becomes the message's
 				// rendered width (capped at 450).
 				if c.MouseX > 4 && arg2-4 > var7-10 && arg2-4 <= var7+3 {
-					width := c.P12.StringWidth("From:  "+var10+c.MessageText[i]) + 25 // Java: width (Client.java:3765 @176a85f)
+					width := c.P12.StringWidthTag("From:  "+var10+c.MessageText[i]) + 25 // Java: width (Client.java:3765 @176a85f)
 					if width > 450 {
 						width = 450
 					}
@@ -5877,7 +5906,19 @@ func (c *Client) UpdateInterfaceContent(arg1 *iftype.IfType) {
 		}
 	} else if var3 >= 401 && var3 <= 500 {
 		var3 -= 401
-		if var3 >= c.IgnoreCount {
+		// NEW in 289 (Client.java:10583-10595 @6834c72): the list arrives with
+		// the friend server's answer, as the friend list's does.
+		if var3 == 0 && c.FriendListStatus == 0 {
+			arg1.Text = "Loading ignore list"
+			arg1.ButtonType = 0
+			return
+		}
+		if var3 == 1 && c.FriendListStatus == 0 {
+			arg1.Text = "Please wait..."
+			arg1.ButtonType = 0
+			return
+		}
+		if var3 >= c.IgnoreCount || c.FriendListStatus == 0 {
 			arg1.Text = ""
 			arg1.ButtonType = 0
 		} else {
@@ -6286,6 +6327,7 @@ func (c *Client) Load() {
 	}
 
 	AlreadyStarted = true
+	entity.App = c // Java: ClientLocAnim.app
 
 	// Java host allowlist (deob/client.java:5962-5987): the applet set
 	// errorHost (refusing to load) unless getCodeBase().getHost() ended in
@@ -7240,9 +7282,9 @@ func (c *Client) InteractWithLoc(arg0, arg1, arg2, arg3 int) bool {
 }
 
 func (c *Client) ShowContextMenu() {
-	var2 := c.B12.StringWidth("Choose Option")
+	var2 := c.B12.StringWidthTag("Choose Option")
 	for i := range c.MenuSize {
-		var4 := c.B12.StringWidth(c.MenuOption[i])
+		var4 := c.B12.StringWidthTag(c.MenuOption[i])
 		if var4 > var2 {
 			var2 = var4
 		}
@@ -7405,7 +7447,7 @@ func (c *Client) GetJagChecksums() {
 		// counterpart: nothing in this block panics, and Load()'s recover
 		// covers the impossible.
 		//
-		// URL: Java "crc"+rand+"-"+274 (Client.java:11219 @32f3062; the
+		// URL: Java "crc"+rand+"-"+289 (the
 		// trailing literal is the constant-folded clientversion — Go uses
 		// the named constant, see signlink.ClientVersion).
 		reader, err := c.OpenURL("crc" + strconv.Itoa(int(rand.Float64()*9.9999999e7)) + "-" + strconv.Itoa(signlink.ClientVersion))
@@ -7738,11 +7780,11 @@ func (c *Client) LoginFunc(arg0 string, arg1 string, arg2 bool) {
 			c.Login.P1(16)
 		}
 		c.Login.P1(c.Out.Pos + 36 + 1 + 1 + 2)
-		// 274 handshake: the version (274) no longer fits a byte, so a
+		// 274 handshake: the version no longer fits a byte, so a
 		// p1(255) sentinel is followed by the real version as p2.
 		// Java: Client.java:3585-3587 @32f3062.
 		c.Login.P1(255)
-		c.Login.P2(274)
+		c.Login.P2(signlink.ClientVersion)
 		if LowMemory {
 			c.Login.P1(1)
 		} else {
@@ -8387,6 +8429,15 @@ func (c *Client) AddPlayerOptions(arg1 int, arg2 int, arg3 *playerentity.ClientP
 				if strings.EqualFold(c.PlayerOptions[var7], "attack") {
 					if arg3.CombatLevel > c.LocalPlayer.CombatLevel {
 						var8 = 2000
+					}
+					// NEW in 289 (Client.java:9577-9583 @6834c72): between two
+					// players with a team, the team decides and not the level.
+					if c.LocalPlayer.Team != 0 && arg3.Team != 0 {
+						if c.LocalPlayer.Team == arg3.Team {
+							var8 = 2000
+						} else {
+							var8 = 0
+						}
 					}
 				} else if c.PlayerOptionsPushDown[var7] {
 					var8 = 2000
@@ -10207,6 +10258,16 @@ func (c *Client) UpdateEntityChats() {
 // add) applied to the next value. New value sources: varbit read (14),
 // local-player world tile X/Z (18/19), inline literal (20); ops 4/10 gain
 // a members gate; op 9's skill total is Stats-table-driven.
+// Varbit reads the bits a varbit names out of its varp. Java has the same
+// lines in getIfVar, addWorldOptions and ClientLocAnim.getTempModel
+// (Client.java:9284-9289 @6834c72).
+func (c *Client) Varbit(id int) int {
+	varbit := varbittype.List[id]
+	// Java: int >> implicitly masks the shift count to 5 bits (JLS 15.19); Go
+	// does not, so mask explicitly.
+	return (c.Varps[varbit.BaseVar] >> (varbit.StartBit & 0x1F)) & Bitmask[varbit.EndBit-varbit.StartBit]
+}
+
 func (c *Client) GetIfVar(arg0 int, arg2 *iftype.IfType) (result int) {
 	if arg2.Scripts == nil || arg0 >= len(arg2.Scripts) {
 		return -2
@@ -10323,16 +10384,8 @@ func (c *Client) GetIfVar(arg0 int, arg2 *iftype.IfType) (result int) {
 		}
 		if var8 == 14 {
 			// NEW in 254: varbit read (Client.java:9861-9868 @2e62978).
-			var20 := var4[var6]
+			var9 = c.Varbit(var4[var6])
 			var6++
-			var21 := varbittype.List[var20]
-			var22 := var21.BaseVar
-			var23 := var21.StartBit
-			var24 := var21.EndBit
-			var25 := Bitmask[var24-var23]
-			// Java: int >> implicitly masks the shift count to 5 bits
-			// (JLS 15.19); Go does not, so mask explicitly.
-			var9 = (c.Varps[var22] >> (var23 & 0x1F)) & var25
 		}
 		if var8 == 15 {
 			var10 = 1
@@ -10571,6 +10624,15 @@ func (c *Client) AddWorldOptions() {
 			//var10 := 0
 			if var7 == 2 && c.Scene.GetInfo(c.CurrentLevel, var5, var6, var4) >= 0 {
 				var9 := loctype.List(var8)
+				if var9.MultiLoc != nil {
+					// NEW in 289 (Client.java:9283-9295 @6834c72): the options
+					// of the loc it shows as, and none while it shows nothing.
+					value := c.Varbit(var9.MultiVarbit)
+					if value < 0 || value >= len(var9.MultiLoc) || var9.MultiLoc[value] == -1 {
+						continue
+					}
+					var9 = loctype.List(var9.MultiLoc[value])
+				}
 				if c.UseMode == 1 {
 					c.MenuOption[c.MenuSize] = "Use " + c.ObjSelectedName + " with @cya@" + var9.Name
 					c.MenuAction[c.MenuSize] = 810
@@ -10604,7 +10666,9 @@ func (c *Client) AddWorldOptions() {
 					}
 					c.MenuOption[c.MenuSize] = "Examine @cya@" + var9.Name + examineIDSuffix(var9.Index)
 					c.MenuAction[c.MenuSize] = 1381
-					c.MenuParamA[c.MenuSize] = var4
+					// Java: `var8.id << 14` (Client.java:9336 @6834c72); 274 put
+					// the typecode here, which names the loc of the map.
+					c.MenuParamA[c.MenuSize] = int(var9.Index) << 14
 					c.MenuParamB[c.MenuSize] = var5
 					c.MenuParamC[c.MenuSize] = var6
 					c.MenuSize++
@@ -10867,7 +10931,7 @@ func (c *Client) DrawChatback() {
 						// PixFont.java:107 @32f3062).
 						var2.DrawString(var12, var6, 0, var10+":")
 						if !c.MessageSenderNull[i] {
-							var12 += var2.StringWidth(var10)
+							var12 += var2.StringWidthTag(var10)
 						}
 						var12 += 8
 						var2.DrawString(var12, var6, 0xFF, c.MessageText[i])
@@ -10877,7 +10941,7 @@ func (c *Client) DrawChatback() {
 					if var6 > 0 && var6 < 110 {
 						var12 := 4
 						var2.DrawString(var12, var6, 0, "From")
-						var12 += var2.StringWidth("From ")
+						var12 += var2.StringWidthTag("From ")
 						if var11 == 1 {
 							c.ImageModIcons[0].PlotSprite(var6-12, var12)
 							var12 += 14
@@ -10886,7 +10950,7 @@ func (c *Client) DrawChatback() {
 							var12 += 14
 						}
 						var2.DrawString(var12, var6, 0, var10+":")
-						var12 += var2.StringWidth(var10) + 8
+						var12 += var2.StringWidthTag(var10) + 8
 						var2.DrawString(var12, var6, 8388608, c.MessageText[i])
 					}
 					var3++
@@ -10903,7 +10967,7 @@ func (c *Client) DrawChatback() {
 				} else if var5 == 6 && c.SplitPrivateChat == 0 && c.PrivateChatSetting < 2 {
 					if var6 > 0 && var6 < 110 {
 						var2.DrawString(4, var6, 0, "To "+var10+":")
-						var2.DrawString(var2.StringWidth("To "+var10)+12, var6, 8388608, c.MessageText[i])
+						var2.DrawString(var2.StringWidthTag("To "+var10)+12, var6, 8388608, c.MessageText[i])
 					}
 					var3++
 				} else if var5 == 8 && (c.TradeChatSetting == 0 || c.TradeChatSetting == 1 && c.IsFriend(var10)) {
@@ -10929,7 +10993,7 @@ func (c *Client) DrawChatback() {
 			var13 = c.LocalPlayer.Name
 		}
 		var2.DrawString(4, 90, 0, var13+":")
-		var2.DrawString(var2.StringWidth(var13+": ")+6, 90, 0xFF, c.ChatInput+"*")
+		var2.DrawString(var2.StringWidthTag(var13+": ")+6, 90, 0xFF, c.ChatInput+"*")
 		pix2d.HLine(0, 77, 479, 0)
 	} else {
 		c.DrawInterface(0, 0, iftype.List[c.TutLayerID], 0)
@@ -11069,6 +11133,15 @@ func (c *Client) TcpIn() (ok bool) {
 			if !var32 && c.ChatDisabled == 0 {
 				c.AddChat(8, "wishes to duel with you.", var28)
 			}
+		} else if strings.HasSuffix(var3, ":chalreq:") {
+			// NEW in 289 (Client.java:7162-7177 @6834c72): a challenge with a
+			// text of the server's, "name:text:chalreq:".
+			sender := var3[:strings.Index(var3, ":")]
+			text := var3[strings.Index(var3, ":")+1 : len(var3)-len(":chalreq:")]
+			ignored := slices.Contains(c.IgnoreName37[:c.IgnoreCount], jstring.ToBase37(sender))
+			if !ignored && c.ChatDisabled == 0 {
+				c.AddChat(8, text, sender)
+			}
 		} else {
 			c.AddChat(0, var3, "")
 		}
@@ -11159,9 +11232,9 @@ func (c *Client) TcpIn() (ok bool) {
 		c.PacketType = -1
 		return true
 	}
-	// Java: zone-packet opcode group (client.java:9697-9700) — ten opcodes,
+	// Java: zone-packet opcode group (Client.java:6647 @6834c72) — eleven opcodes,
 	// each a thin pass-through to readZonePacket which dispatches internally.
-	if c.PacketType == SERVERPROT_OBJ_COUNT || c.PacketType == SERVERPROT_LOC_MERGE || c.PacketType == SERVERPROT_OBJ_REVEAL || c.PacketType == SERVERPROT_MAP_ANIM || c.PacketType == SERVERPROT_MAP_PROJANIM || c.PacketType == SERVERPROT_OBJ_DEL || c.PacketType == SERVERPROT_OBJ_ADD || c.PacketType == SERVERPROT_LOC_ANIM || c.PacketType == SERVERPROT_LOC_DEL || c.PacketType == SERVERPROT_LOC_ADD_CHANGE {
+	if c.PacketType == SERVERPROT_SOUND_AREA || c.PacketType == SERVERPROT_OBJ_COUNT || c.PacketType == SERVERPROT_LOC_MERGE || c.PacketType == SERVERPROT_OBJ_REVEAL || c.PacketType == SERVERPROT_MAP_ANIM || c.PacketType == SERVERPROT_MAP_PROJANIM || c.PacketType == SERVERPROT_OBJ_DEL || c.PacketType == SERVERPROT_OBJ_ADD || c.PacketType == SERVERPROT_LOC_ANIM || c.PacketType == SERVERPROT_LOC_DEL || c.PacketType == SERVERPROT_LOC_ADD_CHANGE {
 		c.ZonePacket(c.In, c.PacketType)
 		c.PacketType = -1
 		return true
@@ -11386,6 +11459,13 @@ func (c *Client) TcpIn() (ok bool) {
 	if c.PacketType == SERVERPROT_IF_SETPLAYERHEAD {
 		var26 := c.In.G2()
 		iftype.List[var26].ModelType = 3
+		if c.LocalPlayer.Transmog != nil {
+			// NEW in 289 (Client.java:7089 @6834c72): a model id of its own, so
+			// that the head of the npc and the player's are not mixed up.
+			iftype.List[var26].Model = int(c.LocalPlayer.Transmog.Index) + 305419896
+			c.PacketType = -1
+			return true
+		}
 		iftype.List[var26].Model = (c.LocalPlayer.Appearances[8] << 6) + (c.LocalPlayer.Appearances[0] << 12) + (c.LocalPlayer.Colors[0] << 24) + (c.LocalPlayer.Colors[4] << 18) + c.LocalPlayer.Appearances[11]
 		c.PacketType = -1
 		return true
@@ -11556,7 +11636,7 @@ func (c *Client) TcpIn() (ok bool) {
 		c.RedrawSidebar = true
 		var26 := c.In.G2()
 		var27 := iftype.List[var26]
-		var5 := c.In.G1()
+		var5 := c.In.G2() // Java: g2 (g1 up to 274)
 		for var6 := range var5 {
 			var27.InvSlotObjId[var6] = c.In.G2()
 			var7 := c.In.G1()
@@ -11854,6 +11934,11 @@ func (c *Client) TcpIn() (ok bool) {
 		var26 := c.In.G2()
 		var4 := c.In.G2()
 		var5 := c.In.G2()
+		if var4 == 0xFFFF {
+			iftype.List[var26].ModelType = 0 // NEW in 289 (Client.java:7187 @6834c72): no model
+			c.PacketType = -1
+			return true
+		}
 		var31 := objtype.List(var4)
 		iftype.List[var26].ModelType = 4
 		iftype.List[var26].Model = var4
@@ -12062,7 +12147,7 @@ func (c *Client) TcpIn() (ok bool) {
 		var26 := c.In.G2()
 		var27 := iftype.List[var26]
 		for c.In.Pos < c.PacketSize {
-			var5 := c.In.G1()
+			var5 := c.In.GSmartS() // Java: gsmart (Client.java:7380 @6834c72; g1 up to 274)
 			var6 := c.In.G2()
 			var7 := c.In.G1()
 			if var7 == 255 {
@@ -12181,12 +12266,19 @@ func (c *Client) GetPlayerExtended2(arg1 int, arg2 int, arg3 *io.Packet, arg4 *p
 		}
 	}
 	if arg2&0x8 == 8 {
-		arg4.Chat = arg3.GStr()
+		// NEW in 289 (Client.java:8104-8110 @6834c72): the chat box only gets
+		// what the server marks for it with a '~', and what the player's own
+		// character says. For an empty text Java's charAt(0) throws and the
+		// client logs out; here it is a text without the mark.
+		text, marked := strings.CutPrefix(arg3.GStr(), "~")
+		arg4.Chat = text
 		arg4.ChatSet = true
+		if marked || arg4 == c.LocalPlayer {
+			c.addChatSender(2, arg4.Chat, arg4.Name, arg4.NameNull) // Java: addChat(2, arg3.name, ...) — name may still be null (Client.java:7324 @32f3062)
+		}
 		arg4.ChatColor = 0
 		arg4.ChatStyle = 0
 		arg4.ChatTimer = 150
-		c.addChatSender(2, arg4.Chat, arg4.Name, arg4.NameNull) // Java: addChat(2, arg3.name, ...) — name may still be null (Client.java:7324 @32f3062)
 	}
 	if arg2&0x10 == 16 {
 		// Java: DAMAGE (Client.java:9203-9209) — 244 routes through the

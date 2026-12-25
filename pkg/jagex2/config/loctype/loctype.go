@@ -35,6 +35,10 @@ func init() {
 	ModelCacheDynamic = datastruct.NewLruCache[*model.Model](30)
 }
 
+// recentLocs is the number of decoded definitions List keeps. Java 289:
+// new LocType[20] (LocType.java:175 @6834c72); 10 up to 274.
+const recentLocs = 20
+
 type LocType struct {
 	Index  int
 	Models []int
@@ -78,6 +82,12 @@ type LocType struct {
 	// Java: breakroutefinding (LocType.java:134 @176a85f) — new at 245.2
 	BreakRouteFinding bool
 	Op                []string
+	// NEW in 289 (LocType.java:120,123 @6834c72), opcode 77: a loc that shows
+	// as another one, chosen by the value of varbit MultiVarbit. MultiLoc[v]
+	// is the loc id for value v, -1 for none; a value past the end shows
+	// nothing either. nil MultiLoc: an ordinary loc.
+	MultiVarbit int
+	MultiLoc    []int
 }
 
 func NewLocType() *LocType {
@@ -98,8 +108,8 @@ func Init(arg0 *io.JagFile) {
 		Offsets[i] = var2
 		var2 += var1.G2()
 	}
-	Cache = make([]*LocType, 10)
-	for i := range 10 {
+	Cache = make([]*LocType, recentLocs)
+	for i := range recentLocs {
 		Cache[i] = NewLocType()
 	}
 }
@@ -115,12 +125,12 @@ func Unload() {
 // List fetches (decoding on miss) the definition for loc id arg0.
 // Java 274: list (LocType.java:167 @32f3062; was get at 254).
 func List(arg0 int) *LocType {
-	for i := range 10 {
+	for i := range recentLocs {
 		if Cache[i].Index == arg0 {
 			return Cache[i]
 		}
 	}
-	CachePos = (CachePos + 1) % 10
+	CachePos = (CachePos + 1) % recentLocs
 	var2 := Cache[CachePos]
 	Dat.Pos = Offsets[arg0]
 	var2.Index = arg0
@@ -163,6 +173,8 @@ func (loc *LocType) Reset() {
 	loc.ForceDecor = false
 	loc.BreakRouteFinding = false
 	loc.RaiseObject = -1 // Java: reset (LocType.java:216 @2e62978) — new at 254
+	loc.MultiVarbit = -1
+	loc.MultiLoc = nil
 }
 
 // Java: decode (LocType.java:220-348 @2e62978). 254 moves the end-of-stream
@@ -305,6 +317,15 @@ func (loc *LocType) Decode(buf *io.Packet) {
 		case 75:
 			// Java: LocType.java:336-337 @2e62978 — new at 254.
 			loc.RaiseObject = buf.G1()
+		case 77:
+			loc.MultiVarbit = buf.G2()
+			loc.MultiLoc = make([]int, buf.G1()+1)
+			for i := range loc.MultiLoc {
+				loc.MultiLoc[i] = buf.G2()
+				if loc.MultiLoc[i] == 0xFFFF {
+					loc.MultiLoc[i] = -1
+				}
+			}
 		}
 	}
 }

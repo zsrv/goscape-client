@@ -78,6 +78,9 @@ type ObjType struct {
 	ResizeZ  int
 	Ambient  int
 	Contrast int
+	// NEW in 289 (ObjType.java:127 @6834c72), opcode 115: whoever wears this
+	// belongs to team Team; 0 is none.
+	Team int
 }
 
 func NewObjType() *ObjType {
@@ -177,6 +180,7 @@ func (t *ObjType) Reset() {
 	t.ResizeZ = 128
 	t.Ambient = 0
 	t.Contrast = 0
+	t.Team = 0
 }
 
 func (t *ObjType) Decode(arg1 *io.Packet) {
@@ -290,6 +294,8 @@ func (t *ObjType) Decode(arg1 *io.Packet) {
 			t.Ambient = int(arg1.G1B())
 		case 114:
 			t.Contrast = int(arg1.G1B()) * 5
+		case 115:
+			t.Team = arg1.G1()
 		}
 	}
 }

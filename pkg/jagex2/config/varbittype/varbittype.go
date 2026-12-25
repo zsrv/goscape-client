@@ -62,6 +62,13 @@ func (t *VarbitType) Decode(arg0 *io.Packet, arg2 int) {
 			t.EndBit = arg0.G1()
 		case 10:
 			arg0.GStr() // Java: debugname = arg0.gjstr() — dead-write field omitted (still dead at @32f3062)
+		case 2:
+			// NEW in 289 (VarbitType.java:74 @6834c72): sets a flag that init
+			// hands on to the varp as one nothing reads. No wire payload.
+		case 3, 4:
+			// NEW in 289 (VarbitType.java:76,78 @6834c72): two fields nothing
+			// reads — omitted, the wire read kept as a discard.
+			arg0.G4()
 		default:
 			fmt.Println("Error unrecognised config code:", var5)
 		}

@@ -17,7 +17,7 @@ import (
 )
 
 // The tests in this file replay scripts recorded from the Java reference
-// (LostCityRS/Client-Java @32f3062) by tools/javaref/gfx/FuzzModel.java. Each
+// (LostCityRS/Client-Java @6834c72) by tools/javaref/gfx/FuzzModel.java. Each
 // script line is "<case> <operation and arguments> => <what Java computed>";
 // the interpreter below performs the same operation on the Go Model and
 // compares. The expected values therefore come from RUNNING the Java.
@@ -428,8 +428,8 @@ func TestModelScriptJavaRef(t *testing.T) {
 	for _, c := range total {
 		n += c
 	}
-	if n != 995 || len(bad) != 0 {
-		t.Fatalf("replayed %d operations (want 995), %d kinds differ", n, len(bad))
+	if n != 985 || len(bad) != 0 {
+		t.Fatalf("replayed %d operations (want 985), %d kinds differ", n, len(bad))
 	}
 }
 
@@ -453,8 +453,8 @@ func TestModelScriptExtremeJavaRef(t *testing.T) {
 	for _, c := range total {
 		n += c
 	}
-	if n != 1302 || len(bad) != 0 {
-		t.Fatalf("replayed %d operations (want 1302), %d kinds differ", n, len(bad))
+	if n != 1301 || len(bad) != 0 {
+		t.Fatalf("replayed %d operations (want 1301), %d kinds differ", n, len(bad))
 	}
 }
 

@@ -42,7 +42,11 @@ type ClientPlayer struct {
 	// NEW in 274: total skill level from the appearance blob; 0 selects the
 	// combat-level menu caption, nonzero the "(skill-N)" caption in
 	// addPlayerOptions. Java: skillLevel (ClientPlayer.java:44 @32f3062).
-	SkillLevel         int
+	SkillLevel int
+	// Team is the team of the last worn obj that has one, 0 for none. NEW in
+	// 289 (ClientPlayer.java:45 @6834c72): the minimap and the Attack options
+	// tell friend from foe by it.
+	Team               int
 	AppearanceHashCode int64
 	// Java: ClientPlayer.java:44 `public long modelCacheKey = -1L` — key of
 	// the last complete composite, used as a fallback while parts reload.
@@ -85,6 +89,7 @@ func (e *ClientPlayer) SetAppearance(arg1 *io.Packet) {
 	e.Gender = arg1.G1()
 	e.HeadIcons = arg1.G1()
 	e.Transmog = nil // Java: ClientPlayer.java:86 — cleared on every update
+	e.Team = 0
 	for i := range 12 {
 		var4 := arg1.G1()
 		if var4 == 0 {
@@ -98,6 +103,12 @@ func (e *ClientPlayer) SetAppearance(arg1 *io.Packet) {
 			if i == 0 && e.Appearances[0] == 65535 {
 				e.Transmog = npctype.List(arg1.G2())
 				break
+			}
+			// Java: ClientPlayer.java:116-121 @6834c72 — NEW in 289.
+			if e.Appearances[i] >= 512 && e.Appearances[i]-512 < objtype.Count {
+				if team := objtype.List(e.Appearances[i] - 512).Team; team != 0 {
+					e.Team = team
+				}
 			}
 		}
 	}
@@ -397,6 +408,11 @@ func (e *ClientPlayer) GetTempModel2() *model.Model {
 func (e *ClientPlayer) GetHeadModel() *model.Model {
 	if !e.Visible {
 		return nil
+	}
+	// NEW in 289 (ClientPlayer.java:413 @6834c72): a player shown as an npc has
+	// that npc's head.
+	if e.Transmog != nil {
+		return e.Transmog.GetHead()
 	}
 	// Java: ClientPlayer.java:387-403 — 244 lazy-model barrier for the chat
 	// head: request every head part; return nil while any is still loading.

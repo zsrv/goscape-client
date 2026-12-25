@@ -144,3 +144,63 @@ func TestEntityOverlaysEmptyChatTakesASlot(t *testing.T) {
 		t.Fatal("new player has ChatSet; Java's chatMessage starts null")
 	}
 }
+
+// TestEntityOverlaysSlideChat: chat effect 5, NEW in 289, lets a line slide in
+// from above for its first 25 cycles and out below for its last 25, and shows
+// only what of it is between projectY-height-1 and projectY+5
+// (Client.java:5591-5603 @6834c72). Checked by reading.
+func TestEntityOverlaysSlideChat(t *testing.T) {
+	prevCycle := clientextras.LoopCycle
+	t.Cleanup(func() { clientextras.LoopCycle = prevCycle })
+	clientextras.LoopCycle = 1000
+	const size, height = 64, 12
+	t.Cleanup(pix2d.Reset)
+
+	for _, tc := range []struct {
+		timer  int
+		offset int // of the baseline from where a line without effect has it
+	}{
+		{150, -25}, {149, -24}, {140, -15}, {126, -1}, {125, 0}, {75, 0}, {25, 0}, {24, 1}, {15, 10}, {1, 24},
+	} {
+		pixels := make([]int, size*size)
+		pix2d.Reset()
+		pix2d.SetPixels(size, pixels, size)
+
+		c := overlayClient(1)
+		c.B12.Height = height
+		// "a" is a solid block from the top of the line to the baseline.
+		c.B12.CharMask['a'] = make([]int8, 4*height)
+		for i := range c.B12.CharMask['a'] {
+			c.B12.CharMask['a'][i] = 1
+		}
+		c.B12.CharMaskWidth['a'], c.B12.CharMaskHeight['a'], c.B12.CharAdvance['a'] = 4, height, 4
+		p := playerentity.NewClientPlayer()
+		p.Visible = true
+		p.X, p.Z = 6464, 6464
+		p.Chat, p.ChatSet, p.ChatStyle, p.ChatTimer = "a", true, 5, tc.timer
+		c.LocalPlayer = p
+		c.CameraX, c.CameraZ = 6464, 6464-500
+		c.Draw2DEntityElements()
+
+		// The line in its colour covers the rows [baseline-height, baseline).
+		wantTop := max(c.ProjectY+tc.offset-height, c.ProjectY-height-1, 0)
+		wantBottom := min(c.ProjectY+tc.offset, c.ProjectY+5, size)
+		top, bottom := -1, -1
+		for y := range size {
+			for x := range size {
+				if pixels[y*size+x] == 0xFFFF00 {
+					if top == -1 {
+						top = y
+					}
+					bottom = y + 1
+				}
+			}
+		}
+		if wantTop >= wantBottom {
+			wantTop, wantBottom = -1, -1
+		}
+		if top != wantTop || bottom != wantBottom {
+			t.Errorf("timer %d, line projected to %d: rows [%d, %d), want [%d, %d)", tc.timer, c.ProjectY, top, bottom, wantTop, wantBottom)
+		}
+	}
+}

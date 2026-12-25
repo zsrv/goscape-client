@@ -106,13 +106,13 @@ func refCollisionReplay(t *testing.T, path string) (ops, bad int) {
 }
 
 // TestCollisionMapJavaRef replays testdata/javaref_collision.txt, recorded by
-// RUNNING the Java CollisionMap (@32f3062): 25 non-square maps with random
+// RUNNING the Java CollisionMap (@6834c72): 25 maps, each a corner of up to 20x20 tiles with random
 // wall, loc and ground edits (every angle and shape, block-range on and off,
 // positions on and over the map edge) and testWall / testWDecor / testLoc
 // queries. After every edit the whole flag grid must hash the same.
 func TestCollisionMapJavaRef(t *testing.T) {
 	ops, bad := refCollisionReplay(t, "testdata/javaref_collision.txt")
-	if ops != 993 || bad != 0 {
-		t.Fatalf("replayed %d operations (want %d), %d differ", ops, 993, bad)
+	if ops != 1203 || bad != 0 {
+		t.Fatalf("replayed %d operations (want %d), %d differ", ops, 1203, bad)
 	}
 }

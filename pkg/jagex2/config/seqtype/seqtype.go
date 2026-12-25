@@ -155,6 +155,10 @@ func (t *SeqType) Decode(arg1 *io.Packet) {
 			t.PostanimMode = arg1.G1()
 		case 11:
 			t.DuplicateBehavior = arg1.G1()
+		case 12:
+			// NEW in 289: read into a field nothing reads (SeqType.java:154
+			// @6834c72) — omitted, the wire read kept as a discard.
+			arg1.G4()
 		default:
 			fmt.Println("Error unrecognised seq config code:", var3)
 		}

@@ -7,14 +7,14 @@ import (
 	io "github.com/zsrv/goscape-client/pkg/jagex2/io"
 )
 
-func TestServerProtSizes274(t *testing.T) {
+func TestServerProtSizes(t *testing.T) {
 	// Java: Protocol.SERVERPROT_SIZE has 257 entries (indices 0-256).
 	if got := len(io.SERVERPROT_SIZES); got != 257 {
 		t.Fatalf("len(SERVERPROT_SIZES) = %d, want 257", got)
 	}
 
-	// Pin the 274 renumber against named constants (values from the
-	// Client.java tcpIn/zonePacket dispatch @32f3062). The per-message sizes
+	// Pin the 289 renumber against named constants (values from the
+	// Client.java tcpIn/zonePacket dispatch @6834c72). The per-message sizes
 	// are revision-invariant — the constants move, the size follows the
 	// message — so a mismatch here means a constant landed on the wrong
 	// index.
@@ -33,6 +33,7 @@ func TestServerProtSizes274(t *testing.T) {
 		{"SET_MINIMAP_STATE", client.SERVERPROT_SET_MINIMAP_STATE, 1}, // NEW in 274
 		{"UPDATE_INV_FULL", client.SERVERPROT_UPDATE_INV_FULL, -2},
 		{"CAM_LOOKAT", client.SERVERPROT_CAM_LOOKAT, 6},
+		{"SOUND_AREA", client.SERVERPROT_SOUND_AREA, 4}, // NEW in 289
 		// Same-shape pair adjudicated twice in P3 (model1Type=2 vs =1):
 		{"IF_SETNPCHEAD", client.SERVERPROT_IF_SETNPCHEAD, 4},
 		{"IF_SETMODEL", client.SERVERPROT_IF_SETMODEL, 4},

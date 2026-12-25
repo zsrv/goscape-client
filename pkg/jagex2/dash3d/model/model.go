@@ -626,12 +626,20 @@ func NewModel2(arg1 []*Model, arg2 int) *Model {
 	for i := range arg2 {
 		var10 := arg1[i]
 		if var10 != nil {
+			// NEW in 289 (Model.java:465,500 @6834c72): bits 2.. of a textured
+			// face's info are the index of its texture triangle, which moves
+			// by the triangles of the models before this one.
+			textured := m.TexturedFaceCount
 			for j := range var10.FaceCount {
 				if var4 {
 					if var10.FaceInfo == nil {
 						m.FaceInfo[m.FaceCount] = 0
 					} else {
-						m.FaceInfo[m.FaceCount] = var10.FaceInfo[j]
+						info := var10.FaceInfo[j]
+						if info&0x2 == 0x2 {
+							info += textured << 2
+						}
+						m.FaceInfo[m.FaceCount] = info
 					}
 				}
 				if var5 {
@@ -740,6 +748,7 @@ func NewModel3(arg0 []*Model, arg2 int) *Model {
 		var11 := arg0[i]
 		if var11 != nil {
 			var12 := m.VertexCount
+			textured := m.TexturedFaceCount // NEW in 289, as in NewModel2 (Model.java:586,617 @6834c72)
 			for j := range var11.VertexCount {
 				m.VertexX[m.VertexCount] = var11.VertexX[j]
 				m.VertexY[m.VertexCount] = var11.VertexY[j]
@@ -757,7 +766,11 @@ func NewModel3(arg0 []*Model, arg2 int) *Model {
 					if var11.FaceInfo == nil {
 						m.FaceInfo[m.FaceCount] = 0
 					} else {
-						m.FaceInfo[m.FaceCount] = var11.FaceInfo[j]
+						info := var11.FaceInfo[j]
+						if info&0x2 == 0x2 {
+							info += textured << 2
+						}
+						m.FaceInfo[m.FaceCount] = info
 					}
 				}
 				if var6 {
