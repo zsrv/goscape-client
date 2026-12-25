@@ -142,15 +142,15 @@ func TestMapBuildJavaRef(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer f.Close()
+		defer func() { _ = f.Close() }()
 		dump = bufio.NewWriterSize(f, 1<<20)
-		defer dump.Flush()
+		defer func() { _ = dump.Flush() }()
 	}
 	out := func(format string, a ...any) {
 		s := fmt.Sprintf(format, a...)
 		got = append(got, s)
 		if dump != nil {
-			fmt.Fprintln(dump, s)
+			_, _ = fmt.Fprintln(dump, s)
 		}
 	}
 
@@ -158,14 +158,14 @@ func TestMapBuildJavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer dat.Close()
+	defer func() { _ = dat.Close() }()
 	var idx [5]*os.File
 	for i := range 5 {
 		idx[i], err = os.Open(filepath.Join(dir, "main_file_cache.idx"+strconv.Itoa(i)))
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer idx[i].Close()
+		defer func() { _ = idx[i].Close() }()
 	}
 	count := func(i int) int {
 		fi, err := idx[i].Stat()

@@ -31,7 +31,7 @@ func TestHandleTabInputJavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	rows := 0
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {
@@ -41,8 +41,8 @@ func TestHandleTabInputJavaRef(t *testing.T) {
 		}
 		fields := strings.Fields(line)
 		var pass, y int
-		fmt.Sscan(fields[0], &pass)
-		fmt.Sscan(fields[1], &y)
+		_, _ = fmt.Sscan(fields[0], &pass)
+		_, _ = fmt.Sscan(fields[1], &y)
 		for i := range c.TabInterfaceID {
 			c.TabInterfaceID[i] = 0
 		}

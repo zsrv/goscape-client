@@ -26,12 +26,6 @@ func (z *refRand) next() int {
 	return int(int32(z.s))
 }
 
-func (z *refRand) r(lo, hi int) int {
-	return lo + int(int64(uint32(z.next())&0x7fffffff)%int64(hi-lo+1))
-}
-
-func (z *refRand) b() bool { return z.next()&0x10000 != 0 }
-
 // refHash is Fz.hash: h = h*31 + v over the buffer in 32-bit arithmetic. wide
 // reports a pixel that does not fit a Java int at all.
 func refHash(a []int) (h int32, wide bool) {
@@ -87,7 +81,7 @@ func TestTrianglesJavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	Reset()
 	pix2d.Reset()

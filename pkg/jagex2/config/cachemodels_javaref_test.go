@@ -148,7 +148,7 @@ func (o *cmOut) flush(kind string) {
 func (o *cmOut) line(kind string, id int, rest string) {
 	s := kind + " " + strconv.Itoa(id) + rest
 	if o.full != nil {
-		fmt.Fprintln(o.full, s)
+		_, _ = fmt.Fprintln(o.full, s)
 	}
 	b := o.open[kind]
 	if b == nil {
@@ -167,7 +167,7 @@ func (o *cmOut) line(kind string, id int, rest string) {
 
 func (o *cmOut) raw(s string) {
 	if o.full != nil {
-		fmt.Fprintln(o.full, s)
+		_, _ = fmt.Fprintln(o.full, s)
 	}
 	o.blocks = append(o.blocks, s)
 }
@@ -196,14 +196,14 @@ func TestCacheModelsJavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer dat.Close()
+	defer func() { _ = dat.Close() }()
 	var idx [5]*os.File
 	for i := range 5 {
 		idx[i], err = os.Open(filepath.Join(dir, "main_file_cache.idx"+strconv.Itoa(i)))
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer idx[i].Close()
+		defer func() { _ = idx[i].Close() }()
 	}
 	o := &cmOut{open: map[string]*cmBlock{}}
 	if path := os.Getenv(cacheDumpEnv); path != "" {
@@ -211,9 +211,9 @@ func TestCacheModelsJavaRef(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer f.Close()
+		defer func() { _ = f.Close() }()
 		o.full = bufio.NewWriterSize(f, 1<<20)
-		defer o.full.Flush()
+		defer func() { _ = o.full.Flush() }()
 	}
 
 	cache := jio.NewFileStreamCache(dat, idx)
