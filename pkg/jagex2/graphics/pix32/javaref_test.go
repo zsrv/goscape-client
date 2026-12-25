@@ -29,13 +29,6 @@ import (
 // blend produces — and every frame is compared on all 32 bits, so a routine
 // that treated the top byte differently from Java would show.
 
-// ref2DPixel is Fuzz2D.px. signed selects Java's representation of a pixel
-// with the top byte set (a negative int); otherwise the value is left as the
-// positive 0xFFrrggbb a Go uint32 conversion gives (see NewPix322).
-func ref2DPixel(i, seed int, signed bool) int {
-	return ref2DPixelTop(i, seed, signed, false)
-}
-
 // ref2DPixelTop with dropTop clears the top byte of every pixel that has
 // colour bits: what a blend computed without Java's sign extension leaves
 // (0x00rrggbb where Java has 0xFFrrggbb).
@@ -437,7 +430,7 @@ func (in *ref2D) replay(path string, report func(line, got string)) (total, bad 
 	if err != nil {
 		in.t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	total, bad = map[string]int{}, map[string]int{}
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<20), 1<<24)
@@ -535,7 +528,7 @@ func TestTopByteOnlyReachesTopByte(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	with := &ref2D{t: t, signed: true, mask: 0xFFFFFF}
 	without := &ref2D{t: t, signed: true, dropTop: true, mask: 0xFFFFFF}
 	pix3d.Reset()

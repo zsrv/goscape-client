@@ -69,7 +69,7 @@ func lagStdout(t *testing.T, fn func()) string {
 	os.Stdout = w
 	defer func() { os.Stdout = prev }()
 	fn()
-	w.Close()
+	_ = w.Close()
 	os.Stdout = prev
 	printed, err := io.ReadAll(r)
 	if err != nil {
@@ -102,7 +102,7 @@ func TestLagJavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer ln.Close()
+	defer func() { _ = ln.Close() }()
 	near, err := net.Dial("tcp", ln.Addr().String())
 	if err != nil {
 		t.Fatal(err)
@@ -111,7 +111,7 @@ func TestLagJavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer far.Close()
+	defer func() { _ = far.Close() }()
 	full := NewClient()
 	full.FlameCycle.Store(1234)
 	full.OnDemand = &ondemand.OnDemand{CycleCount: 77}

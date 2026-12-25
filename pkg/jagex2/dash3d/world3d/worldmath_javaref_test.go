@@ -22,7 +22,7 @@ func TestWorldMathJavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	w := &World3D{}
 	n := 0
 	sc := bufio.NewScanner(f)
