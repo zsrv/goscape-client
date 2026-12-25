@@ -6169,21 +6169,25 @@ func (c *Client) Load() {
 	// versionlist + per-id blobs. The OnDemand is created here and the model/anim
 	// index tables are sized from it; the actual blobs are faulted in at runtime
 	// by the request loops (WS1 Inc 3b).
-	c.OnDemand = ondemand.New(jagVersionList, onDemandDownloader{c}, nil)
+	c.OnDemand = ondemand.New(jagVersionList, onDemandApp{c}, nil)
 	animframe.Init(c.OnDemand.GetAnimCount())
 	model.Init(c.OnDemand.GetFileCount(0), c.OnDemand)
 
 	// Boot on-demand request loops: MIDI, animations, flagged models.
 	// Java: Client.load (Client.java:1599–1660).
-	// Client-TS: load (Client.ts:624–675). Thread.sleep() calls are omitted —
-	// Run() drives I/O directly (no worker thread) and is called inside
-	// UpdateOnDemand(), so a bare loop is correct and faithful.
+	// Java polls each wait loop at Thread.sleep(100) while the OnDemand worker
+	// thread pumps every 20 ms. Here Run() is driven by these loops on this
+	// goroutine (no worker), so each of them sleeps the WORKER's 20 ms — the
+	// socket transport's resend/keepalive/teardown counters (50/500/750 passes)
+	// assume at least that much per Run(). A bare loop would spin the 750 passes
+	// in microseconds and churn connections forever.
 
 	if !LowMemory {
 		c.MidiSong = 0
 		c.MidiFading = false
 		c.OnDemand.Request(2, c.MidiSong)
 		for c.OnDemand.Remaining() > 0 {
+			time.Sleep(20 * time.Millisecond) // Java: Thread.sleep(100L) poll (Client.java:1594 @176a85f); 20 ms = the worker cadence, see above
 			c.UpdateOnDemand()
 		}
 	}
@@ -6194,6 +6198,7 @@ func (c *Client) Load() {
 		c.OnDemand.Request(1, i)
 	}
 	for c.OnDemand.Remaining() > 0 {
+		time.Sleep(20 * time.Millisecond) // Java: Thread.sleep(100L) poll (Client.java:1616 @176a85f); 20 ms = the worker cadence, see above
 		progress := animCount - c.OnDemand.Remaining()
 		if progress > 0 {
 			c.DrawProgress("Loading animations - "+strconv.Itoa(progress*100/animCount)+"%", 65)
@@ -6210,6 +6215,7 @@ func (c *Client) Load() {
 	}
 	modelPrefetch := c.OnDemand.Remaining()
 	for c.OnDemand.Remaining() > 0 {
+		time.Sleep(20 * time.Millisecond) // Java: Thread.sleep(100L) poll (Client.java:1641 @176a85f); 20 ms = the worker cadence, see above
 		progress := modelPrefetch - c.OnDemand.Remaining()
 		if progress > 0 {
 			c.DrawProgress("Loading models - "+strconv.Itoa(progress*100/modelPrefetch)+"%", 70)
@@ -6237,6 +6243,7 @@ func (c *Client) Load() {
 		c.OnDemand.Request(3, c.OnDemand.GetMapFile(148, 48, 1))
 		mapPrefetch := c.OnDemand.Remaining()
 		for c.OnDemand.Remaining() > 0 {
+			time.Sleep(20 * time.Millisecond) // Java: Thread.sleep(100L) poll (Client.java:1677 @176a85f); 20 ms = the worker cadence, see above
 			progress := mapPrefetch - c.OnDemand.Remaining()
 			if progress > 0 {
 				c.DrawProgress("Loading maps - "+strconv.Itoa(progress*100/mapPrefetch)+"%", 75)
@@ -7033,17 +7040,21 @@ func (c *Client) OpenURL(arg0 string) (*bytes.Reader, error) {
 	return bytes.NewReader(b), nil
 }
 
-// onDemandDownloader adapts the client's OpenURL to ondemand.Downloader.
-// Client-TS: downloadUrl('/ondemand.zip'). OpenURL prepends the codebase + "/".
-type onDemandDownloader struct{ c *Client }
+// onDemandApp adapts the client to ondemand.App.
+// Java: OnDemand.app — unpack() receives the Client itself
+// (OnDemand.java:135 @176a85f).
+type onDemandApp struct{ c *Client }
 
-func (d onDemandDownloader) Get(path string) ([]byte, error) {
-	r, err := d.c.OpenURL(strings.TrimPrefix(path, "/"))
-	if err != nil {
-		return nil, err
-	}
-	return io2.ReadAll(r)
+// OpenSocket dials the world server for the ondemand service.
+// Java: app.openSocket(Client.portOffset + 43594) (OnDemand.java:787 @176a85f)
+// — portOffset+43594 is the game port; the Go client carries the full port in
+// clientextras.WorldPort (from -world-server).
+func (a onDemandApp) OpenSocket() (net.Conn, error) {
+	return a.c.OpenSocket(clientextras.WorldPort)
 }
+
+// InGame mirrors Java app.ingame.
+func (a onDemandApp) InGame() bool { return a.c.InGame }
 
 func (c *Client) LoadTitle() {
 	// Nil the in-game pixmaps unconditionally — Java does this inside
