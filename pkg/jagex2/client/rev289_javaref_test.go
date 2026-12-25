@@ -39,7 +39,7 @@ func TestRev289JavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	prevLowMem, prevLogic := LowMemory, CycleLogic4
 	t.Cleanup(func() { LowMemory, CycleLogic4 = prevLowMem, prevLogic })
 	LowMemory = false

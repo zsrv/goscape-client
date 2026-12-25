@@ -46,7 +46,7 @@ func TestUpdateOrbitCameraRethrowsEek(t *testing.T) {
 		defer func() { got = recover() }()
 		c.UpdateOrbitCamera()
 	}()
-	w.Close()
+	_ = w.Close()
 	os.Stdout = prevOut
 	printed, err := io.ReadAll(r)
 	if err != nil {

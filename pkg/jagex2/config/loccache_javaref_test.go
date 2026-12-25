@@ -77,14 +77,14 @@ func TestLocDynamicCacheLowMemoryJavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer dat.Close()
+	defer func() { _ = dat.Close() }()
 	var idx [5]*os.File
 	for i := range 5 {
 		idx[i], err = os.Open(filepath.Join(dir, "main_file_cache.idx"+strconv.Itoa(i)))
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer idx[i].Close()
+		defer func() { _ = idx[i].Close() }()
 	}
 	cache := jio.NewFileStreamCache(dat, idx)
 	config := jio.NewJagFile(cache.Read(0, 2))

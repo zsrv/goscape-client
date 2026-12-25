@@ -169,15 +169,15 @@ func TestMapBuildJavaRef(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer f.Close()
+		defer func() { _ = f.Close() }()
 		dump = bufio.NewWriterSize(f, 1<<20)
-		defer dump.Flush()
+		defer func() { _ = dump.Flush() }()
 	}
 	out := func(format string, a ...any) {
 		s := fmt.Sprintf(format, a...)
 		got = append(got, s)
 		if dump != nil {
-			fmt.Fprintln(dump, s)
+			_, _ = fmt.Fprintln(dump, s)
 		}
 	}
 
@@ -185,14 +185,14 @@ func TestMapBuildJavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer dat.Close()
+	defer func() { _ = dat.Close() }()
 	var idx [5]*os.File
 	for i := range 5 {
 		idx[i], err = os.Open(filepath.Join(dir, "main_file_cache.idx"+strconv.Itoa(i)))
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer idx[i].Close()
+		defer func() { _ = idx[i].Close() }()
 	}
 	count := func(i int) int {
 		fi, err := idx[i].Stat()
@@ -373,7 +373,7 @@ func TestMapBuildJavaRef(t *testing.T) {
 				for x := (centerZoneX - 6) / 8; x <= (centerZoneX+6)/8; x++ {
 					for z := (centerZoneZ - 6) / 8; z <= (centerZoneZ+6)/8; z++ {
 						index[cnt] = (x << 8) + z
-						if f, ok := files[index[cnt]]; ok && !(tutorial && (z == 49 || z == 149 || z == 147 || x == 50 || x == 49 && z == 47)) {
+						if f, ok := files[index[cnt]]; ok && (!tutorial || z != 49 && z != 149 && z != 147 && x != 50 && (x != 49 || z != 47)) {
 							land[cnt] = mapGunzip(cache.Read(4, f[0]))
 							locs[cnt] = mapGunzip(cache.Read(4, f[1]))
 						}
