@@ -1,25 +1,38 @@
 // Package ondemand ports Java's jagex2.io.OnDemand.
-// Types, versionlist parse, Validate, getters, the request/cycle/prefetch/run/read
-// state machine, and the modernized /ondemand.zip bundle read path all live here.
+// Types, versionlist parse, Validate, getters, the request/cycle/prefetch
+// state machine, and the socket transport (send / read part-reassembly) all
+// live here.
 //
-// Only the modernized (non-applet) transport is ported. The Java/Client-TS
-// socket transport (the modernized===false branch of read(), the socket body
-// of send(), the ClientStream, partial-part reassembly, and the heartbeat) is
-// intentionally not ported (WS1); the data instead arrives via /ondemand.zip.
+// Transport: Java's socket protocol (OnDemand.java @2e62978) — handshake byte
+// 15 on the world port, 4-byte requests, 6-byte response headers with
+// 500-byte part reassembly. (An earlier revision of this port fetched one
+// /ondemand.zip over HTTP instead. Engine-TS no longer serves it, and neither
+// does goscape.)
+//
+// Threading: Java runs OnDemand on a worker thread (startThread(this, 2),
+// OnDemand.java:196) sleeping 20|50 ms between pump iterations; this port
+// drives Run() once per game frame instead (established WS1 decision) and
+// Run() itself skips calls to keep the worker's 50 ms cadence (see Run), so
+// Java's synchronized blocks are dropped — all state lives on the game-loop
+// goroutine. Two exceptions: clientstream's internal reader/writer
+// goroutines (own only stream internals), and the one-shot dial+handshake
+// connector goroutine (see send), which would otherwise stall the frame.
 package ondemand
 
 import (
-	"archive/zip"
 	"bytes"
 	"compress/gzip"
 	"fmt"
 	"hash/crc32"
 	"io"
-	"log"
+	"net"
+	"strconv"
 	"time"
 
 	"github.com/zsrv/goscape-client/pkg/jagex2/datastruct"
 	jio "github.com/zsrv/goscape-client/pkg/jagex2/io"
+	"github.com/zsrv/goscape-client/pkg/jagex2/io/clientstream"
+	"github.com/zsrv/goscape-client/pkg/sign/signlink"
 )
 
 // OnDemandRequest mirrors Java's jagex2.io.OnDemandRequest (extends DoublyLinkable).
@@ -41,7 +54,10 @@ type OnDemandRequest struct {
 	File int
 	// Java: nb.k
 	Data []byte
-	// Java: nb.l — used only by the socket stall-detection loop; not ported (WS1).
+	// Java: nb.l — frames since this pending request was last (re)sent; the
+	// Run() resend walk re-sends and zeroes it past 50 (OnDemand.java:400-420
+	// @2e62978), and read() zeroes it on any response at-or-after this
+	// request in the pending list (OnDemand.java:592-599).
 	Cycle int
 	// Java: nb.m
 	Urgent bool
@@ -64,10 +80,17 @@ func newRequest() *OnDemandRequest {
 
 // ---- seam interfaces -------------------------------------------------------
 
-// Downloader fetches an absolute path from the on-demand server.
-// Client wires signlink.OpenURL here.
-type Downloader interface {
-	Get(path string) ([]byte, error)
+// App is the surface OnDemand needs from the client (Java: the app field —
+// init() receives the Client itself; only these two members are read by
+// the transport).
+type App interface {
+	// OpenSocket dials the world server for the ondemand service.
+	// Java: app.openSocket(Client.portOffset + 43594) (OnDemand.java:696
+	// @2e62978) — portOffset+43594 is the game port.
+	OpenSocket() (net.Conn, error)
+	// InGame mirrors Java app.ingame: read by send()'s priority byte and
+	// the Run() keepalive gate.
+	InGame() bool
 }
 
 // Cache is the per-file persistent store.
@@ -91,7 +114,7 @@ var _ jio.OnDemandProvider = (*OnDemand)(nil)
 // ---- OnDemand struct -------------------------------------------------------
 
 // OnDemand ports Java jagex2.io.OnDemand (obfuscated: vb).
-// Fields, the request/cycle/prefetch/run/read state machine, and the modernized
+// Fields, the request/cycle/prefetch/run/read state machine, and the socket
 // read path all live in this file.
 type OnDemand struct {
 	// Java: vb.h — per-archive file version tables (4 archives)
@@ -135,8 +158,7 @@ type OnDemand struct {
 	// pending counters recomputed each handlePending().
 	importantCount int
 	requestCount   int
-	// current mirrors Client-TS OnDemand.current — the pending request the
-	// modernized read() is currently servicing.
+	// current is the pending request read() is reassembling.
 	current *OnDemandRequest
 
 	// ---- request queues (Java: vb.x/y/z/A/B/C) ----------------------------
@@ -154,11 +176,6 @@ type OnDemand struct {
 	// prefetches: low-priority background prefetch requests.
 	prefetches *datastruct.LinkList[*OnDemandRequest]
 
-	// zip holds the unzipped ondemand bundle (nil until downloadZip succeeds).
-	// Java: not present (Java used a TCP socket; the modernized client uses
-	// /ondemand.zip, mirroring Client-TS OnDemand.zip).
-	zip map[string][]byte
-
 	// Java: vb.E/F
 	loadedPrefetchFiles int
 	totalPrefetchFiles  int
@@ -166,20 +183,59 @@ type OnDemand struct {
 	// Java: vb.D
 	message string
 
+	// ---- socket transport state (Java: vb) ---------------
+
+	// 500-byte wire scratch (request frames, response headers,
+	// orphaned parts whose request is no longer pending)
+	buf [500]byte
+	// Byte offset of the current part within current.Data
+	partOffset int
+	// Bytes of the current part still unread (0 = expecting a
+	// 6-byte header next)
+	partAvailable int
+	// Frames the pending list has gone unanswered; > 750 tears
+	// the connection down so send() redials
+	packetCycle int
+	// Frames since the last request write; > 500 emits the
+	// keepalive frame while in game
+	noTimeoutCycle int
+	// Wall-clock ms of the last dial attempt; enforces the 5 s
+	// redial backoff (OnDemand.java:691-695)
+	socketOpenTime int64
+	// stream wraps the ondemand socket. Java holds the raw Socket plus its
+	// two streams; the Go port reuses clientstream.ClientStream
+	// because it reproduces InputStream.available()'s eager-buffering
+	// semantics over a net.Conn (see that package's doc) with the same
+	// read/readFully/write surface. nil = not connected (Java: socket==null).
+	stream *clientstream.ClientStream
+	// connecting is non-nil while the one-shot dial+handshake goroutine is
+	// in flight; it delivers exactly one result, polled by send(). Java
+	// performs the open synchronously on its worker thread
+	// (OnDemand.java:690-703); this port is frame-driven on the game-loop
+	// goroutine, so the blocking dial + 8-byte drain must not run inline.
+	connecting chan connectResult
+
+	// nextPass is the clock reading (ms) before which Run() does nothing —
+	// the worker's Thread.sleep(50) while topPriority == 0 and the cache is
+	// present (OnDemand.java:379-386 @2e62978). 0 = no wait: the caller's
+	// own 20 ms frame is the worker's 20 ms sleep.
+	nextPass int64
+	// now reads the clock in ms (Java: System.currentTimeMillis()); a field
+	// so tests can drive time.
+	now func() int64
+
 	// ---- injected seams (no client/* imports) ------------------------------
-	dl    Downloader
+	app   App
 	cache Cache // may be nil
-	// Java: app.ingame used only by the socket heartbeat — not ported.
 }
 
 // ---- constructor -----------------------------------------------------------
 
 // New allocates an OnDemand, wires seams, and calls Unpack.
-// Java: OnDemand constructor + unpack() (vb.a(Lyb;Lclient;)V).
-//
-// The Java app.ingame flag fed only the socket heartbeat, which is not ported
-// (the modernized transport uses /ondemand.zip), so it is not a parameter here.
-func New(versionlist Archive, dl Downloader, cache Cache) *OnDemand {
+// Java: OnDemand constructor + unpack() (OnDemand.java:134-197 @2e62978).
+// unpack()'s trailing startThread call is not ported — Run() is driven once
+// per frame instead (see the package doc).
+func New(versionlist Archive, app App, cache Cache) *OnDemand {
 	od := &OnDemand{
 		requests:   datastruct.NewDoublyLinkList[*OnDemandRequest](),
 		queue:      datastruct.NewLinkList[*OnDemandRequest](),
@@ -188,7 +244,8 @@ func New(versionlist Archive, dl Downloader, cache Cache) *OnDemand {
 		completed:  datastruct.NewLinkList[*OnDemandRequest](),
 		prefetches: datastruct.NewLinkList[*OnDemandRequest](),
 		running:    true,
-		dl:         dl,
+		now:        func() int64 { return time.Now().UnixMilli() },
+		app:        app,
 		cache:      cache,
 	}
 	od.Unpack(versionlist)
@@ -462,7 +519,7 @@ func (od *OnDemand) Cycle() *OnDemandRequest {
 
 	gz, err := gzip.NewReader(bytes.NewReader(r.Data[:len(r.Data)-2]))
 	if err != nil {
-		// Java threw RuntimeException("error unzipping"); the modernized path
+		// Java threw RuntimeException("error unzipping"); this port
 		// drops the corrupt entry instead of crashing the game loop.
 		r.Data = nil
 		return r
@@ -544,16 +601,33 @@ func (od *OnDemand) Stop() {
 	od.running = false
 }
 
-// Run pumps the request state machine once. It is called once per game frame
-// (Java ran it on a dedicated worker thread; Client-TS drives it from the frame
-// loop, which this port mirrors).
-// Client-TS: run().
+// Run pumps the request state machine once: drain incoming requests, promote
+// misses to pending (sending each), service socket responses, re-send stale
+// pending requests, and keep the connection alive. It is called once per
+// game frame (≈20 ms); Java runs the same body on a worker thread that
+// sleeps before every pass — 50 ms when `topPriority == 0 &&
+// app.fileStreams[0] != null`, 20 ms otherwise (OnDemand.java:375-386
+// @2e62978).
 //
-// The socket-resend / waitCycles / stream / heartbeat tail of Client-TS run()
-// is intentionally not ported (WS1): with the modernized send() being a no-op
-// it would do nothing useful, since data arrives via read()/downloadZip().
+// The 20 ms sleep is the caller's frame: every call is a pass. The 50 ms
+// sleep is a time gate: while it applies, calls before nextPass return
+// without doing anything, so the 50/750 pass thresholds below mean what they
+// mean in Java (measured on the rev-274 worker, whose loop is the same: a
+// stale urgent request is re-sent every 2.55 s and the connection torn down
+// after 37.6 s with the cache idle, 1.02 s and 15.1 s otherwise). The gate
+// keeps an absolute 50 ms schedule, so on 20 ms frames passes fall 60, 40, 60,
+// 40 ms apart rather than every sleep being rounded up to 60.
+//
+// Java's catch(Exception) → reporterror("od_ex") wrapper has no Go analogue
+// — error paths return explicitly inside send()/read().
 func (od *OnDemand) Run() {
 	if !od.running {
+		return
+	}
+
+	// Java: Thread.sleep(var1) at the top of the pass (OnDemand.java:379-386).
+	now := od.now()
+	if now < od.nextPass {
 		return
 	}
 
@@ -570,17 +644,79 @@ func (od *OnDemand) Run() {
 		}
 
 		od.handleExtras()
-		od.read()
+		// Java: if (in != null) read() (OnDemand.java:396-398)
+		if od.stream != nil {
+			od.read()
+		}
 	}
 
-	// Java: the tail of the worker's pass walks the pending list and, when it
-	// is empty, clears the status line (OnDemand.java:400-436 @2e62978:
-	// `else { waitCycles = 0; message = ""; }`). The re-send / teardown half
-	// of that tail belongs to the socket transport and is not ported (WS1);
-	// without the clear "Loading extra files - 100%" would stay up forever.
-	if od.pending.Head() == nil {
+	// Resend walk (Java: OnDemand.java:400-420): urgent pending requests are
+	// re-sent every 50 frames; only if none are urgent, all pending are.
+	resent := false // Java: var3 — true while ANY pending request exists
+	for n := od.pending.Head(); n != nil; n = od.pending.Next() {
+		if n.Value.Urgent {
+			resent = true
+			n.Value.Cycle++
+			if n.Value.Cycle > 50 {
+				// DEVIATION: Java resets cycle unconditionally
+				// (OnDemand.java:405-406) because its send() opens the socket
+				// synchronously on the worker thread and always writes. Our
+				// send() dials on a goroutine and may write nothing while the
+				// dial is in flight; cycle is reset only on a real write, so
+				// an unwritten request retries next pass instead of waiting
+				// another 50.
+				if od.send(n.Value) {
+					n.Value.Cycle = 0
+				}
+			}
+		}
+	}
+	if !resent {
+		for n := od.pending.Head(); n != nil; n = od.pending.Next() {
+			resent = true
+			n.Value.Cycle++
+			if n.Value.Cycle > 50 {
+				if od.send(n.Value) {
+					n.Value.Cycle = 0
+				}
+			}
+		}
+	}
+
+	if resent {
+		// Java: OnDemand.java:421-432 — tear down a connection that has
+		// gone 750 frames without answering anything pending; send() then
+		// redials past the 5 s backoff.
+		od.packetCycle++
+		if od.packetCycle > 750 {
+			od.closeStream()
+		}
+	} else {
+		// Java: OnDemand.java:433-436 — idle: reset staleness and clear the
+		// "Loading extra files" status line.
+		od.packetCycle = 0
 		od.message = ""
 	}
+
+	// Keepalive (Java: OnDemand.java:437-451): every 500 idle frames while
+	// in game, write the [0,0,0,10] no-op frame so the server keeps the
+	// connection open. With a nil cache, Java's fileStreams[0]==null half of
+	// the gate is always true.
+	if od.app.InGame() && od.stream != nil && (od.topPriority > 0 || od.cache == nil) {
+		od.noTimeoutCycle++
+		if od.noTimeoutCycle > 500 {
+			od.noTimeoutCycle = 0
+			od.buf[0] = 0
+			od.buf[1] = 0
+			od.buf[2] = 0
+			od.buf[3] = 10
+			if err := od.stream.Write(od.buf[:], 4, 0); err != nil {
+				od.packetCycle = 5000 // Java: forces the >750 teardown next frame
+			}
+		}
+	}
+
+	od.sleepBeforeNextPass(now)
 
 	// Java: `while (running) { cycle++; ...` (OnDemand.java:377-378 @2e62978)
 	// — the loop comes round and counts the next pass before sleeping for it.
@@ -589,9 +725,30 @@ func (od *OnDemand) Run() {
 	}
 }
 
+// sleepBeforeNextPass picks the worker's sleep for the pass after the one that
+// just ran at clock reading now. Java reads the two conditions at the top of
+// the loop, i.e. straight after the previous pass's tail
+// (OnDemand.java:379-382 @2e62978):
+//
+//	byte var1 = 20;
+//	if (topPriority == 0 && app.fileStreams[0] != null) var1 = 50;
+func (od *OnDemand) sleepBeforeNextPass(now int64) {
+	if od.topPriority != 0 || od.cache == nil {
+		od.nextPass = 0 // 20 ms: the caller's frame
+		return
+	}
+	next := od.nextPass + 50
+	if od.nextPass == 0 || next <= now {
+		// First idle pass, or the caller fell more than a sleep behind:
+		// restart the schedule here rather than run passes back to back.
+		next = now + 50
+	}
+	od.nextPass = next
+}
+
 // handleQueue drains incoming requests, satisfying them from the local cache
 // when possible (→ completed) or routing them to the missing list otherwise.
-// Client-TS: handleQueue().
+// Java: handleQueue (OnDemand.java:458-491 @2e62978).
 func (od *OnDemand) handleQueue() {
 	for n := od.queue.RemoveHead(); n != nil; n = od.queue.RemoveHead() {
 		od.active = true
@@ -617,7 +774,7 @@ func (od *OnDemand) handleQueue() {
 
 // handlePending recomputes the urgent/non-urgent pending counts, then promotes
 // missing requests into pending (sending each) until 10 urgent are in flight.
-// Client-TS: handlePending().
+// Java: handlePending (OnDemand.java:493-518 @2e62978).
 func (od *OnDemand) handlePending() {
 	od.importantCount = 0
 	od.requestCount = 0
@@ -644,7 +801,13 @@ func (od *OnDemand) handlePending() {
 		od.priorities[r.Archive][r.File] = 0
 		od.pending.AddTail(r.node.Linkable)
 		od.importantCount++
-		od.send(r)
+		if !od.send(r) {
+			// Async dial in flight → nothing written. Arm cycle past the >50
+			// threshold so the resend walk retries next frame instead of after
+			// a full ~50-frame cycle. Java's synchronous send always writes
+			// here, so it never needs this (compensates the async deviation).
+			r.Cycle = 51
+		}
 		od.active = true
 	}
 }
@@ -652,7 +815,7 @@ func (od *OnDemand) handlePending() {
 // handleExtras drains prefetch requests (and then a top-priority scan over the
 // four archives) into pending while no urgent requests are in flight and fewer
 // than 10 non-urgent requests are queued. It updates the progress message.
-// Client-TS: handleExtras().
+// Java: handleExtras (OnDemand.java:520-577 @2e62978).
 func (od *OnDemand) handleExtras() {
 	for od.importantCount == 0 && od.requestCount < 10 {
 		if od.topPriority == 0 {
@@ -714,112 +877,236 @@ func (od *OnDemand) handleExtras() {
 	}
 }
 
-// read services the head of the pending list from the /ondemand.zip bundle.
-// Client-TS: read() — only the modernized (this.modernized) branch is ported.
-//
-// The Client-TS modernized===false branch (socket part-reassembly via
-// ClientStream) is intentionally not ported (WS1).
+// read consumes one response header and/or one ≤500-byte part from the
+// ondemand socket, reassembling parts into current.Data and routing
+// completions. Java: read() (OnDemand.java:579-668 @2e62978). Java wraps the
+// body in one IOException catch (close + reset, :661-668); each Go error
+// path calls closeStream instead. Both gates compare against the available
+// count measured once at entry, exactly like Java's single
+// in.available() snapshot.
 func (od *OnDemand) read() {
-	n := od.pending.Head()
-	if n == nil {
-		return
-	}
-	od.current = n.Value
+	avail, _ := od.stream.Available() // clientstream.Available never errors
 
-	od.downloadZip()
+	if od.partAvailable == 0 && avail >= 6 {
+		od.active = true
 
-	if od.zip == nil {
-		// od.current is intentionally left set; read() overwrites it on the next call (matches Client-TS).
-		return
-	}
+		// Java: 6-byte header [archive, file>>8, file, size>>8, size, part]
+		// (OnDemand.java:585-591).
+		if err := od.stream.ReadFully(od.buf[:], 0, 6); err != nil {
+			od.closeStream()
+			return
+		}
+		archive := int(od.buf[0]) & 0xFF
+		file := (int(od.buf[1])&0xFF)<<8 + int(od.buf[2])&0xFF
+		size := (int(od.buf[3])&0xFF)<<8 + int(od.buf[4])&0xFF
+		part := int(od.buf[5]) & 0xFF
 
-	od.current.Data = od.zip[fmt.Sprintf("%d.%d", od.current.Archive+1, od.current.File)]
-
-	if od.current.Data == nil {
-		od.current.node.Unlink() // drop from pending
+		// Find the matching pending request; every request from the match
+		// onward gets its resend counter reset (Java: OnDemand.java:592-599).
 		od.current = nil
-		return
+		for n := od.pending.Head(); n != nil; n = od.pending.Next() {
+			if n.Value.Archive == archive && n.Value.File == file {
+				od.current = n.Value
+			}
+			if od.current != nil {
+				n.Value.Cycle = 0
+			}
+		}
+
+		if od.current != nil {
+			od.packetCycle = 0
+			if size == 0 {
+				// Server rejected the request (Java: OnDemand.java:601-614).
+				signlink.ReportErrorFunc("Rej: " + strconv.Itoa(archive) + "," + strconv.Itoa(file))
+				od.current.Data = nil
+				if od.current.Urgent {
+					od.completed.AddTail(od.current.node.Linkable)
+				} else {
+					od.current.node.Unlink()
+				}
+				od.current = nil
+			} else {
+				if od.current.Data == nil && part == 0 {
+					od.current.Data = make([]byte, size)
+				}
+				if od.current.Data == nil && part != 0 {
+					// Java: throw new IOException("missing start of file")
+					// (OnDemand.java:619) — lands in read()'s catch.
+					od.closeStream()
+					return
+				}
+			}
+		}
+
+		// Java: OnDemand.java:623-627 — runs whether or not a request
+		// matched, so orphaned parts are measured for draining below.
+		// A header with size < part*500 leaves partAvailable negative and
+		// read() permanently wedged (neither gate fires again) — faithful:
+		// Java computes and sticks the same way.
+		od.partOffset = part * 500
+		od.partAvailable = 500
+		if od.partAvailable > size-part*500 {
+			od.partAvailable = size - part*500
+		}
 	}
 
-	if od.cache != nil {
-		od.cache.Write(od.current.Archive+1, od.current.File, od.current.Data)
-	}
+	if od.partAvailable > 0 && avail >= od.partAvailable {
+		od.active = true
 
-	// archive-3 → 93 promotion (Client-TS read()): a non-urgent map archive
-	// fetch is promoted to an urgent archive-93 completion.
-	if !od.current.Urgent && od.current.Archive == 3 {
-		od.current.Urgent = true
-		od.current.Archive = 93
-	}
+		// Orphaned parts (no matching request) drain into the scratch
+		// buffer (Java: OnDemand.java:631-638).
+		dst := od.buf[:]
+		off := 0
+		if od.current != nil {
+			dst = od.current.Data
+			off = od.partOffset
+		}
+		// A part whose header size disagrees with the allocation would write
+		// past len(Data). Java overflows here too, but its AIOOBE escapes
+		// read()'s IOException catch and only kills the OnDemand worker
+		// thread (OnDemand.java:631-638 @2e62978); a Go panic would kill the
+		// whole client, so the mismatch becomes a connection teardown.
+		if off+od.partAvailable > len(dst) {
+			od.closeStream()
+			return
+		}
+		if err := od.stream.ReadFully(dst, off, od.partAvailable); err != nil {
+			od.closeStream()
+			return
+		}
 
-	if od.current.Urgent {
-		od.completed.AddTail(od.current.node.Linkable)
-	} else {
-		od.current.node.Unlink()
+		// Java: OnDemand.java:639-655 — completion when this part reaches
+		// the end of the buffer.
+		if od.partAvailable+od.partOffset >= len(dst) && od.current != nil {
+			if od.cache != nil {
+				od.cache.Write(od.current.Archive+1, od.current.File, dst)
+			}
+			// archive-3 → 93 promotion: a non-urgent map fetch becomes an
+			// urgent archive-93 completion (Java: OnDemand.java:643-646).
+			if !od.current.Urgent && od.current.Archive == 3 {
+				od.current.Urgent = true
+				od.current.Archive = 93
+			}
+			if od.current.Urgent {
+				od.completed.AddTail(od.current.node.Linkable)
+			} else {
+				od.current.node.Unlink()
+			}
+		}
+		od.partAvailable = 0
 	}
-
-	od.current = nil
 }
 
-// send is a no-op in the modernized transport.
-// Client-TS modernized: handled by read(); socket send not ported (WS1).
-func (od *OnDemand) send(_ *OnDemandRequest) {
+// connectResult carries the outcome of one async dial+handshake attempt.
+type connectResult struct {
+	stream *clientstream.ClientStream
+	err    error
 }
 
-// zipRetryWait is the pause after a failed /ondemand.zip attempt. Client-TS:
-// `await sleep(1000)` in downloadZip()'s catch. A variable only for the tests.
-var zipRetryWait = time.Second
+// openStream dials the world server and performs the ondemand handshake:
+// write service byte 15, drain the 8 response bytes.
+// Java: OnDemand.java:696-703 @2e62978 — synchronous on the worker thread
+// there; here it runs on the connector goroutine (see the connecting field).
+// Java ignores the drained bytes' values (including a -1 EOF), so only
+// stream errors abort; clientstream's 30 s read bound turns the half-open
+// hang Java could suffer into a counted failure.
+func openStream(app App) connectResult {
+	conn, err := app.OpenSocket()
+	if err != nil {
+		return connectResult{err: err}
+	}
+	cs := clientstream.NewClientStream(conn)
+	hello := []byte{15}
+	if err := cs.Write(hello, 1, 0); err != nil {
+		cs.Close()
+		return connectResult{err: err}
+	}
+	for range 8 {
+		if _, err := cs.Read(); err != nil {
+			cs.Close()
+			return connectResult{err: err}
+		}
+	}
+	return connectResult{stream: cs}
+}
 
-// downloadZip fetches and unzips /ondemand.zip once, caching it in od.zip.
-// Client-TS: downloadZip() (OnDemand.ts:697-706).
+// closeStream tears down the ondemand connection. Java inlines this
+// socket.close() + socket/in/out=null + partAvailable=0 sequence at all
+// three failure sites (OnDemand.java:423-431 run, :658-666 read,
+// :723-730 send).
+func (od *OnDemand) closeStream() {
+	if od.stream != nil {
+		od.stream.Close()
+		od.stream = nil
+	}
+	od.partAvailable = 0
+}
+
+// send transmits one 4-byte request frame, lazily (re)opening the ondemand
+// socket. Java: send(OnDemandRequest) (OnDemand.java:688-727 @2e62978).
+// Java's single IOException catch (close) maps onto the per-call error paths
+// below.
 //
-// Client-TS loops here until it has the zip; this returns after one failed
-// attempt with od.zip nil and the next Run() tries again. The pause between
-// attempts is kept: the boot loops in Client.Load call OnDemandLoop without
-// one of their own while files are outstanding, so without it a server that
-// does not have the zip is asked for it thousands of times a second.
-func (od *OnDemand) downloadZip() {
-	if od.zip != nil {
-		return
-	}
-	if od.dl == nil {
-		return
-	}
-
-	unzipped, err := fetchZip(od.dl)
-	if err != nil {
-		log.Printf("ondemand: /ondemand.zip: %v; trying again", err)
-		time.Sleep(zipRetryWait)
-		return
-	}
-	od.zip = unzipped
-}
-
-// fetchZip is one attempt: the fetched archive's entries by name.
-func fetchZip(dl Downloader) (map[string][]byte, error) {
-	data, err := dl.Get("/ondemand.zip")
-	if err != nil {
-		return nil, err
-	}
-
-	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
-	if err != nil {
-		return nil, err
-	}
-
-	unzipped := make(map[string][]byte, len(zr.File))
-	for _, f := range zr.File {
-		rc, err := f.Open()
-		if err != nil {
-			return nil, err
+// DEVIATION: Java dials and handshakes inline, blocking its worker thread
+// until the request is written (OnDemand.java:690-703). Here the
+// dial+handshake runs on a one-shot goroutine (see the connecting field),
+// during which send() returns early — the request stays pending and the Run()
+// resend walk retries it once the connection lands.
+//
+// Note clientstream.Write is asynchronous (ring buffer + writer goroutine):
+// a wire failure surfaces on a LATER Write call, exactly like Java's
+// buffered OutputStream surfacing the IOException on a later flush.
+//
+// send reports whether the request frame was actually written this call. Java's
+// send() reopens the socket synchronously and always writes (or throws), so the
+// caller can unconditionally reset cycle. This port dials asynchronously (the
+// frame-driven Run() must never block), so send can return without writing
+// while a dial is in flight; callers use the bool to retry next frame instead
+// of resetting the 50-frame cadence on an unwritten request.
+func (od *OnDemand) send(r *OnDemandRequest) bool {
+	if od.stream == nil {
+		if od.connecting != nil {
+			select {
+			case res := <-od.connecting:
+				od.connecting = nil
+				if res.err != nil {
+					return false
+				}
+				od.stream = res.stream
+				od.packetCycle = 0 // Java: OnDemand.java:703
+			default:
+				return false // dial+handshake still in flight
+			}
+		} else {
+			// Java: 5 s redial backoff (OnDemand.java:691-695).
+			now := od.now() // Java: System.currentTimeMillis()
+			if now-od.socketOpenTime < 5000 {
+				return false
+			}
+			od.socketOpenTime = now
+			ch := make(chan connectResult, 1)
+			od.connecting = ch
+			app := od.app
+			go func() { ch <- openStream(app) }()
+			return false
 		}
-		contents, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			return nil, err
-		}
-		unzipped[f.Name] = contents
 	}
 
-	return unzipped, nil
+	// Java: OnDemand.java:705-715 — [archive, file>>8, file, priority].
+	od.buf[0] = byte(r.Archive)
+	od.buf[1] = byte(r.File >> 8)
+	od.buf[2] = byte(r.File)
+	if r.Urgent {
+		od.buf[3] = 2
+	} else if od.app.InGame() {
+		od.buf[3] = 0
+	} else {
+		od.buf[3] = 1
+	}
+	if err := od.stream.Write(od.buf[:], 4, 0); err != nil {
+		od.closeStream()
+		return false
+	}
+	od.noTimeoutCycle = 0 // Java: OnDemand.java:716
+	return true
 }
