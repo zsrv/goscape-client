@@ -377,7 +377,7 @@ func (in *refInterp) replay(path string, report func(line, got string)) (total, 
 	if err != nil {
 		in.t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	total, bad = map[string]int{}, map[string]int{}
 	cur, skip := "", false
 	sc := bufio.NewScanner(f)

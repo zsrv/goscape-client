@@ -554,7 +554,7 @@ func TestMapBuildJavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	prevHue, prevLight := RandomHueOffset, RandomLightnessOffset
 	t.Cleanup(func() {

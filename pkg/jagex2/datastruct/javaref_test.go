@@ -23,7 +23,7 @@ func TestStructJavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	nodes := make([]*Linkable[int], 20)
 	dnodes := make([]*DoublyLinkable[int], 20)

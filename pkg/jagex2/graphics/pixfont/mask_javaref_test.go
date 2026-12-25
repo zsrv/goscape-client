@@ -17,7 +17,7 @@ func TestDrawMaskAlphaJavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	p := &PixFont{}
 	n, negative := 0, 0
 	sc := bufio.NewScanner(f)

@@ -56,7 +56,7 @@ func TestTryMoveJavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	c := NewClient()
 	c.LevelCollisionMap[0] = dash3d.NewCollisionMap(104, 104)

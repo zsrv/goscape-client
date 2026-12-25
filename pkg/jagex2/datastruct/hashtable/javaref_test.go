@@ -18,7 +18,7 @@ func TestHashTableJavaRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	nodes := make([]*Linkable, 40)
 	byLink := map[*Linkable]int{}

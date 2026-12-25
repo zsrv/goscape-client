@@ -24,7 +24,7 @@ func eekStdout(t *testing.T, fn func()) string {
 	os.Stdout = w
 	defer func() { os.Stdout = prev }()
 	fn()
-	w.Close()
+	_ = w.Close()
 	os.Stdout = prev
 	printed, err := io.ReadAll(r)
 	if err != nil {
