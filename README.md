@@ -1,6 +1,6 @@
 # goscape-client
 
-A Go port of the **RuneScape 2** client (client revisions 225–274), translated
+A Go port of the **RuneScape 2** client (client revisions 225–289), translated
 from the original Java client. The goal is a faithful, line-by-line
 reimplementation of the original game logic in idiomatic Go, runnable natively
 (desktop, via GLFW + OpenGL) and in the browser (WebAssembly + WebGL).
@@ -24,9 +24,10 @@ each targeting a specific RS2 client revision:
 | `rev-244`    | 244             |                                |
 | `rev-245.2`  | 245.2           |                                |
 | `rev-254`    | 254             |                                |
-| `rev-274`    | 274             | **Latest — start here**        |
+| `rev-274`    | 274             |                                |
+| `rev-289`    | 289             | **Latest — start here**        |
 
-Pick a revision branch to build and run; `rev-274` is the most recent.
+Pick a revision branch to build and run; `rev-289` is the most recent.
 
 ## Requirements
 
@@ -42,10 +43,10 @@ Pick a revision branch to build and run; `rev-274` is the most recent.
   revision branch with the matching server revision. The defaults below assume
   such a server running locally.
   - **The on-demand transport is revision-dependent.** `rev-225` fetches the
-    cache over plain HTTP from `-ondemand-server`; `rev-244`–`rev-254` use the
-    socket-based on-demand protocol alongside an HTTP `/ondemand.zip` bulk path;
-    `rev-274` uses the socket protocol exclusively (streamed over the world-server
-    connection — the HTTP `/ondemand.zip` path was retired). The `-ondemand-server`
+    cache over plain HTTP from `-ondemand-server`; `rev-244` and later get
+    models, animations, songs and maps over the socket-based on-demand protocol,
+    on the world server's port. (The HTTP `/ondemand.zip` an older build of
+    `rev-244`–`rev-254` asked for is gone from the servers.) The `-ondemand-server`
     URL is still used for HTTP "codebase" fetches on every revision.
 
 ## Build & run (native desktop)
@@ -53,7 +54,7 @@ Pick a revision branch to build and run; `rev-274` is the most recent.
 ```bash
 git clone https://github.com/zsrv/goscape-client.git
 cd goscape-client
-git switch rev-274          # choose a revision branch
+git switch rev-289          # choose a revision branch
 
 go build ./...              # compile
 
@@ -102,7 +103,7 @@ Game data and the WebSocket server are served from the **same origin** as the
 page; the client derives its server target from `window.location` automatically.
 
 ```bash
-git switch rev-274
+git switch rev-289
 
 # 1. Build the wasm bundle into build/web/ (plain `go build`, no extra tooling).
 make wasm

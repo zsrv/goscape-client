@@ -673,7 +673,8 @@ Collected from the `DEVIATION` comments in each branch's Go code and from the
 commit messages. "Marked" means the site carries a `DEVIATION` comment
 (`grep -rn DEVIATION pkg` on the branch); the others are recorded in a commit
 message or a doc comment only. Do not "fix" these back without reading the
-reason.
+reason. `rev-289` is cut from `rev-274` and has every difference the table
+gives for 274.
 
 | Difference | Reason | Branches |
 |---|---|---|
@@ -686,8 +687,7 @@ reason.
 | A note whose linked obj has a null name is described as "a null" (marked, `objtype.go`). | Java throws a `NullPointerException` at `name.charAt(0)`. | all |
 | `LruCache.Delete` (the obj icon cache's stale-sprite path) frees the slot at once (marked, `lrucache.go`, `objtype.go`); a `Put` under a key already present likewise differs. | Java's `unlink()` takes the node out of the hash bucket only and its slot is not given back until the list evicts it. A standing decision: it changes when icons are evicted and re-rendered, never which pixels they have. | all |
 | `OnDemand.Cycle` has no 65000-byte inflate cap and hands a corrupt entry on with nil data (marked, `ondemand.go`). | Java throws `RuntimeException("buffer overflow!")` / `("error unzipping")`, uncaught on the game thread. | 244, 245.2, 254, 274 |
-| The on-demand socket is dialled on a goroutine; an unwritten request is retried on the next pass instead of having its cycle reset (marked twice, `ondemand.go`). | Java dials and handshakes synchronously on its worker thread and always writes. | 274 |
-| The on-demand pump does a pass every frame; the socket resend / teardown / heartbeat tail is absent (package doc, the "WS1" deviation). | These branches replace the socket transport with the `/ondemand.zip` bundle; Java's worker sleeps 50 ms before a pass while its cache is idle, so `Od-cycle` in the `::lag` dump can advance faster here. | 244, 245.2, 254 |
+| The on-demand socket is dialled on a goroutine; an unwritten request is retried on the next pass instead of having its cycle reset (marked twice, `ondemand.go`). | Java dials and handshakes synchronously on its worker thread and always writes. | 244, 245.2, 254, 274 |
 | `ReportErrorFunc` returns at once; the `!active` early return is not ported (marked, `signlink.go`). | Java holds the caller for one 50 ms signlink poll while its doomed request is picked up. Nothing is sent on either side. | all |
 | `CacheLoad` / `CacheSave` key the store by the plain name, not by `gethash` (marked, `signlink.go`; predates the audit). | Readable cache keys matching the browser client. | all |
 | The sound-effect volume slider works (marked, `audio/wave_native.go`, `wave_js.go`; predates the audit). | `wavevol` is dead in Java 244 and its consumer is gone from 245.2; the Go audio seam applies the published volume. | 244, 245.2, 254, 274 |
@@ -808,3 +808,24 @@ the ::lag console dump", every branch but rev-225).
   from rev-244 on) and no `::lag` port.
 - The whole-cache io, sound and config-decoder runs are not repeatable from
   the tree (7.3): their drivers were not committed.
+
+## 8. Since the audit (December 2026)
+
+- **rev-244, rev-245.2 and rev-254 fetch game files over the socket**, as their
+  Java does ("feat(ondemand): game files come over the file socket, as in Java"
+  on each branch). The `/ondemand.zip` they used is gone from Engine-TS and from
+  goscape, and with it the "on-demand pump" difference that 7.5 used to list.
+- **rev-289**, cut from `rev-274` ("feat!: revision 289 (Client-Java 6834c725)").
+  Compared with the Java the way section 7 describes, with the harnesses changed
+  to the 289 signatures:
+    - every map square of the 289 cache (534 squares, 712 builds, 2,136 frames),
+      every icon (4,089 objs) and every config-built model come out identical, as
+      do the generated 2D, font, model, collision and scene cases;
+    - what is new in 289 has a harness of its own, `Rev289` (93 cases): chat
+      prefixes, sanitised text, area sounds, teams, the ignore list, challenge
+      requests, the wider inventory packets, locs that show as another one;
+    - `FuzzWorld … throws` places entities whose model cannot be had, which since
+      289 costs their tile and not the frame.
+  Read in the Java and not run: the slide chat effect
+  (`TestEntityOverlaysSlideChat`) and the team colour on the minimap. A scripted
+  session against goscape's `rev-289` (`cmd/smoke`) passes every step.

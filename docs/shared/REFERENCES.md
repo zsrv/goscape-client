@@ -179,6 +179,35 @@ tree. Client-Java `274` has been quiet since 2026-03-20.)
 > 254), Go keeps existing descriptive names (annotated `// Java: argN`);
 > adopt 274 local names where equal-or-better.
 
+## rev-289 — Go branch `rev-289`
+
+| Repo | Role | URL | Branch | Pinned commit |
+|---|---|---|---|---|
+| Client-Java | **primary** — authoritative translation source; every Go change maps to a Java function | https://github.com/LostCityRS/Client-Java | `289` | `6834c7255f559db5f1702b8b0e5e7286a7d61244` |
+| Client-TS | secondary translation cross-check, and the source of the icon references (`tools/iconref`) | https://github.com/LostCityRS/Client-TS | `289` | `5368ee96217eedcd37f9ad645826ec24a007dc0d` |
+| Engine-TS | engine reference (TypeScript); the cache the tests run over is the one it packs | https://github.com/LostCityRS/Engine-TS | `289` | `d27dc32057ef024149732132639e6db28ee86f2c` |
+| Content | game content reference | https://github.com/LostCityRS/Content | `289` | `a922d4220611f13384058fed2843c512cd06cca1` |
+
+(Commits captured 2026-12-25. Go branch `rev-289` is cut from `rev-274` @
+`5d7750a`.)
+
+> **Lineage note — a first deob, disjoint history (fourth occurrence), but the
+> TypeScript diff is a work list.** Client-Java `289` is one commit, "Initial
+> (dirty) deob": it has 274's class names and layout, but parameters are in
+> another order, many fields and methods are only numbered (`field415`,
+> `method97`), and constants a caller used to pass are folded into the callee.
+> Its diff against `274` (~19.6k(+)/18.6k(−) lines) is noise. Client-TS `289`
+> continues Client-TS `274`, so `git -C Client-TS diff b6789426..5368ee96 -- src`
+> (54 files) says where to look; each place was then read in the Java.
+>
+> **What not to take from the 289 Java** — two things are the deobfuscation's:
+> `LruCache` takes one folded capacity (50000) instead of the constructor's, and
+> `ClientLocAnim.getTempModel` reads a frame of the animation it has just set to
+> null. The Go keeps 274's behaviour in both, as Client-TS `289` does.
+>
+> **How it was checked:** the `tools/javaref` harnesses run against the 289
+> classes, and `tools/iconref` against Client-TS `289`. See `PORTING.md` §8.
+
 ## Future revisions
 
 When porting revision *N*:
