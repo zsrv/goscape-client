@@ -3,7 +3,7 @@ import jagex2.dash3d.ClientProj;
 
 // ProjRun <cases> [full]
 //
-// Drives the reference ClientProj (ClientProj.java @32f3062: constructor,
+// Drives the reference ClientProj (ClientProj.java @6834c72: constructor,
 // setTarget, move) the way Client.pushProjectiles does — re-target, then move
 // by the frame's cycle delta — and prints the projectile's state after every
 // call with its doubles as raw bits:
@@ -30,7 +30,7 @@ public class ProjRun {
 		for (int c = 0; c < cases; c++) {
 			int srcX = rnd(13312), srcZ = rnd(13312), h1 = -rnd(2000), h2 = rnd(200), startpos = rnd(256), angle = rnd(64);
 			int t1 = 1000 + rnd(50), t2 = t1 + 5 + rnd(60);
-			ClientProj p = new ClientProj(srcX, startpos, h2, t2, angle, t1, 0, 0, h1, 0, srcZ);
+			ClientProj p = new ClientProj(startpos, h1, t1, 0, srcX, 0, 0, srcZ, t2, angle, false, h2);
 			System.out.println("new " + srcX + " " + startpos + " " + h2 + " " + t2 + " " + angle + " " + t1 + " 0 " + h1 + " 0 " + srcZ);
 			int dstX = rnd(13312), dstZ = rnd(13312), dstY = -rnd(2000);
 			int cycle = t1;
@@ -39,11 +39,11 @@ public class ProjRun {
 				dstX += rnd(9) - 4;
 				dstZ += rnd(9) - 4;
 				dstY += rnd(5) - 2;
-				p.setTarget(cycle, dstY, dstX, dstZ);
+				p.setTarget(dstY, dstZ, cycle, dstX);
 				System.out.println("target " + cycle + " " + dstY + " " + dstX + " " + dstZ + " => " + out(state(p)));
 				int delta = 1 + rnd(3);
 				p.move(delta);
-				System.out.println("move " + delta + " => " + out(state(p) + " " + p.aw + " " + p.pitch));
+				System.out.println("move " + delta + " => " + out(state(p) + " " + p.yaw + " " + p.pitch));
 				cycle += delta;
 			}
 		}

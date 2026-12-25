@@ -3,8 +3,8 @@ import jagex2.io.Packet;
 
 // MouseFlush
 //
-// The mouse-tracking flush of Client's game loop (Client.java:9349-9407
-// @32f3062), body verbatim, fed with generated samples. For each case prints
+// The mouse-tracking flush of Client's game loop (Client.java:3230-3291
+// @6834c72), body verbatim, fed with generated samples. For each case prints
 // the number of samples, the payload length the loop produced, the length
 // byte psize1 wrote for it, how many samples were left, a hash of the packet
 // bytes after the opcode and a hash of the payload alone, and the delta state
@@ -20,11 +20,11 @@ public class MouseFlush {
 			if (!mouseTracked) {
 				mouseTracking.length = 0;
 			} else if (mouseClickButton != 0 || mouseTracking.length >= 40) {
-				out.p1Enc(222);
+				out.p1enc(229);
 				out.p1(0);
-				int var4 = out.data;
+				int var4 = out.pos;
 				int var5 = 0;
-				for (int var6 = 0; var6 < mouseTracking.length && var4 - out.data < 240; var6++) {
+				for (int var6 = 0; var6 < mouseTracking.length && var4 - out.pos < 240; var6++) {
 					var5++;
 					int var7 = mouseTracking.y[var6];
 					if (var7 < 0) {
@@ -65,7 +65,7 @@ public class MouseFlush {
 						mouseTrackedDelta++;
 					}
 				}
-				out.psize1(out.data - var4);
+				out.psize1(out.pos - var4, 0);
 				if (var5 >= mouseTracking.length) {
 					mouseTracking.length = 0;
 				} else {
@@ -80,16 +80,16 @@ public class MouseFlush {
 
 	static void report(String name, int n) {
 		flush();
-		int payload = out.data - 2;
+		int payload = out.pos - 2;
 		int h = 0, ph = 0;
-		for (int i = 1; i < out.data; i++) h = h * 31 + out.pos[i];
-		for (int i = 2; i < out.data; i++) ph = ph * 31 + out.pos[i];
-		System.out.println(name + " samples=" + n + " payload=" + payload + " lengthByte=" + (out.pos[1] & 0xFF) + " left=" + mouseTracking.length + " hash=" + h + " payloadHash=" + ph + " tracked=" + mouseTrackedX + "," + mouseTrackedY + "," + mouseTrackedDelta);
+		for (int i = 1; i < out.pos; i++) h = h * 31 + out.data[i];
+		for (int i = 2; i < out.pos; i++) ph = ph * 31 + out.data[i];
+		System.out.println(name + " samples=" + n + " payload=" + payload + " lengthByte=" + (out.data[1] & 0xFF) + " left=" + mouseTracking.length + " hash=" + h + " payloadHash=" + ph + " tracked=" + mouseTrackedX + "," + mouseTrackedY + "," + mouseTrackedDelta);
 	}
 
 	static void reset(int n) {
-		out = new Packet(new byte[5000]);
-		out.random = new Isaac(new int[] { 0, 0, 0, 0 });
+		out = new Packet(new byte[5000], 15787);
+		out.random = new Isaac(new int[] { 0, 0, 0, 0 }, (byte) -23);
 		mouseTrackedX = 0; mouseTrackedY = 0; mouseTrackedDelta = 0; mouseClickButton = 0;
 		mouseTracking.length = n;
 	}

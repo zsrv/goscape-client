@@ -1,3 +1,4 @@
+import jagex2.dash3d.Pix3D;
 import jagex2.graphics.*;
 import java.io.*;
 
@@ -7,7 +8,7 @@ public class FuzzPix3D {
 		int n = Integer.parseInt(a[0]);
 		PrintStream out = new PrintStream(new BufferedOutputStream(new FileOutputStream(a[1]), 1 << 20));
 		int[] buf = new int[W * H];
-		Pix2D.setPixels(W, H, buf);
+		Pix2D.setPixels(buf, W, H);
 		Pix3D.setRenderClipping();
 		Fz z = new Fz(a.length > 2 ? Integer.parseInt(a[2]) : 0x1234567);
 		for (int i = 0; i < 65536; i++) Pix3D.colourTable[i] = z.next() & 0xFFFFFF;

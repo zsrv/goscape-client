@@ -7,7 +7,7 @@ import java.util.zip.GZIPInputStream;
 
 // CacheModels <cache dir> <out> [blocks]
 //
-// Builds, from a rev-274 cache, every obj icon (each stack count, outlined and
+// Builds, from a rev-289 cache, every obj icon (each stack count, outlined and
 // cert-link variants) and every model the config classes build — obj (lit /
 // unlit / worn / head), npc (plain, head, animated, with a walk merge), idk,
 // spotanim, loc (all shapes and rotations, hill-skewed, animated), interface
@@ -17,7 +17,7 @@ import java.util.zip.GZIPInputStream;
 // reduced to one String.hashCode per 64 lines of a kind (the committed
 // fixture of the Go test, which prints the same lines).
 public class CacheModels {
-	// Pix3D.initColourTable (Pix3D.java:271-349 @32f3062) verbatim, without the Math.random() term of its first line.
+	// Pix3D.initColourTable (Pix3D.java:134-214 @6834c72) verbatim, without the Math.random() term of its first line.
 	static void initColourTableNoJitter(double arg1) {
 		double var3 = arg1;
 		int var5 = 0;
@@ -156,10 +156,10 @@ public class CacheModels {
 		o = new PrintStream(new BufferedOutputStream(new FileOutputStream(a[1])), false, "US-ASCII");
 		blocks = a.length > 2 && a[2].equals("blocks");
 		RandomAccessFile dat = new RandomAccessFile(cache + "/main_file_cache.dat", "r");
-		FileStream fs0 = new FileStream(dat, 29615, new RandomAccessFile(cache + "/main_file_cache.idx0", "r"), 1, 500000);
+		FileStream fs0 = new FileStream(dat, 500000, new RandomAccessFile(cache + "/main_file_cache.idx0", "r"), 1, (byte) 4);
 		RandomAccessFile idx1 = new RandomAccessFile(cache + "/main_file_cache.idx1", "r");
-		FileStream fs1 = new FileStream(dat, 29615, idx1, 2, 500000);
-		JagFile config = new JagFile(fs0.readFromFile(2));
+		FileStream fs1 = new FileStream(dat, 500000, idx1, 2, (byte) 4);
+		JagFile config = new JagFile(fs0.readFromFile(2), 0);
 		SeqType.init(config);
 		LocType.init(config);
 		ObjType.init(config);
@@ -167,30 +167,30 @@ public class CacheModels {
 		IdkType.init(config);
 		SpotType.init(config);
 		Pix3D.lowMem = false;
-		Pix3D.unpackTextures(new JagFile(fs0.readFromFile(6)));
+		Pix3D.unpackTextures(new JagFile(fs0.readFromFile(6), 0), true);
 		initColourTableNoJitter(0.8D);
-		Pix3D.initPool(20);
+		Pix3D.initPool();
 		int numModels = (int) (idx1.length() / 6);
 		Model.init(numModels, new OnDemandProvider());
 		int loaded = 0;
 		for (int id = 0; id < numModels; id++) {
 			byte[] raw = fs1.readFromFile(id);
 			if (raw == null || raw.length < 2) continue;
-			try { Model.unpack(id, gunzip(raw)); loaded++; } catch (Exception e) { }
+			try { Model.unpack(gunzip(raw), id); loaded++; } catch (Exception e) { }
 		}
 		AnimFrame.init(65535);
 		RandomAccessFile idx2 = new RandomAccessFile(cache + "/main_file_cache.idx2", "r");
-		FileStream fs2 = new FileStream(dat, 29615, idx2, 3, 500000);
+		FileStream fs2 = new FileStream(dat, 500000, idx2, 3, (byte) 4);
 		int anims = 0;
 		for (int id = 0; id < (int) (idx2.length() / 6); id++) {
 			byte[] raw = fs2.readFromFile(id);
 			if (raw == null || raw.length < 2) continue;
 			try { AnimFrame.unpack(gunzip(raw)); anims++; } catch (Exception e) { }
 		}
-		IfType.init(new JagFile(fs0.readFromFile(3)), new JagFile(fs0.readFromFile(4)), null);
+		IfType.unpack(null, new JagFile(fs0.readFromFile(4), 0), new JagFile(fs0.readFromFile(3), 0));
 		o.println("animfiles " + anims);
 		o.println("models " + numModels + " loaded " + loaded + " palette " + hash(Pix3D.colourTable, 65536));
-		Pix2D.setPixels(1, 1, new int[1]);
+		Pix2D.setPixels(new int[1], 1, 1);
 		for (int id = 0; id < ObjType.numDefinitions; id++) {
 			final int oid = id;
 			ObjType ot = ObjType.list(id);
@@ -209,7 +209,7 @@ public class CacheModels {
 		}
 		for (int id = 0; id < NpcType.numDefinitions; id++) {
 			final int nid = id;
-			line("npcm", id, " temp=" + t(() -> mdl(NpcType.list(nid).getTempModel(-1, -1, null))) + " head=" + t(() -> mdl(NpcType.list(nid).getHead())));
+			line("npcm", id, " temp=" + t(() -> mdl(NpcType.list(nid).getTempModel(-1, -1, null))) + " head=" + t(() -> mdl(NpcType.list(nid).getHeadModel())));
 		}
 		for (int id = 0; id < IdkType.numDefinitions; id++) {
 			final int kid = id;
@@ -253,10 +253,10 @@ public class CacheModels {
 			final int nid = id;
 			NpcType nt = NpcType.list(id);
 			final int r0 = fr(nt.readyanim, 0), w0 = fr(nt.walkanim, 0), wm = fr(nt.walkanim, 1000003);
-			StringBuilder b = new StringBuilder(" ready=" + t(() -> mdl(NpcType.list(nid).getTempModel(r0, -1, null))) + " walk=" + t(() -> mdl(NpcType.list(nid).getTempModel(wm, -1, null))));
+			StringBuilder b = new StringBuilder(" ready=" + t(() -> mdl(NpcType.list(nid).getTempModel(-1, r0, null))) + " walk=" + t(() -> mdl(NpcType.list(nid).getTempModel(-1, wm, null))));
 			for (int m = 0; m < merges.size(); m++) {
 				final SeqType sq = merges.get(m);
-				b.append(" merge" + m + "=" + t(() -> mdl(NpcType.list(nid).getTempModel(sq.frames[0], w0, sq.walkmerge))));
+				b.append(" merge" + m + "=" + t(() -> mdl(NpcType.list(nid).getTempModel(w0, sq.frames[0], sq.walkmerge))));
 			}
 			line("npca", id, b.toString());
 		}
@@ -265,7 +265,7 @@ public class CacheModels {
 			if (c == null || c.type != 6) continue;
 			final int f1 = fr(c.modelAnim, 0), f2 = fr(c.modelAnim2, 1000003);
 			line("ifa", id, " plain=" + t(() -> mdl(c.getTempModel(-1, -1, false))) + " plain2=" + t(() -> mdl(c.getTempModel(-1, -1, true)))
-				+ " a=" + t(() -> mdl(c.getTempModel(f1, -1, false))) + " b=" + t(() -> mdl(c.getTempModel(f2, f1, true))) + " c=" + t(() -> mdl(c.getTempModel(-1, f2, false))));
+				+ " a=" + t(() -> mdl(c.getTempModel(-1, f1, false))) + " b=" + t(() -> mdl(c.getTempModel(f1, f2, true))) + " c=" + t(() -> mdl(c.getTempModel(f2, -1, false))));
 		}
 		// The model types a server packet gives a component: 2 an npc's head, 4
 		// an obj, 3 the local player's head (there is none here: it must throw).
@@ -280,7 +280,7 @@ public class CacheModels {
 		scratch.model1Type = scratch.model2Type = type;
 		scratch.model1Id = scratch.model2Id = id;
 		final int f = fr(id % SeqType.numDefinitions, 0);
-		return " t" + type + " plain=" + t(() -> mdl(scratch.getTempModel(-1, -1, false))) + " anim=" + t(() -> mdl(scratch.getTempModel(f, -1, false))) + " active=" + t(() -> mdl(scratch.getTempModel(-1, f, true)));
+		return " t" + type + " plain=" + t(() -> mdl(scratch.getTempModel(-1, -1, false))) + " anim=" + t(() -> mdl(scratch.getTempModel(-1, f, false))) + " active=" + t(() -> mdl(scratch.getTempModel(f, -1, true)));
 	}
 	static int fr(int seq, int k) {
 		if (seq < 0 || seq >= SeqType.numDefinitions) return -1;

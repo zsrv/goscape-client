@@ -10,8 +10,8 @@ public class EmptyOps {
 	public static void main(String[] a) throws Exception {
 		String cache = a[0];
 		RandomAccessFile dat = new RandomAccessFile(cache + "/main_file_cache.dat", "r");
-		FileStream fs0 = new FileStream(dat, 0, new RandomAccessFile(cache + "/main_file_cache.idx0", "r"), 1, 2000000);
-		JagFile config = new JagFile(fs0.readFromFile(2));
+		FileStream fs0 = new FileStream(dat, 500000, new RandomAccessFile(cache + "/main_file_cache.idx0", "r"), 1, (byte) 4);
+		JagFile config = new JagFile(fs0.readFromFile(2), 0);
 		ObjType.init(config); LocType.init(config); NpcType.init(config);
 		int e = 0, s = 0;
 		for (int i = 0; i < ObjType.numDefinitions; i++) { ObjType t = ObjType.list(i); e += empty(t.op) + empty(t.iop); s += set(t.op) + set(t.iop); }

@@ -1,5 +1,5 @@
-// VENDORED VERBATIM from LostCityRS/Client-TS (branch 274-GOSCAPE, commit b67894260fb06ae6162ed3a8adab506abcd7faa9)
-// source: src/dash3d/Pix3D.ts  blobSHA: 33f4e59cae96dc71be1c14b9efa715f9a14a0751
+// VENDORED VERBATIM from LostCityRS/Client-TS (branch 289, commit 5368ee96217eedcd37f9ad645826ec24a007dc0d)
+// source: src/dash3d/Pix3D.ts  blobSHA: f0e4c47dc09c59f6663168d22845c4a4d48d53bd
 // Only this provenance header was added; file body is unmodified.
 import Pix2D from '#/graphics/Pix2D.js';
 import Pix8 from '#/graphics/Pix8.js';
@@ -45,10 +45,10 @@ export default class Pix3D extends Pix2D {
         }
 
         for (let i: number = 0; i < 2048; i++) {
-            // angular frequency: 2 * pi / 2048 = 0.0030679615757712823
+            // angular frequency: 2 * pi / 2048 ~= 0.0030679615
             // * 65536 = maximum amplitude
-            this.sinTable[i] = (Math.sin(i * 0.0030679615757712823) * 65536.0) | 0;
-            this.cosTable[i] = (Math.cos(i * 0.0030679615757712823) * 65536.0) | 0;
+            this.sinTable[i] = (Math.sin(i * 0.0030679615) * 65536.0) | 0;
+            this.cosTable[i] = (Math.cos(i * 0.0030679615) * 65536.0) | 0;
         }
     }
 
@@ -148,7 +148,8 @@ export default class Pix3D extends Pix2D {
     }
 
     private static getTexels(id: number): Int32Array | null {
-        this.texCycle[id] = this.cycle++;
+        this.texCycle[id] = this.cycle;
+        this.cycle = (this.cycle + 1) | 0;
         if (this.activeTexels[id]) {
             return this.activeTexels[id];
         }
@@ -305,6 +306,9 @@ export default class Pix3D extends Pix2D {
                 }
 
                 texturePalette[i] = this.gammaCorrect(palette[i], randomBrightness);
+                if ((texturePalette[i] & 0xf8f8ff) === 0 && i !== 0) {
+                    texturePalette[i] = 1;
+                }
             }
         }
 

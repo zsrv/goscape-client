@@ -223,7 +223,9 @@ public class FuzzModel {
 	}
 
 	static void obj(int r, int mag) {
-		int a0 = z.r(0, 2) == 0 ? 0 : z.r(0, 2047), a1 = z.r(0, 2) == 0 ? 0 : z.r(0, 2047), a2 = z.r(0, 2) == 0 ? 0 : z.r(0, 2047);
+		// objRender's first angle (Go's arg0) is the constant 0 in 289: drawn, to keep the other inputs, and not used
+		if (z.r(0, 2) != 0) z.r(0, 2047);
+		int a1 = z.r(0, 2) == 0 ? 0 : z.r(0, 2047), a2 = z.r(0, 2) == 0 ? 0 : z.r(0, 2047);
 		int ext = mag * 6 + 50;
 		int a3, x, y, zz;
 		if (z.r(0, extreme ? 1 : 4) == 0) {
@@ -233,9 +235,9 @@ public class FuzzModel {
 			int zoom = z.r(ext * 2, ext * 16 + 300);
 			y = (Pix3D.sinTable[a3] * zoom >> 16) + z.r(-ext / 2, ext / 2); zz = (Pix3D.cosTable[a3] * zoom >> 16) + z.r(-ext / 4, ext / 4);
 		}
-		emit("obj " + r + " " + a0 + " " + a1 + " " + a2 + " " + a3 + " " + x + " " + y + " " + zz, () -> {
+		emit("obj " + r + " 0 " + a1 + " " + a2 + " " + a3 + " " + x + " " + y + " " + zz, () -> {
 			clear();
-			reg[r].objRender(a0, a1, a2, a3, x, y, zz);
+			reg[r].objRender(a1, a2, a3, x, y, zz);
 			return "h=" + Fz.hash(buf);
 		});
 	}
@@ -246,7 +248,7 @@ public class FuzzModel {
 		z = new Fz(args.length > 2 ? Integer.parseInt(args[2]) : 0x2345678);
 		extreme = args.length > 3 && args[3].equals("extreme");
 		compact = args.length > 4 && args[4].equals("compact");
-		Pix2D.setPixels(W, H, buf);
+		Pix2D.setPixels(buf, W, H);
 		Pix3D.setRenderClipping();
 		for (int i = 0; i < 65536; i++) Pix3D.colourTable[i] = z.next() & 0xFFFFFF;
 		for (int t = 0; t < 4; t++) {
@@ -271,14 +273,14 @@ public class FuzzModel {
 				for (int i = 0; i < 3; i++) {
 					byte[] dt = genModel(mag);
 					int id = i;
-					emit("model " + i + " " + hex(dt), () -> { Model.unpack(id, dt); reg[id] = Model.load(id); return d(id); });
+					emit("model " + i + " " + hex(dt), () -> { Model.unpack(dt, id); reg[id] = Model.load(id, (byte) 4); return d(id); });
 				}
 				byte[] ad = genAnim(0, 6);
 				emit("anim " + hex(ad), () -> {
 					AnimFrame.unpack(ad);
 					StringBuilder sb = new StringBuilder();
 					for (int f = 0; f < 6; f++) {
-						AnimFrame fr = AnimFrame.get(f);
+						AnimFrame fr = AnimFrame.get(f, (byte) 4);
 						sb.append(fr.delay + "," + fr.size + "," + h(fr.ti, fr.size) + "," + h(fr.tx, fr.size) + "," + h(fr.ty, fr.size) + "," + h(fr.tz, fr.size) + "," + fr.base.size + "," + h(fr.base.type, fr.base.size) + "," + hj(fr.base.labels) + ";");
 					}
 					return compact ? Integer.toHexString(sb.toString().hashCode()) : sb.toString();
@@ -287,7 +289,7 @@ public class FuzzModel {
 				if (cnt == 1 && z.b()) {
 					emit("alias 3 0", () -> { reg[3] = reg[0]; return d(3); });
 				} else {
-					emit("merge 3 " + cnt, () -> { reg[3] = new Model(cnt, reg); return d(3); });
+					emit("merge 3 " + cnt, () -> { reg[3] = new Model(reg, cnt, -33019); return d(3); });
 				}
 				int rc = z.r(0, 2);
 				for (int i = 0; i < rc; i++) {
@@ -297,8 +299,8 @@ public class FuzzModel {
 				int rot = z.r(0, 3);
 				for (int i = 0; i < rot; i++) emit("rotate90 3", () -> { reg[3].rotate90(); return d(3); });
 				if (z.b()) emit("mirror 3", () -> { reg[3].mirror(); return d(3); });
-				if (z.b()) { int a = z.r(-mag, mag), b = z.r(-mag, mag), c = z.r(-mag, mag); emit("translate 3 " + a + " " + b + " " + c, () -> { reg[3].translate(a, b, c); return d(3); }); }
-				if (z.b()) { int a = z.r(64, 256), b = z.r(64, 256), c = z.r(64, 256); emit("resize 3 " + a + " " + b + " " + c, () -> { reg[3].resize(a, b, c); return d(3); }); }
+				if (z.b()) { int a = z.r(-mag, mag), b = z.r(-mag, mag), c = z.r(-mag, mag); emit("translate 3 " + a + " " + b + " " + c, () -> { reg[3].translate(b, a, c); return d(3); }); }
+				if (z.b()) { int a = z.r(64, 256), b = z.r(64, 256), c = z.r(64, 256); emit("resize 3 " + a + " " + b + " " + c, () -> { reg[3].resize(b, a, c); return d(3); }); }
 				if (z.r(0, 3) == 0) { int a = z.r(0, 2047); emit("rotatex 3 " + a, () -> { reg[3].rotateXAxis(a); return d(3); }); }
 				boolean anim = z.r(0, 2) != 0;
 				if (anim) emit("prepareanim 3", () -> { reg[3].prepareAnim(); return d(3); });
@@ -309,8 +311,8 @@ public class FuzzModel {
 				int lm = 3;
 				if (!lit) {
 					boolean own = z.b(), cy = z.b();
-					emit("copy5 4 3 " + own + " " + cy, () -> { reg[4] = new Model(own, reg[3], cy); bnd[4] = true; return d(4); });
-					if (z.b()) emit("recalc 4", () -> { reg[4].recalcBoundingCylinder(); return d(4); });
+					emit("copy5 4 3 " + own + " " + cy, () -> { reg[4] = new Model(own, 0, reg[3], cy); bnd[4] = true; return d(4); });
+					if (z.b()) emit("recalc 4", () -> { reg[4].recalcBoundingCylinder(-1); return d(4); });
 					int lr = own ? 4 : 3;
 					emit("light " + lr + " " + amb + " " + (con * 6 >> 8) + " " + lx + " " + ly + " " + lz, () -> { reg[lr].light(amb, con * 6 >> 8, lx, ly, lz); return d(lr) + " | " + d(4); });
 					lm = 4;
@@ -319,7 +321,7 @@ public class FuzzModel {
 				obj(lm, mag);
 				if (anim && lit) {
 					boolean share = z.b();
-					emit("set 5 3 " + share, () -> { reg[5] = Model.tempModel; reg[5].set(reg[3], share); bnd[5] = false; return d(5) + " aabb=" + reg[5].useAABBMouseCheck; });
+					emit("set 5 3 " + share, () -> { reg[5] = Model.tempModel; reg[5].set(share, reg[3]); bnd[5] = false; return d(5) + " aabb=" + reg[5].useAABBMouseCheck; });
 					int mode = z.r(0, extreme ? 5 : 4);
 					if (mode < 2) {
 						int f = z.r(0, 5);
@@ -332,7 +334,7 @@ public class FuzzModel {
 						mask[mask.length - 1] = 9999999;
 						for (int v : mask) ms.append(' ').append(v);
 						int f1 = z.r(0, 5), f2 = z.r(-1, 5);
-						emit("maskanimate 5 " + f1 + " " + f2 + ms, () -> { if (reg[5].labelVertices == null) return "skip"; reg[5].maskAnimate(mask, f1, f2); return d(5); });
+						emit("maskanimate 5 " + f1 + " " + f2 + ms, () -> { if (reg[5].labelVertices == null) return "skip"; reg[5].maskAnimate(f1, f2, mask); return d(5); });
 					} else {
 						int k = z.r(1, 6);
 						for (int i = 0; i < k; i++) {
@@ -345,7 +347,7 @@ public class FuzzModel {
 							emit("animate2 5 " + ty + " " + a + " " + b + " " + c + ls, () -> { if (reg[5].labelVertices == null) return "skip"; reg[5].animate2(ty, labels, a, b, c); return d(5) + " o=" + Model.oX + "," + Model.oY + "," + Model.oZ; });
 						}
 					}
-					if (z.b()) { int a = z.r(64, 256), b = z.r(64, 256), c = z.r(64, 256); emit("resize 5 " + a + " " + b + " " + c, () -> { reg[5].resize(a, b, c); return d(5); }); }
+					if (z.b()) { int a = z.r(64, 256), b = z.r(64, 256), c = z.r(64, 256); emit("resize 5 " + a + " " + b + " " + c, () -> { reg[5].resize(b, a, c); return d(5); }); }
 					boolean aabb = z.r(0, 4) == 0;
 					emit("tempdone 5 " + aabb, () -> {
 						Model t = reg[5];
@@ -359,10 +361,10 @@ public class FuzzModel {
 					world(5, mag);
 					boolean sc = z.b(), sa = z.b();
 					int si = z.r(0, 2), up = z.r(0, 200);
-					emit("copy4 6 " + si + " " + sc + " " + sa + " false", () -> { reg[6] = new Model(sc, sa, reg[si], false); bnd[6] = false; return d(6); });
-					emit("translate 6 0 " + (-up) + " 0", () -> { reg[6].translate(0, -up, 0); return d(6); });
+					emit("copy4 6 " + si + " " + sc + " " + sa + " false", () -> { reg[6] = new Model(reg[si], sa, false, 0, sc); bnd[6] = false; return d(6); });
+					emit("translate 6 0 " + (-up) + " 0", () -> { reg[6].translate(-up, 0, 0); return d(6); });
 					emit("normals 6 " + amb + " " + con + " " + lx + " " + ly + " " + lz + " true", () -> { reg[6].calculateNormals(amb, con, lx, ly, lz, true); bnd[6] = true; return d(6); });
-					emit("merge3 7 5 6", () -> { reg[7] = new Model(true, new Model[] { reg[5], reg[6] }, 2); bnd[7] = true; return d(7) + " aabb=" + reg[7].useAABBMouseCheck; });
+					emit("merge3 7 5 6", () -> { reg[7] = new Model(true, 0, new Model[] { reg[5], reg[6] }, 2); bnd[7] = true; return d(7) + " aabb=" + reg[7].useAABBMouseCheck; });
 					world(7, mag);
 					obj(7, mag);
 				}

@@ -37,28 +37,29 @@ public class FuzzCollision {
 		z = new Fz(a.length > 2 ? Integer.parseInt(a[2]) : 0x6789123);
 		for (cs = 0; cs < n; cs++) {
 			dead = false;
-			int sz = z.r(8, 20), sx = z.r(8, 20);
-			emit("new " + sz + " " + sx, () -> { map = new CollisionMap(sz, sx); return grid(); });
+			// 289 has the size as a constant: everything happens in one corner of the map
+			int sz = z.r(8, 20), sx = z.r(8, 20), ox = z.b() ? 0 : 104 - sx, oz = z.b() ? 0 : 104 - sz;
+			emit("new 104 104", () -> { map = new CollisionMap(99, 104, 104); return grid(); });
 			int nops = z.r(30, 80);
 			for (int k = 0; k < nops; k++) {
 				int op = z.r(0, 13);
 				// mostly inside the map, sometimes on or over the edge
 				int lo = z.r(0, 19) == 0 ? -1 : 1;
-				int x = z.r(lo, sx - 1 - lo), zz = z.r(lo, sz - 1 - lo), x2 = x + z.r(-2, 2), z2 = zz + z.r(-2, 2);
+				int x = ox + z.r(lo, sx - 1 - lo), zz = oz + z.r(lo, sz - 1 - lo), x2 = x + z.r(-2, 2), z2 = zz + z.r(-2, 2);
 				int angle = z.r(0, 3), shape = z.r(0, 3), w = z.r(1, 3), h = z.r(1, 3), mask = z.r(0, 15), flag = 1 << z.r(0, 23);
 				boolean br = z.b();
 				switch (op) {
-					case 0: case 1: emit("addwall " + angle + " " + shape + " " + br + " " + zz + " " + x, () -> { map.addWall(angle, shape, br, zz, x); return grid(); }); break;
-					case 2: emit("delwall " + shape + " " + br + " " + angle + " " + zz + " " + x, () -> { map.delWall(shape, br, angle, zz, x); return grid(); }); break;
-					case 3: emit("addloc " + w + " " + x + " " + h + " " + zz + " " + angle + " " + br, () -> { map.addLoc(w, x, h, zz, angle, br); return grid(); }); break;
-					case 4: emit("delloc " + w + " " + x + " " + zz + " " + angle + " " + br + " " + h, () -> { map.delLoc(w, x, zz, angle, br, h); return grid(); }); break;
+					case 0: case 1: emit("addwall " + angle + " " + shape + " " + br + " " + zz + " " + x, () -> { map.addWall(angle, br, shape, x, zz); return grid(); }); break;
+					case 2: emit("delwall " + shape + " " + br + " " + angle + " " + zz + " " + x, () -> { map.delWall(angle, shape, zz, x, br); return grid(); }); break;
+					case 3: emit("addloc " + w + " " + x + " " + h + " " + zz + " " + angle + " " + br, () -> { map.addLoc(zz, w, br, x, h, angle); return grid(); }); break;
+					case 4: emit("delloc " + w + " " + x + " " + zz + " " + angle + " " + br + " " + h, () -> { map.delLoc(h, zz, x, br, angle, w); return grid(); }); break;
 					case 5: emit("blockground " + x + " " + zz, () -> { map.blockGround(x, zz); return grid(); }); break;
-					case 6: emit("unblockground " + x + " " + zz, () -> { map.unblockGround(x, zz); return grid(); }); break;
+					case 6: emit("unblockground " + x + " " + zz, () -> { map.unblockGround(zz, x); return grid(); }); break;
 					case 7: emit("addcmap " + x + " " + zz + " " + flag, () -> { map.addCMap(x, zz, flag); return grid(); }); break;
-					case 8: emit("remcmap " + zz + " " + flag + " " + x, () -> { map.remCMap(zz, flag, x); return grid(); }); break;
-					case 9: case 10: emit("testwall " + x + " " + angle + " " + x2 + " " + z2 + " " + shape + " " + zz, () -> "" + map.testWall(x, angle, x2, z2, shape, zz)); break;
-					case 11: { int ds = z.r(5, 9); emit("testwdecor " + x2 + " " + z2 + " " + x + " " + ds + " " + angle + " " + zz, () -> "" + map.testWDecor(x2, z2, x, ds, angle, zz)); break; }
-					case 12: emit("testloc " + x2 + " " + w + " " + mask + " " + z2 + " " + zz + " " + x + " " + h, () -> "" + map.testLoc(x2, w, mask, z2, zz, x, h)); break;
+					case 8: emit("remcmap " + zz + " " + flag + " " + x, () -> { map.remCMap(x, zz, flag); return grid(); }); break;
+					case 9: case 10: emit("testwall " + x + " " + angle + " " + x2 + " " + z2 + " " + shape + " " + zz, () -> "" + map.testWall(z2, angle, shape, x2, zz, x)); break;
+					case 11: { int ds = z.r(5, 9); emit("testwdecor " + x2 + " " + z2 + " " + x + " " + ds + " " + angle + " " + zz, () -> "" + map.testWDecor(x2, zz, z2, ds, angle, x)); break; }
+					case 12: emit("testloc " + x2 + " " + w + " " + mask + " " + z2 + " " + zz + " " + x + " " + h, () -> "" + map.testLoc(w, z2, zz, 0, h, x, mask, x2)); break;
 					default: if (z.r(0, 9) == 0) emit("reset", () -> { map.reset(); return grid(); });
 				}
 			}

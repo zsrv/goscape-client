@@ -76,11 +76,11 @@ public class EekSites {
 		c1.npcIds[1] = 6;
 		c1.npc[5] = new ClientNpc();
 		c1.npc[6] = new ClientNpc();
-		run("npc-too-many", () -> c1.getNpcPos(1, new Packet(new byte[] { 0x03 })));
+		run("npc-too-many", () -> c1.getNpcPos(1, new Packet(new byte[] { 0x03 }, 15787)));
 
 		// empty npc packet of 1 byte, told it is 3 long
 		Client c2 = mk();
-		run("npc-size", () -> c2.getNpcPos(3, new Packet(new byte[] { 0x00 })));
+		run("npc-size", () -> c2.getNpcPos(3, new Packet(new byte[] { 0x00 }, 15787)));
 
 		// npcs 7, 8, 9; bits: count 3 | keep | keep | remove
 		Client c3 = mk();
@@ -90,18 +90,18 @@ public class EekSites {
 			c3.npcIds[i] = 7 + i;
 			c3.npc[7 + i] = new ClientNpc();
 		}
-		run("npc-null-entry", () -> c3.getNpcPos(2, new Packet(new byte[] { 0x03, 0x38 })));
+		run("npc-null-entry", () -> c3.getNpcPos(2, new Packet(new byte[] { 0x03, 0x38 }, 15787)));
 
 		// player list of 1, the packet keeps 5; bits: local unchanged | count 5
 		Client c4 = mk();
 		c4.playerCount = 1;
 		c4.playerIds[0] = 5;
 		c4.players[5] = new ClientPlayer();
-		run("player-too-many", () -> c4.getPlayerPos(2, new Packet(new byte[] { 0x02, (byte) 0x80 })));
+		run("player-too-many", () -> c4.getPlayerPos(2, new Packet(new byte[] { 0x02, (byte) 0x80 }, 15787)));
 
 		// empty player packet of 2 bytes, told it is 1 long
 		Client c5 = mk();
-		run("player-size", () -> c5.getPlayerPos(1, new Packet(new byte[] { 0x00, 0x00 })));
+		run("player-size", () -> c5.getPlayerPos(1, new Packet(new byte[] { 0x00, 0x00 }, 15787)));
 
 		// players 7, 8, 9; bits: local unchanged | count 3 | keep | keep | remove
 		Client c6 = mk();
@@ -111,6 +111,6 @@ public class EekSites {
 			c6.playerIds[i] = 7 + i;
 			c6.players[7 + i] = new ClientPlayer();
 		}
-		run("player-null-entry", () -> c6.getPlayerPos(2, new Packet(new byte[] { 0x01, (byte) 0x9C })));
+		run("player-null-entry", () -> c6.getPlayerPos(2, new Packet(new byte[] { 0x01, (byte) 0x9C }, 15787)));
 	}
 }

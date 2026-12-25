@@ -3,7 +3,7 @@
     "version": "0.0.0",
     "private": true,
     "type": "module",
-    "description": "TS reference harness that renders rev-274 item icons + rasterizer intermediates into golden pixels for the goscape-client item-icon rasterizer port.",
+    "description": "TS reference harness that renders rev-289 item icons + rasterizer intermediates into golden pixels for the goscape-client item-icon rasterizer port.",
     "imports": {
         "#/*": "./vendor/*"
     },

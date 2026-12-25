@@ -1,5 +1,5 @@
-// VENDORED VERBATIM from LostCityRS/Client-TS (branch 274-GOSCAPE, commit b67894260fb06ae6162ed3a8adab506abcd7faa9)
-// source: src/graphics/Pix8.ts  blobSHA: 94c3ce427d31b471596680a0e9ba454970c50c42
+// VENDORED VERBATIM from LostCityRS/Client-TS (branch 289, commit 5368ee96217eedcd37f9ad645826ec24a007dc0d)
+// source: src/graphics/Pix8.ts  blobSHA: 225925124b1db5b33cce9ac9170c6b1474c520be
 // Only this provenance header was added; file body is unmodified.
 import Pix2D from '#/graphics/Pix2D.js';
 
@@ -167,6 +167,8 @@ export default class Pix8 extends Pix2D {
                 pixels[off2] = tmp;
             }
         }
+
+        this.xof = this.owi - this.wi - this.xof;
     }
 
     vflip(): void {
@@ -184,6 +186,8 @@ export default class Pix8 extends Pix2D {
                 pixels[off2] = tmp;
             }
         }
+
+        this.yof = this.ohi - this.hi - this.yof;
     }
 
     plotSprite(x: number, y: number): void {

@@ -1,5 +1,5 @@
-// VENDORED VERBATIM from LostCityRS/Client-TS (branch 274-GOSCAPE, commit b67894260fb06ae6162ed3a8adab506abcd7faa9)
-// source: src/config/ObjType.ts  blobSHA: 0058779a32b8f6c7cbf59fa297728e77ff4e7ab4
+// VENDORED VERBATIM from LostCityRS/Client-TS (branch 289, commit 5368ee96217eedcd37f9ad645826ec24a007dc0d)
+// source: src/config/ObjType.ts  blobSHA: 18ea08e672d0ab0afb0ed85c1497a5161607520e
 // Only this provenance header was added; file body is unmodified.
 import LruCache from '#/datastruct/LruCache.js';
 
@@ -22,7 +22,7 @@ export default class ObjType {
     static recentPos: number = 0;
     static memServer: boolean = true;
     static modelCache: LruCache<Model> = new LruCache(50);
-    static spriteCache: LruCache<Pix32> = new LruCache(200);
+    static spriteCache: LruCache<Pix32> = new LruCache(100);
 
     id: number = -1;
 
@@ -63,6 +63,7 @@ export default class ObjType {
     resizez: number = 0;
     ambient: number = 0;
     contrast: number = 0;
+    team: number = 0;
 
     static init(config: JagFile, members: boolean): void {
         this.memServer = members;
@@ -157,6 +158,7 @@ export default class ObjType {
         this.resizez = 128;
         this.ambient = 0;
         this.contrast = 0;
+        this.team = 0;
     }
 
     decode(dat: Packet): void {
@@ -169,9 +171,9 @@ export default class ObjType {
             if (code === 1) {
                 this.model = dat.g2();
             } else if (code === 2) {
-                this.name = dat.gjstr();
+                this.name = dat.gstr();
             } else if (code === 3) {
-                this.desc = dat.gjstr();
+                this.desc = dat.gstr();
             } else if (code === 4) {
                 this.zoom2d = dat.g2();
             } else if (code === 5) {
@@ -211,7 +213,7 @@ export default class ObjType {
                     this.op = new TypedArray1d(5, null);
                 }
 
-                this.op[code - 30] = dat.gjstr();
+                this.op[code - 30] = dat.gstr();
                 if (this.op[code - 30]?.toLowerCase() === 'hidden') {
                     this.op[code - 30] = null;
                 }
@@ -219,7 +221,7 @@ export default class ObjType {
                 if (!this.iop) {
                     this.iop = new TypedArray1d(5, null);
                 }
-                this.iop[code - 35] = dat.gjstr();
+                this.iop[code - 35] = dat.gstr();
             } else if (code === 40) {
                 const count: number = dat.g1();
                 this.recol_s = new Uint16Array(count);
@@ -265,6 +267,8 @@ export default class ObjType {
                 this.ambient = dat.g1b();
             } else if (code === 114) {
                 this.contrast = dat.g1b() * 5;
+            } else if (code === 115) {
+                this.team = dat.g1();
             }
         }
     }
@@ -287,8 +291,8 @@ export default class ObjType {
         this.cost = link.cost;
 
         let article: string = 'a';
-        const c: string = (link.name || '').toLowerCase().charAt(0);
-        if (c === 'a' || c === 'e' || c === 'i' || c === 'o' || c === 'u') {
+        const c: string = (link.name || '').charAt(0);
+        if (c === 'A' || c === 'E' || c === 'I' || c === 'O' || c === 'U') {
             article = 'an';
         }
         this.desc = `Swap this note at any bank for ${article} ${link.name}.`;

@@ -1,5 +1,5 @@
-// VENDORED VERBATIM from LostCityRS/Client-TS (branch 274-GOSCAPE, commit b67894260fb06ae6162ed3a8adab506abcd7faa9)
-// source: src/graphics/Pix2D.ts  blobSHA: cb5f77b4107e99d0833a2db04ceafaf82647e1cc
+// VENDORED VERBATIM from LostCityRS/Client-TS (branch 289, commit 5368ee96217eedcd37f9ad645826ec24a007dc0d)
+// source: src/graphics/Pix2D.ts  blobSHA: ea655aa8bff7be4e39626dd958745cb8c5e4d240
 // Only this provenance header was added; file body is unmodified.
 import Linkable2 from '#/datastruct/Linkable2.js';
 
@@ -146,8 +146,8 @@ export default class Pix2D extends Linkable2 {
         this.hlineTrans(x, y, w, rgb, alpha);
         this.hlineTrans(x, y + h - 1, w, rgb, alpha);
         if (h >= 3) {
-            this.vlineTrans(x, y, h, rgb, alpha);
-            this.vlineTrans(x + w - 1, y, h, rgb, alpha);
+            this.vlineTrans(x, y + 1, h - 2, rgb, alpha);
+            this.vlineTrans(x + w - 1, y + 1, h - 2, rgb, alpha);
         }
     }
 

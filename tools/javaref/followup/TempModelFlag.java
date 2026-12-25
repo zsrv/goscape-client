@@ -21,7 +21,7 @@ public class TempModelFlag {
 		return out.toByteArray();
 	}
 	static ClientPlayer player(boolean lowMem, int transmog) {
-		Packet p = new Packet(new byte[200]);
+		Packet p = new Packet(new byte[200], 15787);
 		p.p1(0); p.p1(0);
 		if (transmog >= 0) {
 			p.p2(65535); p.p2(transmog);
@@ -33,17 +33,17 @@ public class TempModelFlag {
 		for (int i = 0; i < 7; i++) p.p2(65535);
 		p.p8(0L); p.p1(3); p.p2(0);
 		ClientPlayer pl = new ClientPlayer();
-		pl.lowMem = lowMem;
+		pl.field477 = lowMem;
 		pl.setAppearance(p);
 		return pl;
 	}
 	public static void main(String[] a) throws Exception {
 		String cache = a[0];
 		RandomAccessFile dat = new RandomAccessFile(cache + "/main_file_cache.dat", "r");
-		FileStream fs0 = new FileStream(dat, 0, new RandomAccessFile(cache + "/main_file_cache.idx0", "r"), 1, 2000000);
+		FileStream fs0 = new FileStream(dat, 500000, new RandomAccessFile(cache + "/main_file_cache.idx0", "r"), 1, (byte) 4);
 		RandomAccessFile idx1 = new RandomAccessFile(cache + "/main_file_cache.idx1", "r");
-		FileStream fs1 = new FileStream(dat, 0, idx1, 2, 2000000);
-		JagFile config = new JagFile(fs0.readFromFile(2));
+		FileStream fs1 = new FileStream(dat, 500000, idx1, 2, (byte) 4);
+		JagFile config = new JagFile(fs0.readFromFile(2), 0);
 		SeqType.init(config);
 		NpcType.init(config);
 		IdkType.init(config);
@@ -54,7 +54,7 @@ public class TempModelFlag {
 		for (int id = 0; id < numModels; id++) {
 			byte[] raw = fs1.readFromFile(id);
 			if (raw == null || raw.length < 2) continue;
-			try { Model.unpack(id, gunzip(raw)); } catch (Exception e) { }
+			try { Model.unpack(gunzip(raw), id); } catch (Exception e) { }
 		}
 		int big = 49, small = 0;
 		String mode = a[1];

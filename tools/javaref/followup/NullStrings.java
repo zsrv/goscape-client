@@ -6,7 +6,7 @@ import java.lang.reflect.Field;
 // NullStrings
 //
 // Calls the reference Client's addPlayerOptions, isFriend, addChat and
-// addChatOptions (Client.java @32f3062) on a Client allocated without its
+// addChatOptions (Client.java @6834c72) on a Client allocated without its
 // constructor, with the String fields that are null in Java: a player whose
 // appearance has not arrived (name == null), a null chat username, a
 // server-set EMPTY player option.
@@ -55,15 +55,15 @@ public class NullStrings {
 		Client.localPlayer = player("Me", 3);
 		c.playerOp[0] = "Follow";
 		c.playerOp[2] = "Attack";
-		c.addPlayerOptions(1, 2, 3, new ClientPlayer());
+		c.addPlayerOptions(3, new ClientPlayer(), 1, 2);
 		System.out.println("unnamed player, level: " + menu(c));
 		c.menuNumEntries = 0;
 		ClientPlayer sk = new ClientPlayer();
 		sk.skillLevel = 77;
-		c.addPlayerOptions(1, 2, 3, sk);
+		c.addPlayerOptions(3, sk, 1, 2);
 		System.out.println("unnamed player, skill: " + menu(c));
 		c.menuNumEntries = 0;
-		c.addPlayerOptions(1, 2, 3, player("Bob", 10));
+		c.addPlayerOptions(3, player("Bob", 10), 1, 2);
 		System.out.println("named player: " + menu(c));
 
 		// (c) empty and "null" player options
@@ -71,7 +71,7 @@ public class NullStrings {
 		c.playerOp[0] = "";
 		c.playerOpPriority[0] = true;
 		c.playerOp[1] = "Trade with";
-		c.addPlayerOptions(1, 2, 3, player("Bob", 10));
+		c.addPlayerOptions(3, player("Bob", 10), 1, 2);
 		System.out.println("empty option in slot 0: " + menu(c));
 
 		// isFriend with null names
@@ -88,11 +88,11 @@ public class NullStrings {
 		// chat line with a null username
 		c = client();
 		Client.localPlayer = player("Me", 3);
-		c.addChat(2, null, "hello");
-		c.addChat(2, "Bob", "hi");
+		c.addChat(2, "hello", null);
+		c.addChat(2, "hi", "Bob");
 		System.out.println("chatUsername[1]=" + c.chatUsername[1] + " concat=\"" + c.chatUsername[1] + ":\"");
 		PixFont f = (PixFont) u.allocateInstance(PixFont.class);
-		System.out.println("stringWid(null)=" + f.stringWid(null));
+		System.out.println("stringWidTag(null)=" + f.stringWidTag(null));
 		c.addChatOptions(0, 70); // row 0: Bob
 		System.out.println("options on Bob's row: " + menu(c));
 		c.menuNumEntries = 0;
@@ -105,7 +105,7 @@ public class NullStrings {
 		// local name null: equals(null) is false, so own-name lines get options
 		c = client();
 		Client.localPlayer = new ClientPlayer();
-		c.addChat(2, "Bob", "hi");
+		c.addChat(2, "hi", "Bob");
 		c.addChatOptions(0, 70);
 		System.out.println("local name null, Bob's row: " + menu(c));
 	}

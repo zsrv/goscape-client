@@ -1,5 +1,5 @@
-// VENDORED VERBATIM from LostCityRS/Client-TS (branch 274-GOSCAPE, commit b67894260fb06ae6162ed3a8adab506abcd7faa9)
-// source: src/graphics/Pix32.ts  blobSHA: 52659d5044041db2cf2eaec1edb89a335e40b8f6
+// VENDORED VERBATIM from LostCityRS/Client-TS (branch 289, commit 5368ee96217eedcd37f9ad645826ec24a007dc0d)
+// source: src/graphics/Pix32.ts  blobSHA: a3a307dba9d7c646301874fcdc26807952621519
 // Only this provenance header was added; file body is unmodified.
 import Pix2D from '#/graphics/Pix2D.js';
 import { decodeJpeg } from '#/graphics/Jpeg.js';
@@ -490,7 +490,7 @@ export default class Pix32 extends Pix2D {
                 let srcY: number = leftY;
 
                 for (let j: number = -w; j < 0; j++) {
-                    const rgb = this.data[(srcX >> 16) + (srcY >> 16) * this.owi];
+                    const rgb = this.data[(srcX >> 16) + (srcY >> 16) * this.wi];
                     if (rgb == 0) {
                         dstX++;
                     } else {

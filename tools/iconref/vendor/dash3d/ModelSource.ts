@@ -1,4 +1,4 @@
-// VENDORED VERBATIM from LostCityRS/Client-TS (branch 274-GOSCAPE, commit b67894260fb06ae6162ed3a8adab506abcd7faa9)
+// VENDORED VERBATIM from LostCityRS/Client-TS (branch 289, commit 5368ee96217eedcd37f9ad645826ec24a007dc0d)
 // source: src/dash3d/ModelSource.ts  blobSHA: d778ab5aa3eb853184952be38b4cff4597f8da4e
 // Only this provenance header was added; file body is unmodified.
 import Linkable2 from '#/datastruct/Linkable2.js';

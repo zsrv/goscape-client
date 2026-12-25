@@ -1,5 +1,5 @@
-// VENDORED VERBATIM from LostCityRS/Client-TS (branch 274-GOSCAPE, commit b67894260fb06ae6162ed3a8adab506abcd7faa9)
-// source: src/io/BZip2.js  blobSHA: 7bdeefac09710a4467f3de14b8c5116fd247cf91
+// VENDORED VERBATIM from LostCityRS/Client-TS (branch 289, commit 5368ee96217eedcd37f9ad645826ec24a007dc0d)
+// source: src/io/BZip2.js  blobSHA: 1c60cafadb0474502bc36f968e89abecdf080ac4
 // Only this provenance header was added; file body is unmodified.
 /* bz2 (C) 2019-present SheetJS LLC */
 
@@ -210,7 +210,7 @@ export function bunzip2(bytes, checkMagic = false, checkCRC = false) {
                 tables.push(createOrderedHuffmanTable(lengths));
             }
             const favourites = [];
-            for (let i = 0; i < used.length - 1; i += 1) {
+            for (let i = 0; i < used.length; i += 1) {
                 if (used[i]) {
                     favourites.push(i);
                 }
@@ -285,7 +285,7 @@ export function bunzip2(bytes, checkMagic = false, checkCRC = false) {
                 }
                 if (outIndex + count >= out.length) {
                     const old = out;
-                    out = new Uint8Array(old.length * 2);
+                    out = new Uint8Array(Math.max(old.length * 2, outIndex + count + 1));
                     out.set(old);
                 }
                 for (let j = 0; j < count; j += 1) {

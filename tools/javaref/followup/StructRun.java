@@ -3,7 +3,7 @@ import jagex2.datastruct.*;
 // StructRun <ops>
 //
 // Drives the reference LinkList, LinkList2, HashTable and LruCache
-// (jagex2/datastruct @32f3062) with generated operations and prints each one
+// (jagex2/datastruct @6834c72) with generated operations and prints each one
 // with its result. Twenty nodes are shared by the LinkList and the LinkList2,
 // as OnDemandRequest is (two independent pointer pairs); the HashTable and the
 // LruCache have nodes of their own. The LruCache is used the way every caller
@@ -22,12 +22,16 @@ public class StructRun {
 		int ops = Integer.parseInt(a[0]);
 		N[] nodes = new N[20];
 		for (int i = 0; i < 20; i++) nodes[i] = new N(i);
-		LinkList ll = new LinkList();
-		LinkList2 l2 = new LinkList2();
-		HashTable ht = new HashTable(8);
+		LinkList ll = new LinkList(-199);
+		LinkList2 l2 = new LinkList2(9);
+		HashTable ht = new HashTable(8, (byte) 124);
 		N[] hn = new N[40];
 		for (int i = 0; i < 40; i++) hn[i] = new N(i);
-		LruCache lru = new LruCache(6);
+		// The 289 source has LruCache's capacity as the constant 50000, whatever
+		// the constructor is given (the deobfuscation folded it; the callers
+		// still pass 30, 50, 100, ...): the six entries are set by hand.
+		LruCache lru = new LruCache((byte) 7, 6);
+		lru.available = 6;
 		int next = 0;
 		for (int op = 0; op < ops; op++) {
 			int k = rnd(100);
@@ -52,14 +56,14 @@ public class StructRun {
 				for (Linkable2 n = l2.head(); n != null; n = l2.next()) sb.append(id(n)).append(',');
 				System.out.println("l2 iter => " + sb);
 			} else if (k < 68) { System.out.println("l2 size => " + l2.size()); }
-			else if (k < 76) { int i = rnd(40); long key = rnd(64) - 16; ht.put(key, hn[i]); System.out.println("ht put " + key + " " + i); }
+			else if (k < 76) { int i = rnd(40); long key = rnd(64) - 16; ht.put(hn[i], key); System.out.println("ht put " + key + " " + i); }
 			else if (k < 84) { long key = rnd(64) - 16; System.out.println("ht find " + key + " => " + id(ht.find(key))); }
 			else if (k < 99) {
 				long key = rnd(14);
 				Linkable2 hit = lru.find(key);
 				if (hit == null) { lru.put(key, new N(next)); System.out.println("lru get " + key + " => miss " + next); next++; }
 				else System.out.println("lru get " + key + " => hit " + id(hit));
-			} else { lru.clear(); System.out.println("lru clear"); }
+			} else { lru.clear(); lru.available = 6; System.out.println("lru clear"); }
 		}
 	}
 }

@@ -1,5 +1,5 @@
-// VENDORED VERBATIM from LostCityRS/Client-TS (branch 274-GOSCAPE, commit b67894260fb06ae6162ed3a8adab506abcd7faa9)
-// source: src/io/JagFile.ts  blobSHA: 356f5a24c75304b4f64a32469a6593b946ec3e16
+// VENDORED VERBATIM from LostCityRS/Client-TS (branch 289, commit 5368ee96217eedcd37f9ad645826ec24a007dc0d)
+// source: src/io/JagFile.ts  blobSHA: 09e8918406411da6ff4add3fb2fc13c411ff91c4
 // Only this provenance header was added; file body is unmodified.
 import { bunzip2 } from '#/io/BZip2.js';
 import Packet from '#/io/Packet.js';
@@ -68,19 +68,21 @@ export default class JagFile {
         }
 
         if (this.fileUnpacked[index]) {
-            return this.fileUnpacked[index];
+            return this.fileUnpacked[index].slice();
         }
 
         const offset: number = this.fileOffset[index];
-        const length: number = this.filePackedSize[index];
-        const src: Uint8Array = this.data.subarray(offset, offset + length);
+        const size: number = this.fileUnpackedSize[index];
+        let data: Uint8Array;
         if (this.unpacked) {
-            this.fileUnpacked[index] = src;
-            return src;
+            data = this.data.subarray(offset, offset + size);
         } else {
-            const data: Uint8Array = bunzip2(src);
-            this.fileUnpacked[index] = data;
-            return data;
+            data = bunzip2(this.data.subarray(offset, offset + this.filePackedSize[index]));
         }
+
+        const out: Uint8Array = new Uint8Array(size);
+        out.set(data.subarray(0, size));
+        this.fileUnpacked[index] = out;
+        return out.slice();
     }
 }

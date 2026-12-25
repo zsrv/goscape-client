@@ -1,8 +1,8 @@
 // dump.ts — TS reference harness for the goscape-client item-icon rasterizer.
 //
-// Renders rev-274 golden pixels straight from the VENDORED, byte-for-byte
+// Renders rev-289 golden pixels straight from the VENDORED, byte-for-byte
 // LostCityRS/Client-TS render code (tools/iconref/vendor/, pinned at commit
-// b67894260fb06ae6162ed3a8adab506abcd7faa9, branch 274-GOSCAPE). Every golden
+// 5368ee96217eedcd37f9ad645826ec24a007dc0d, branch 289). Every golden
 // this file writes is the single source of truth that later Go porting tasks
 // diff against, so this harness must call the vendored routines EXACTLY as the
 // real client does and must never re-implement any render math.
@@ -11,8 +11,8 @@
 //   palette.bin              65536 × int32 LE  (Pix3D.colourTable)
 //   tri/*.rgba + manifest    synthetic single-triangle goldens
 //   lit/dagger.json          bronze_dagger post-calculateNormals faceColourA/B/C
-//   icons274/*.rgba + *.png  ~40 item icons via ObjType.getSprite(id, 1, 0)
-//   icons274/sample.json     the curated sample (also copied to ./sample.json)
+//   icons289/*.rgba + *.png  ~40 item icons via ObjType.getSprite(id, 1, 0)
+//   icons289/sample.json     the curated sample (also copied to ./sample.json)
 //
 // Run:
 //   npx tsx dump.ts --cache <ref cache dir> --out ../../cmd/icondump/testdata
@@ -42,9 +42,9 @@ function argVal(name: string, def: string): string {
     return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : def;
 }
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-const CACHE_DIR = path.resolve(argVal('--cache', '../../LostCityRS/Server274-ref/unpack-ref/cache'));
+const CACHE_DIR = path.resolve(argVal('--cache', '../../LostCityRS/Server289-ref/engine/data/pack'));
 const OUT_DIR = path.resolve(HERE, argVal('--out', '../../cmd/icondump/testdata'));
-const OBJ_PACK = argVal('--objpack', '../../LostCityRS/Server274-ref/content/pack/obj.pack');
+const OBJ_PACK = argVal('--objpack', '../../LostCityRS/Server289-ref/content/pack/obj.pack');
 
 function ensureDir(p: string): void {
     fs.mkdirSync(p, { recursive: true });
@@ -194,8 +194,8 @@ function main(): void {
     if (!configBytes) throw new Error('cannot read config jag (0,2)');
     const configJag = new JagFile(configBytes);
     ObjType.init(configJag, true);
-    console.log(`ObjType.init OK — numDefinitions=${ObjType.numDefinitions} (expect ~3894)`);
-    if (ObjType.numDefinitions < 3800 || ObjType.numDefinitions > 4000) {
+    console.log(`ObjType.init OK — numDefinitions=${ObjType.numDefinitions} (expect 4089)`);
+    if (ObjType.numDefinitions !== 4089) {
         throw new Error(`unexpected obj count ${ObjType.numDefinitions}; cache reader likely wrong`);
     }
 
@@ -633,7 +633,7 @@ function readObj(id: number): ObjRec | null {
 }
 
 function dumpIcons(nameById: Map<number, string>): void {
-    const dir = path.join(OUT_DIR, 'icons274');
+    const dir = path.join(OUT_DIR, 'icons289');
     ensureDir(dir);
 
     // Build category buckets. Each obj may satisfy several; we keep a per-id set.
@@ -722,14 +722,14 @@ function dumpIcons(nameById: Map<number, string>): void {
     }
 
     const sampleJson = JSON.stringify(sample, null, 2) + '\n';
-    fs.writeFileSync(path.join(OUT_DIR, 'icons274', 'sample.json'), sampleJson);
+    fs.writeFileSync(path.join(OUT_DIR, 'icons289', 'sample.json'), sampleJson);
     fs.writeFileSync(path.join(HERE, 'sample.json'), sampleJson);
 
     // Coverage report.
     const coverage: Record<string, number> = {};
     for (const c of CATS) coverage[c] = 0;
     for (const s of sample) for (const c of s.categories) coverage[c] = (coverage[c] ?? 0) + 1;
-    console.log(`icons274: ${sample.length} icons written (.rgba + .png)`);
+    console.log(`icons289: ${sample.length} icons written (.rgba + .png)`);
     console.log(`category coverage: ${JSON.stringify(coverage)}`);
     const missing = CATS.filter((c) => (coverage[c] ?? 0) === 0);
     if (missing.length) console.log(`WARNING: categories with zero coverage: ${missing.join(', ')}`);

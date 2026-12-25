@@ -12,11 +12,11 @@ fresh port, so the reference harness and goldens live here now.
 
 ## Provenance
 
-- Vendored from: **LostCityRS/Client-TS**, branch `274-GOSCAPE`,
-  commit **`b67894260fb06ae6162ed3a8adab506abcd7faa9`**.
-- Reference cache (read-only): `LostCityRS/Server274-ref/unpack-ref/cache/`
+- Vendored from: **LostCityRS/Client-TS**, branch `289`,
+  commit **`5368ee96217eedcd37f9ad645826ec24a007dc0d`**.
+- Reference cache (read-only): the packed cache of Engine-TS `289`, `engine/data/pack/`
   (`main_file_cache.dat` + `idx0..idx4`).
-- debugname↔id map: `LostCityRS/Server274-ref/content/pack/obj.pack` (3894 entries).
+- debugname↔id map: Content `289`, `pack/obj.pack` (4089 entries).
 
 Every file under `vendor/` is a verbatim copy of its Client-TS source with a
 3-line provenance header prepended (source path + branch + commit + per-file blob
@@ -57,7 +57,7 @@ the client, and it removes randomness rather than adding behavior.
 idx entries) mirroring the goscape server repo's `pkg/io/filestream/filestream.go`.
 Archive 0 (config jags) is stored raw; archives 1-4 (models/anims/midi/maps) are
 gzip-per-file. Validation: loading the config jag (archive 0, file 2) and running
-`ObjType.init` yields **numDefinitions = 3894**, matching goscape's unpack and
+`ObjType.init` yields **numDefinitions = 4089**, matching goscape's unpack and
 `obj.pack`'s line count.
 The textures jag is archive 0, file 6 → `Pix3D.unpackTextures` (numTextures = 50).
 
@@ -84,9 +84,9 @@ Mirrors `Client.ts:1152-1154`: `unpackTextures` → `initColourTable(0.8)` →
   shadeStep/shadeStrides term zero, hence the varying-shade cases.
 - `lit/dagger.json` — `bronze_dagger` (id 1205) post-`calculateNormals`
   `faceColourA/B/C` (length == model FaceCount).
-- `icons274/<debugname>.rgba` + `.png` — the curated sample icons via
+- `icons289/<debugname>.rgba` + `.png` — the curated sample icons via
   `ObjType.getSprite(id, 1, 0)` (note the TS arg order `id, count, outlineRgb`).
-- `icons274/sample.json` (also copied to `./sample.json`) — the chosen items with
+- `icons289/sample.json` (also copied to `./sample.json`) — the chosen items with
   the category each satisfies.
 
 ### RGBA conversion rule (implement identically in Go)
@@ -105,8 +105,8 @@ metadata): `untextured_gouraud`, `flat_faces`, `textured_faces`, `recoloured`,
 `ambient_contrast`, `certtemplate` (noted), `countobj_stack`, `alpha_faces`, and
 `resized`. `bronze_dagger` and `knife` are always included.
 
-**Note on `resized`:** a full sweep of all 3894 objs found **zero** with an
-obj-level resize (decode codes 110/111/112 — `resizex/y/z != 128`); in rev-274,
+**Note on `resized`:** a full sweep of all 4089 objs found **zero** with an
+obj-level resize (decode codes 110/111/112 — `resizex/y/z != 128`); in rev-289 as in 274,
 model resizing lives on loc/npc configs, not obj configs. The category is
 therefore legitimately empty in `sample.json`, not a harness gap.
 
@@ -133,7 +133,7 @@ go run ./cmd/icondump -cache <ref cache dir> -out <out dir> [-id N]
 ```
 
 Its golden test (`cmd/icondump/icondump_test.go`, `TestIcondumpMatchesGoldens`)
-byte-compares each `icons274/<debugname>.rgba` against the tool's PNG output;
+byte-compares each `icons289/<debugname>.rgba` against the tool's PNG output;
 point it at the reference cache with the `ICONDUMP_TEST_CACHE` env var (the test
 skips when unset). `run()` mirrors this harness's call order exactly: config jag
 (0,2) → `objtype.Init`; textures jag (0,6) → `pix3d.UnpackTextures` →

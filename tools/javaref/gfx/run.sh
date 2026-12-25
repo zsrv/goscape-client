@@ -4,7 +4,7 @@
 # Compiles the Java reference client and the harnesses in this directory, runs
 # them, and rewrites the javaref_* fixtures under pkg/. See README.md.
 # javaref_maps.txt (the map squares) is only rewritten when a directory with a
-# rev-274 main_file_cache.dat / .idx0-4 is given.
+# rev-289 main_file_cache.dat / .idx0-4 is given.
 set -euo pipefail
 ref=$1
 work=$2
@@ -41,6 +41,9 @@ run FuzzWorldMath 60 "$root/pkg/jagex2/dash3d/world/testdata/javaref_worldmath.t
 
 # World: ten scenes of three frames each.
 run FuzzWorld 10 "$root/pkg/jagex2/dash3d/world/testdata/javaref_world.txt" 204
+
+# World, with entities whose getTempModel throws: six scenes.
+run FuzzWorld 6 "$root/pkg/jagex2/dash3d/world/testdata/javaref_world_throws.txt" 204 throws
 
 # World, camera 1400-65535 units above the scene: 17 of 1000 scenes — the first
 # four and the thirteen in which a Go World without 32-bit wrapping in the tile

@@ -10,7 +10,7 @@ public class FuzzWorldMath {
 		int n = Integer.parseInt(a[0]);
 		PrintStream out = new PrintStream(new BufferedOutputStream(new FileOutputStream(a[1]), 1 << 20));
 		Fz z = new Fz(a.length > 2 ? Integer.parseInt(a[2]) : 0x4567891);
-		World w = new World(1, 1, 1, new int[1][2][2]);
+		World w = new World(104, 4, new int[4][105][105], 104, 1);
 		int[] ext = { 60, 200, 512, 3000, 40000 };
 		for (int tier = 0; tier < 5; tier++) {
 			int e = ext[tier];
@@ -32,7 +32,7 @@ public class FuzzWorldMath {
 		}
 		for (int i = 0; i < n; i++) {
 			int hsl = z.r(0, 65535), light = z.r(-40, 300);
-			out.println("tab " + hsl + " " + light + " => " + w.getTable(hsl, light));
+			out.println("tab " + hsl + " " + light + " => " + w.method93(light, hsl, 5));
 		}
 		// The occluder set-up and test, as renderAll runs them: one occluder in
 		// ClientBuild's three shapes on a full-size (104-tile) scene, every
@@ -62,25 +62,25 @@ public class FuzzWorldMath {
 				cx = Math.max(0, Math.min(104 * 128 - 1, cx));
 				cz = Math.max(0, Math.min(104 * 128 - 1, cz));
 				World.numOccluders[0] = 0;
-				// setOcclude(level, minY, maxZ, minX, maxX, minZ, maxY, type)
-				if (ty == 1) World.setOcclude(0, y0, hi * 128 + 128, at * 128, at * 128, lo * 128, y1, 1);
-				else if (ty == 2) World.setOcclude(0, y0, at * 128, lo * 128, hi * 128 + 128, at * 128, y1, 2);
-				else World.setOcclude(0, y0, hi * 128 + 128, lo * 128, hi * 128 + 128, lo * 128, y0, 4);
-				World.maxLevel = 0;
-				World.cx = cx; World.cy = cy; World.cz = cz;
-				World.gx = cx / 128; World.gz = cz / 128;
+				// setOcclude(minZ, level, minY, maxX, minX, maxY, maxZ, type)
+				if (ty == 1) World.setOcclude(lo * 128, 0, y0, at * 128, at * 128, y1, hi * 128 + 128, 1);
+				else if (ty == 2) World.setOcclude(at * 128, 0, y0, hi * 128 + 128, lo * 128, y1, at * 128, 2);
+				else World.setOcclude(lo * 128, 0, y0, hi * 128 + 128, lo * 128, y0, hi * 128 + 128, 4);
+				World.field292 = 0;
+				World.field300 = cx; World.field301 = cy; World.field302 = cz;
+				World.field298 = cx / 128; World.field299 = cz / 128;
 				World.visBackingDirty = all;
-				w.calcOcclude();
+				w.method95();
 				StringBuilder sb = new StringBuilder("occ " + tier + " " + ty + " " + at + " " + lo + " " + hi + " " + y0 + " " + y1 + " " + cx + " " + cy + " " + cz);
 				StringBuilder res = new StringBuilder();
 				int far = tier == 2 ? 7000 : 3200;
 				for (int k = 0; k < 24; k++) {
 					int px = cx + z.r(-far, far), pz = cz + z.r(-far, far), py = z.b() ? -z.r(0, 480) : z.r(y0 - 40, y1 + 40);
 					sb.append(' ').append(px).append(' ').append(py).append(' ').append(pz);
-					res.append(w.occluded(px, py, pz) ? '1' : '0');
+					res.append(w.method100(px, py, pz) ? '1' : '0');
 				}
 				Occlude o = World.occluders[0][0];
-				out.println(sb + " => " + World.numActiveOccluders + " " + o.mode + " " + o.minDeltaX + "," + o.maxDeltaX + "," + o.minDeltaZ + "," + o.maxDeltaZ + "," + o.minDeltaY + "," + o.maxDeltaY + " " + res);
+				out.println(sb + " => " + World.field320 + " " + o.field232 + " " + o.field233 + "," + o.field234 + "," + o.field235 + "," + o.field236 + "," + o.field237 + "," + o.field238 + " " + res);
 			}
 		}
 		out.close();

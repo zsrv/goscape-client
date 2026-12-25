@@ -1,5 +1,5 @@
-// VENDORED VERBATIM from LostCityRS/Client-TS (branch 274-GOSCAPE, commit b67894260fb06ae6162ed3a8adab506abcd7faa9)
-// source: src/io/Isaac.ts  blobSHA: 7d0f9681fc8eacedd7b7b11eeba0c73f2c3ab494
+// VENDORED VERBATIM from LostCityRS/Client-TS (branch 289, commit 5368ee96217eedcd37f9ad645826ec24a007dc0d)
+// source: src/io/Isaac.ts  blobSHA: effdcd01a336059a3bc3e5ae1140e12df209f0af
 // Only this provenance header was added; file body is unmodified.
 export default class Isaac {
     private count: number = 0;
@@ -16,9 +16,9 @@ export default class Isaac {
         this.init();
     }
 
-    get nextInt(): number {
+    takeNextValue(): number {
         if (this.count-- === 0) {
-            this.isaac();
+            this.generate();
             this.count = 255;
         }
         return this.rsl[this.count];
@@ -151,11 +151,11 @@ export default class Isaac {
             this.mem[i + 7] = h;
         }
 
-        this.isaac();
+        this.generate();
         this.count = 256;
     }
 
-    isaac(): void {
+    generate(): void {
         this.c++;
         this.b += this.c;
 

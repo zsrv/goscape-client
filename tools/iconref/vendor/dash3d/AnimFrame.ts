@@ -1,5 +1,5 @@
-// VENDORED VERBATIM from LostCityRS/Client-TS (branch 274-GOSCAPE, commit b67894260fb06ae6162ed3a8adab506abcd7faa9)
-// source: src/dash3d/AnimFrame.ts  blobSHA: 4e7f5fd852d117d7c5d1fd9e6cdab2d36a350a0a
+// VENDORED VERBATIM from LostCityRS/Client-TS (branch 289, commit 5368ee96217eedcd37f9ad645826ec24a007dc0d)
+// source: src/dash3d/AnimFrame.ts  blobSHA: be94197c15f7bcadd31d93bc3e6f36315d0c2db6
 // Only this provenance header was added; file body is unmodified.
 import AnimBase, { AnimTransform } from '#/dash3d/AnimBase.js';
 
@@ -103,19 +103,19 @@ export default class AnimFrame {
                     if ((flags & 0x1) === 0) {
                         tempTx[current] = defaultValue;
                     } else {
-                        tempTx[current] = tran2.gsmarts();
+                        tempTx[current] = tran2.gsmart();
                     }
 
                     if ((flags & 0x2) === 0) {
                         tempTy[current] = defaultValue;
                     } else {
-                        tempTy[current] = tran2.gsmarts();
+                        tempTy[current] = tran2.gsmart();
                     }
 
                     if ((flags & 0x4) === 0) {
                         tempTz[current] = defaultValue;
                     } else {
-                        tempTz[current] = tran2.gsmarts();
+                        tempTz[current] = tran2.gsmart();
                     }
 
                     lastGroup = j;

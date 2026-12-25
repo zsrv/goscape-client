@@ -5,14 +5,14 @@ import jagex2.io.Packet;
 
 // EntityRun <rounds>
 //
-// Drives the reference entity classes (jagex2/dash3d @32f3062) and prints the
+// Drives the reference entity classes (jagex2/dash3d @6834c72) and prints the
 // state after every call:
 //   seq <id> <numFrames> <loops> <postanim_move> <delay,...>     the four SeqTypes used
 //   ent anim <id> | tele <x> <jump> <z> | move <dir> <run> | hit <cycle> <value> <type> | abort
 //       => <x> <z> <primaryAnim> <routeLength> <preanimRouteLength> <animDelayMove>
 //          <routeX,...> <routeZ,...> <routeRun,...> <damageValues,...> <damageTypes,...> <damageCycles,...>
 //   app <appearance block, hex> => <gender> <headicons> <appearance,...> <colour,...>
-//       <readyanim> <turnanim> <walkanim> <walkanim_b> <walkanim_r> <walkanim_l> <runanim>
+//       <readyanim> <turnanim> <walkanim> <walkanim_b> <walkanim_l> <walkanim_r> <runanim>
 //       <name> <combatLevel> <skillLevel> <baseId> <ready>
 //   spot new <seq> <delay> <cycle> => <startCycle>
 //   spot update <delta> => <animFrame> <animCycle> <animComplete>
@@ -58,21 +58,21 @@ public class EntityRun {
 				else if (k < 30) {
 					boolean jump = rnd(4) == 0;
 					int x = e.routeX[0] + rnd(25) - 12, z = e.routeZ[0] + rnd(25) - 12;
-					e.teleport(x, jump, z);
+					e.teleport(x, jump, z, (byte) 1);
 					System.out.println("ent tele " + x + " " + (jump ? 1 : 0) + " " + z + " => " + ent(e));
 				} else if (k < 70) {
 					int dir = rnd(8); boolean run = rnd(2) == 0;
-					e.moveCode(dir, run);
+					e.moveCode(run, dir, -6002);
 					System.out.println("ent move " + dir + " " + (run ? 1 : 0) + " => " + ent(e));
 				} else if (k < 95) {
 					cycle += rnd(60);
 					int v = rnd(100), t = rnd(3);
-					e.addHitmark(cycle, v, t);
+					e.addHitmark(t, cycle, v);
 					System.out.println("ent hit " + cycle + " " + v + " " + t + " => " + ent(e));
 				} else { e.abortRoute(); System.out.println("ent abort => " + ent(e)); }
 			}
 			// appearance block
-			Packet p = new Packet(new byte[100]);
+			Packet p = new Packet(new byte[100], 15787);
 			p.p1(rnd(2)); p.p1(rnd(256));
 			for (int s = 0; s < 12; s++) {
 				int v = rnd(3) == 0 ? 0 : 256 + rnd(8000);
@@ -84,13 +84,13 @@ public class EntityRun {
 			long name = ((long) rnd(1 << 30) << 31 | rnd(1 << 30)) % 6582952005840035281L;
 			p.p8(name); p.p1(rnd(256)); p.p2(rnd(2500));
 			StringBuilder hex = new StringBuilder();
-			for (int i = 0; i < p.data; i++) hex.append(String.format("%02x", p.pos[i] & 0xFF));
+			for (int i = 0; i < p.pos; i++) hex.append(String.format("%02x", p.data[i] & 0xFF));
 			ClientPlayer pl = new ClientPlayer();
 			pl.setAppearance(p);
-			System.out.println("app " + hex + " => " + pl.gender + " " + pl.headicons + " " + j(pl.appearance) + " " + j(pl.colour) + " " + pl.readyanim + " " + pl.turnanim + " " + pl.walkanim + " " + pl.walkanim_b + " " + pl.walkanim_r + " " + pl.walkanim_l + " " + pl.runanim + " [" + pl.name + "] " + pl.combatLevel + " " + pl.skillLevel + " " + pl.baseId + " " + (pl.ready ? 1 : 0));
+			System.out.println("app " + hex + " => " + pl.gender + " " + pl.headicons + " " + j(pl.appearance) + " " + j(pl.colour) + " " + pl.readyanim + " " + pl.turnanim + " " + pl.walkanim + " " + pl.walkanim_b + " " + pl.walkanim_l + " " + pl.walkanim_r + " " + pl.runanim + " [" + pl.name + "] " + pl.combatLevel + " " + pl.skillLevel + " " + pl.baseId + " " + (pl.ready ? 1 : 0));
 			// map spotanim
 			int si = rnd(4), delay = rnd(30), loop = rnd(100000);
-			MapSpotAnim m = new MapSpotAnim(delay, 6464, 6464, 0, 0, -100, si, loop);
+			MapSpotAnim m = new MapSpotAnim(6464, 0, -100, delay, false, 6464, si, loop);
 			System.out.println("spot new " + si + " " + delay + " " + loop + " => " + m.startCycle);
 			for (int k = 0; k < 12 && !m.animComplete; k++) {
 				int d = rnd(9);

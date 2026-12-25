@@ -1,5 +1,5 @@
-// VENDORED VERBATIM from LostCityRS/Client-TS (branch 274-GOSCAPE, commit b67894260fb06ae6162ed3a8adab506abcd7faa9)
-// source: src/util/JsUtil.ts  blobSHA: 2bc9aa570a9040e639cd07181112a010b372c5f1
+// VENDORED VERBATIM from LostCityRS/Client-TS (branch 289, commit 5368ee96217eedcd37f9ad645826ec24a007dc0d)
+// source: src/util/JsUtil.ts  blobSHA: b98cdfcd8e3d3beb20334c0c24e0afa0a38aa777
 // Only this provenance header was added; file body is unmodified.
 export const sleep = async (ms: number): Promise<void> => new Promise((resolve): NodeJS.Timeout => setTimeout(resolve, ms));
 
@@ -16,7 +16,7 @@ export function bytesToBigInt(bytes: Uint8Array): bigint {
     for (let index: number = 0; index < bytes.length; index++) {
         result = (result << 8n) | BigInt(bytes[index]);
     }
-    return result;
+    return bytes.length > 0 ? BigInt.asIntN(bytes.length * 8, result) : 0n;
 }
 
 export function bigIntToBytes(bigInt: bigint): Uint8Array {
@@ -26,7 +26,7 @@ export function bigIntToBytes(bigInt: bigint): Uint8Array {
         bigInt >>= 8n;
     }
 
-    if (bytes[0] & 0x80) {
+    if (bytes.length === 0 || bytes[0] & 0x80) {
         bytes.unshift(0);
     }
 
@@ -34,7 +34,8 @@ export function bigIntToBytes(bigInt: bigint): Uint8Array {
 }
 
 export function bigIntModPow(base: bigint, exponent: bigint, modulus: bigint): bigint {
-    let result: bigint = 1n;
+    base = ((base % modulus) + modulus) % modulus;
+    let result: bigint = 1n % modulus;
     while (exponent > 0n) {
         if (exponent % 2n === 1n) {
             result = (result * base) % modulus;
