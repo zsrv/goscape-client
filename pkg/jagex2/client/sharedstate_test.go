@@ -103,7 +103,7 @@ func TestMouseSamplerReadsWholePositions(t *testing.T) {
 	<-done
 	for i := range mt.Length {
 		x, y := mt.X[i], mt.Y[i]
-		if y != 1000+x && !(x == 0 && y == 0) && !(x == -1 && y == -1) {
+		if y != 1000+x && (x != 0 || y != 0) && (x != -1 || y != -1) {
 			t.Errorf("sample %d is %d,%d: the mouse was never there", i, x, y)
 		}
 	}

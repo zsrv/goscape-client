@@ -34,8 +34,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* /tmp/apt-packages.txt
 
 # golangci-lint v2 (the v2 config schema is used in .golangci.yml). Must be a
-# release with Go 1.27 support (v2.13.2 is current as of 2026-08).
+# release that reads what this image's Go compiles: v2.13.2 cannot read the
+# export data of Go 1.27.4 and later and fails with a typecheck error.
 # Installed to /usr/local/bin so it is on PATH.
-ARG GOLANGCI_LINT_VERSION=v2.13.2
+ARG GOLANGCI_LINT_VERSION=v2.16.0
 RUN curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh \
     | sh -s -- -b /usr/local/bin "${GOLANGCI_LINT_VERSION}"
